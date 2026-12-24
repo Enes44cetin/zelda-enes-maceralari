@@ -1,0 +1,18 @@
+Bu klasöre özel hikaye objelerinin şeffaf arka planlı PNG çizimlerini ekleyebilirsin.
+Dosyalar eklendiği anda oyun otomatik olarak çizimlerini gösterir; yoksa yedek çizim görünür.
+
+1. Bölüm — İlk Buluşma (256x256 veya 512x512 şeffaf PNG):
+- sinop_mantisi.png      (Sinop Mantısı Tabağı)
+- mavi_bileklik.png      (Mavi Bileklik)
+- mavi_cicek.png         (Mavi Çiçek)
+
+2. Bölüm — Zelda'nın Doğum Günü (256x256 veya 512x512 şeffaf PNG):
+- deniz_kabugu.png       (Dönenli Deniz Kabuğu)
+- stitch_anahtarlik.png  (Stitch Anahtarlığı)
+- hidirellez_dilek.png   (Hıdırellez Dilek Kağıdı)
+- pasta_20.png           (Opsiyonel: 20. Yaş Günü Pastası)
+
+3. Bölüm — DÜFEST & 4 Haziran (256x256 veya 512x512 şeffaf PNG):
+- hatmi_cayi.png         (Hatmi Çayı Termosu)
+- kalpli_balon.png       (Kırmızı Kalpli Balon)
+- fok_baligi.png         (Fok Balığı Figürü)

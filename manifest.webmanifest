@@ -1,0 +1,26 @@
+{
+  "name": "Zelda & Enes'in Maceraları",
+  "short_name": "Zelda & Enes",
+  "description": "21 Nisan – 21 Aralık • 8 Aylık Yolculuğumuz 2D macera oyunu",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#231f47",
+  "theme_color": "#231f47",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

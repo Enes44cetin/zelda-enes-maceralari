@@ -1,0 +1,11 @@
+# Büyük ekran kayıtları ve videolar
+oyun kayıtları/
+*.mp4
+
+# Kişisel notlar ve orijinal yedek görseller
+Notlar/
+yedek_gorseller/
+
+# İşletim sistemi geçici dosyaları
+.DS_Store
+Thumbs.db
