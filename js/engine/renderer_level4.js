@@ -1,3 +1,5 @@
+import {wrapText as messageRows} from './story_card.js';
+import { hand } from './wardrobe.js';
 import { drawCharacterHead, getNpcPhoto } from '../assets.js';
 
 // 4. Bölüm ("Denizkızı'nın Yazı" — Temmuz 2026, Sinop) Özel Çizim Motoru:
@@ -10,6 +12,7 @@ import { drawCharacterHead, getNpcPhoto } from '../assets.js';
 /**
  * 2. Bölge (Turkuaz Kano Etabı) dalgalı su yüzeyi yüksekliği — fizik ve çizim aynı fonksiyonu kullanır!
  */
+import { kiosk } from './turkeli.js';
 export function getSinopWaveY(worldX, time) {
   // Her zaman y = 326..366 aralığında (372 kumsalından yüksek -> pürüzsüz karaya çıkış!)
   return (
@@ -499,20 +502,6 @@ export function drawKayakRack(ctx, x, y) {
   ctx.fill();
   ctx.stroke();
 
-  // Raf üstü küçük yön etiketi
-  ctx.fillStyle = '#0f766e';
-  ctx.strokeStyle = '#fef3c7';
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.roundRect(x - 30, y - 18, 60, 15, 6);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#fffbeb';
-  ctx.font = '900 8.5px "Nunito", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('KANO RAFI', x, y - 10);
   ctx.restore();
 }
 
@@ -771,6 +760,7 @@ export function drawSinopWaffleStand(ctx, x, y, time) {
   ctx.textBaseline = 'middle';
   ctx.fillText('KOVA WAFFLE 🧇', x + w / 2, topY - 1.5);
   ctx.restore();
+  kiosk(ctx,x,y,time,true);
 }
 
 export function drawSinopKumpirHut(ctx, x, y, time) {
@@ -819,6 +809,7 @@ export function drawSinopKumpirHut(ctx, x, y, time) {
   ctx.textBaseline = 'middle';
   ctx.fillText('SAHİL KUMPİR 🥔', x + w / 2, topY + 1.5);
   ctx.restore();
+  kiosk(ctx,x,y,time,false);
 }
 
 export function drawZeldaSeasideSpot(ctx, x, y, time) {
@@ -1186,19 +1177,6 @@ export function drawKayakDock(ctx, obj, time) {
   // Eğer Zelda henüz kanoya binmediyse iskelenin dibinde bekleyen turkuaz kano!
   if (!obj.activated) {
     drawKayakHull(ctx, cx + 44, waterY, 1, 0, time, false);
-    const bob = Math.sin(time * 5) * 3.5;
-    ctx.fillStyle = 'rgba(13, 148, 136, 0.94)';
-    ctx.strokeStyle = '#fef08a';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.roundRect(cx + 4, waterY - 62 + bob, 80, 21, 11);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 10.5px "Nunito", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('🛶 KANOYA!', cx + 44, waterY - 51 + bob);
   }
   ctx.restore();
 }
@@ -1338,9 +1316,10 @@ export function drawCoastalBikeFrame(ctx, cx, footY, facing, wheelAngle, time, s
   ctx.restore();
 }
 
-export function drawKayakHull(ctx, cx, waterY, facing, tilt, time, paddling = true) {
+export function drawKayakHull(ctx, cx, waterY, facing, tilt, time, paddling = true, seated = false) {
   ctx.save();
   ctx.translate(cx, waterY);
+  ctx.scale(1.24, 1.12);
   ctx.rotate(tilt);
   if (facing < 0) ctx.scale(-1, 1);
 
@@ -1371,8 +1350,8 @@ export function drawKayakHull(ctx, cx, waterY, facing, tilt, time, paddling = tr
   ctx.fill();
 
   // Hareketli çift taraflı kano küreği
-  if (paddling) {
-    const strokeAng = Math.sin(time * 7.2) * 0.48;
+  if (paddling || seated) {
+    const strokeAng = paddling ? Math.sin(time * 7.2) * 0.48 : 0;
     ctx.save();
     ctx.translate(2, -20);
     ctx.rotate(strokeAng);
@@ -1387,9 +1366,13 @@ export function drawKayakHull(ctx, cx, waterY, facing, tilt, time, paddling = tr
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.ellipse(-28, -11, 7.5, 3.6, 0.35, 0, Math.PI * 2);
+    ctx.moveTo(28+7.5*Math.cos(.35),11+7.5*Math.sin(.35));
     ctx.ellipse(28, 11, 7.5, 3.6, 0.35, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    if(seated){
+      for(const side of [-1,1])hand(ctx,side*11.2,side*4.3,'#ffe1cc',side);
+    }
     ctx.restore();
   }
 
@@ -1826,11 +1809,12 @@ export function drawEnesMessageNotification(ctx, notif, viewW, time) {
   const text = notif.text || '';
 
   ctx.font = '800 12.8px "Nunito", "Segoe UI", sans-serif';
-  const textW = ctx.measureText(text).width;
+  const rows=messageRows(ctx,text,viewW-116);
+  const textW=Math.max(0,...rows.map(row=>ctx.measureText(row).width));
   const cardW = Math.min(viewW - 24, Math.max(250, textW + 78));
-  const cardH = 48;
+  const cardH = 48 + Math.max(0,rows.length-1)*16;
   const bx = (viewW - cardW) / 2;
-  const by = 54 + slideY;
+  const by = 76 + slideY;
 
   const bg = ctx.createLinearGradient(bx, by, bx + cardW, by + cardH);
   bg.addColorStop(0, 'rgba(236, 248, 255, 0.98)');
@@ -1859,7 +1843,7 @@ export function drawEnesMessageNotification(ctx, notif, viewW, time) {
 
   ctx.fillStyle = '#1e293b';
   ctx.font = '800 12.8px "Nunito", "Segoe UI", sans-serif';
-  ctx.fillText(text, bx + 52, by + 33);
+  rows.forEach((row,i)=>ctx.fillText(row,bx+52,by+33+16*i));
 
   ctx.restore();
 }

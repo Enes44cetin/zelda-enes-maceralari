@@ -4,7 +4,7 @@
 
 const STARFISH_SVG = `
 <svg class="starfish-icon" viewBox="0 0 24 24" aria-hidden="true">
-  <path fill="#ff7d7d" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round"
+  <path fill="#ffca50" stroke="#bd741f" stroke-width="1.4" stroke-linejoin="round"
     d="M12 2.2c.9 0 1.9 4.5 2.7 5.2.8.7 5.4.5 5.8 1.4.4.9-3.2 3.6-3.5 4.6-.3 1 1.5 5.2.7 5.9-.8.7-4.5-1.7-5.7-1.7s-4.9 2.4-5.7 1.7c-.8-.7 1-4.9.7-5.9-.3-1-3.9-3.7-3.5-4.6.4-.9 5-.7 5.8-1.4.8-.7 1.8-5.2 2.7-5.2z"/>
   <circle cx="12" cy="11.5" r="1.4" fill="#fff4d6"/>
 </svg>`;
@@ -51,6 +51,7 @@ export class HudController {
     }
 
     if (stars !== this._lastStars) {
+      const gained = this._lastStars >= 0 && stars > this._lastStars;
       this._lastStars = stars;
       let starsHtml = '';
       for (let i = 0; i < 3; i++) {
@@ -58,6 +59,7 @@ export class HudController {
         starsHtml += `<span class="mem-star ${collected ? 'collected' : 'empty'}">⭐</span>`;
       }
       this.starsEl.innerHTML = starsHtml;
+      if (gained) this.starsEl.children[stars-1]?.classList.add('earned');
     }
 
     if (score !== this._lastScore) {

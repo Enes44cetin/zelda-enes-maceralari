@@ -1,21 +1,18 @@
-// 2. Bölüm: "Zelda'nın Doğum Günü" (3 Mayıs — Karasu'dan The Muze'a)
-// Oynanabilir karakter: Sadece Zelda.
-// Akış: Karasu Sahil Gecesi -> Sigorta Kutusu & Mum Işığı -> Battaniye Trambolini (Stitch)
-//       -> Şalter -> Karasu • Düzce Servis Minibüsü -> Düzce & The Muze Kafe -> 20. Yaş Günü Pastası & Enes
-
+// Mayıs 2026 • Karasu, Akçakoca aktarması ve 4 Mayıs akşamı The Muze.
 export const level2 = {
   id: 2,
   title: "Zelda'nın Doğum Günü",
   character: 'zelda',
+  defaultShoeColor: '#f8fafc',
   allowCharacterSwitch: false,
   width: 4980,
   spawn: { x: 75, y: 372 },
 
-  introBubble: 'Yağmur rüzgarsız yağıyor, en sevdiğim!',
-  mudBubble: 'Çamura battım çünkü!',
+  introBubble: 'rüzgar yok bi de yağmur yağıyo tam benlik',
+  mudBubble: 'paçaları da kıvırmıştım yaa',
   hurtLines: ['Domatesten nefret ederim!'],
   respawnLines: ['Niyaaağ olmadı!', 'Yaralı bir slayim bugün...'],
-  winBubble: 'Pasta!! 🥳🎂',
+
 
   // Soldan sağa yumuşak gökyüzü ve hava geçişi
   zones: [
@@ -52,8 +49,8 @@ export const level2 = {
     },
     {
       name: 'the_muze_cafe',
-      startX: 3540,
-      blendWidth: 320,
+      startX: 3200,
+      blendWidth: 340,
       skyTop: '#353156',
       skyMid: '#8a5865',
       skyBottom: '#f2a66d',
@@ -136,7 +133,7 @@ export const level2 = {
       speed: 98,
       endPause: 0.65,
       style: 'minibus',
-      label: 'KARASU • DÜZCE',
+      label: 'AKÇAKOCA • DÜZCE',
     },
 
     // --- AŞAMA 3: DÜZCE — THE MUZE KAFE (3505 -> 4980) ---
@@ -154,12 +151,10 @@ export const level2 = {
     {
       x: 1550,
       y: 372,
-      message: '1. Kontrol Noktası! İleride sigorta kutusu cızırdıyor ⚡',
     },
     {
       x: 3570,
       y: 372,
-      message: "2. Kontrol Noktası! Düzce'ye geldik, yağmur dindi ✨",
     },
   ],
 
@@ -168,7 +163,7 @@ export const level2 = {
       type: 'breaker',
       x: 1670,
       y: 372,
-      message: 'Elektrikler yokmuşş, şarjım %27',
+      message: 'elektrikler yok bi de şarjım %27',
     },
     {
       type: 'trampoline',
@@ -177,13 +172,13 @@ export const level2 = {
       w: 72,
       h: 34,
       boost: -780,
-      message: 'Bu soğukta battaniyeler bi işe yaramıyorr!',
+      message: 'heee battaniye buna yarıyomuş',
     },
     {
       type: 'power_switch',
       x: 2945,
       y: 372,
-      message: 'Işıklar geri geldi! Şimdi Karasu • Düzce servisine binelim 🚐',
+      message: 'oh beee geldi sonunda',
     },
   ],
 
@@ -315,7 +310,7 @@ export const level2 = {
       assetKey: 'deniz_kabugu',
       icon: '🐚',
       title: 'Dönenli Deniz Kabuğu',
-      note: 'Karasu sahilindenn',
+      note: 'karasuda bulamamıştın ya, ben sana burda buldum 🐚',
       x: 990,
       y: 162,
     },
@@ -325,7 +320,7 @@ export const level2 = {
       assetKey: 'stitch_anahtarlik',
       icon: '💙',
       title: 'Stitch Anahtarlığı',
-      note: 'En sevdiğim! Aman kopmasın!',
+      note: 'bunu da pantolona takmıştın hatırlıyo musun',
       x: 2512,
       y: 140,
     },
@@ -335,27 +330,38 @@ export const level2 = {
       assetKey: 'hidirellez_dilek',
       icon: '📜',
       title: 'Hıdırellez Dilek Kağıdı',
-      note: "Gelecek Hıdırellez'e kadar sır!",
+      note: "benim için ne dilemiştin acaba 👀",
       x: 4228,
       y: 158,
     },
   ],
 
   triggers: [
-    {
-      x: 2990,
-      text: 'Karasu • Düzce servisine atlayalım! 🚐',
-      duration: 2.8,
-    },
-    {
-      x: 4390,
-      text: 'The Muze! Enes orada el sallıyor! 💛',
-      duration: 2.8,
-    },
+    { x: 4340, text: 'heh enes de gelmişş', duration: 1.3 },
   ],
 
+  birthday: {
+    messages: [
+      ['enes', 'Doğum günün kutlu olsunn yeni yaşında her şey o güzel kalbine göre olsunn🥳🥳'],
+      ['zelda', 'Eşekk ederimm!'],
+      ['enes', 'İcaa ederimm!'],
+      ['enes', 'pazartesi tatlı yemeye gidelim mi'],
+      ['zelda', 'olurr'],
+    ],
+    table: [
+      ['zelda', 'bi dur çikolata rüyası mıydı bunun adı'],
+      ['enes', 'valla ben mumu üflemeni bekliyorum acıktım'],
+      ['zelda', 'heee seninki de mi bana bağlı 😂'],
+      ['enes', 'e beraber yiyelim dedik yaa'],
+    ],
+    after: [
+      ['enes', 'ne diledinn'],
+      ['zelda', 'söylersem olmaz kiii'],
+      ['zelda', 'gel bi de foto çekilelim'],
+    ],
+  },
+
   finale: {
-    cake: { x: 4675, y: 372 },
     npc: { charId: 'enes', x: 4765, y: 372, facing: -1, expression: 'normal' },
   },
 
@@ -365,28 +371,4 @@ export const level2 = {
     w: 98,
     h: 95,
   },
-
-  endDialogue: [
-    {
-      speaker: 'enes',
-      expression: 'mutlu',
-      zeldaExpression: 'mutlu',
-      enesExpression: 'mutlu',
-      text: 'Doğum günün kutlu olsunn yeni yaşında her şey o güzel kalbine göre olsunn🥳🥳',
-    },
-    {
-      speaker: 'zelda',
-      expression: 'mutlu',
-      zeldaExpression: 'mutlu',
-      enesExpression: 'mutlu',
-      text: 'Eşekk ederimm!',
-    },
-    {
-      speaker: 'enes',
-      expression: 'mutlu',
-      zeldaExpression: 'mutlu',
-      enesExpression: 'mutlu',
-      text: 'İcaa ederimm!',
-    },
-  ],
 };

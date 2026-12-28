@@ -1,3 +1,7 @@
+import {streetFinish,parkBridge,timberStep,student,knitter,parkBench} from './october_front.js';
+import { maple, dorm, friend } from './october.js';
+import { oval, box, glow, label } from './may_art.js';
+import { seatedShirt } from './wardrobe.js';
 import { drawCharacterHead, getStoryObjectImage } from '../assets.js';
 import { drawGoldStarfishNecklace } from './player.js';
 import { drawDuyguHeadPortrait, drawSalihHeadPortrait } from './okey_minigame.js';
@@ -5,7 +9,7 @@ import { drawDuyguHeadPortrait, drawSalihHeadPortrait } from './okey_minigame.js
 // 6. Bölüm (v2 — "Düzce'ye Dönüş & 6. Ay" — Eylül–Ekim 2026) Sinematik Çizim Motoru:
 // - 1. Etap: 22:30 Yıldızlı KYK Kız Yurdu Gecesi -> Altın Sonbahar Sabahı Düzce Kampüsü (cam cepheli fakülteler,
 //            Merkezi Derslikler, çınar ağaçları, taş yemekhane merdivenleri, çeşitli 1. sınıflar, örgü sahnesi)
-// - 2. Etap: Tuğla + ahşap lambri duvarlı, Edison ampul avizeli, kahve barlı, kara tahta menülü dolu Beçi Kafesi
+// - 2. Etap: Tuğla + ahşap lambri duvarlı, Edison ampul avizeli, kahve barlı, kara tahta menülü dolu Biscuit
 //            + 4 kişilik 101 Okey masası (Zelda, Enes, Salih `salih_kafa.png`, Duygu `duygu_kafa.png`)
 // - 3. Etap: 15 Ekim Sağanak Düzce Caddesi (dükkan tenteleri, yağmur haleli sarı lambalar, asfalt yansımaları,
 //            yükseltilmiş taş/tente/bank platformları, telli ters şemsiyeler + rüzgar çizgileri, modern durak)
@@ -21,8 +25,19 @@ export function drawAutumnCampusParallax(ctx, viewW, viewH, camX, time, alpha = 
   ctx.save();
   ctx.globalAlpha = alpha;
 
+  for (let i=0;i<2;i++) {
+    ctx.beginPath();
+    ctx.moveTo(0,viewH);
+    for(let x=0;x<viewW+24;x+=22){
+      const phase=(x+camX*(.07+i*.04))*.012;
+      ctx.lineTo(x,195+i*30+26*Math.sin(phase)+12*Math.cos(phase*2.3));
+    }
+    ctx.lineTo(viewW,viewH);
+    ctx.fillStyle=i?'#88859a':'#b4adb2';
+    ctx.fill();
+  }
   // Katman 1: Uzak sonbahar Düzce orman tepeleri (parallax 0.11)
-  ctx.fillStyle = '#7b5954';
+  ctx.fillStyle = '#aa7b69';
   ctx.beginPath();
   ctx.moveTo(0, viewH);
   for (let x = 0; x <= viewW + 24; x += 24) {
@@ -35,7 +50,7 @@ export function drawAutumnCampusParallax(ctx, viewW, viewH, camX, time, alpha = 
   ctx.fill();
 
   // Katman 2: Orta sonbahar çam/meşe ormanı sırtı (parallax 0.18)
-  ctx.fillStyle = '#9a5833';
+  ctx.fillStyle = '#c0773a';
   ctx.beginPath();
   ctx.moveTo(0, viewH);
   for (let x = 0; x <= viewW + 22; x += 22) {
@@ -137,20 +152,8 @@ export function drawAutumnCampusParallax(ctx, viewW, viewH, camX, time, alpha = 
     ctx.arc(treeX + 12, baseY - 60, 18, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = pal[2];
-    ctx.beginPath();
-    ctx.arc(treeX - 2, baseY - 76, 14, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Yanında ikinci küçük ağaç kümesi
-    const t2x = treeX + 74;
-    ctx.fillStyle = '#4a2e1b';
-    ctx.fillRect(t2x - 3.5, baseY - 36, 7, 40);
-    ctx.fillStyle = '#d97706';
-    ctx.beginPath();
-    ctx.arc(t2x, baseY - 48, 21, 0, Math.PI * 2);
-    ctx.arc(t2x - 13, baseY - 40, 15, 0, Math.PI * 2);
-    ctx.arc(t2x + 13, baseY - 40, 15, 0, Math.PI * 2);
-    ctx.fill();
+    maple(ctx,treeX,baseY,'red',.74);
+    maple(ctx,treeX+74,baseY,'orange',.47);
   }
 
   ctx.restore();
@@ -185,6 +188,10 @@ export function drawRainyDuzceParallax(ctx, viewW, viewH, camX, time, alpha = 0)
     const fh = 122 + (Math.abs(seed * 11) % 4) * 24;
     ctx.fillStyle = '#182234';
     ctx.fillRect(fx, farY - fh, fw, fh);
+    for(let j=0;j<8;j++){
+      box(ctx,fx+10+j%4*20,farY-fh+12+Math.floor(j/4)*23,11,14,
+        (j+seed)%3?'#34445a':'#fbd196a8');
+    }
   }
 
   // Katman 3: Farklı yüksekliklerde ışıklı dükkanlı Düzce caddesi (parallax 0.30)
@@ -273,7 +280,22 @@ export function drawRainyDuzceParallax(ctx, viewW, viewH, camX, time, alpha = 0)
     refGrad.addColorStop(1, 'rgba(255, 220, 140, 0)');
     ctx.fillStyle = refGrad;
     ctx.fillRect(ax + 12, baseY, aw - 24, 24);
+    for(let i=0;i<6;i++){
+      const dy=(i*17+time*130)%60;
+      box(ctx,ax+13+i*19,vitY+dy,1.7,8,'#aff3ff9c');
+    }
+    glow(ctx,ax+aw/2,vitY+30,76,'#ffab452e');
   }
+  const carX=(time*91-camX*.42)%(viewW+150);
+  const cx=(carX<0?carX+viewW+150:carX)-85;
+  box(ctx,cx,baseY-45,89,23,'#405d75',7);
+  box(ctx,cx+18,baseY-59,53,19,'#4b768c',8);
+  for(let j=0;j<2;j++){
+    box(ctx,cx+23+j*22,baseY-57,19,11,'#9ac5cd',4);
+    oval(ctx,cx+18+j*53,baseY-23,9,9,'#162037');
+  }
+  glow(ctx,cx+86,baseY-36,42,'#ffdd85ac');
+  oval(ctx,cx+86,baseY-36,6,3,'#fff2ae');
 
   ctx.restore();
 }
@@ -437,6 +459,7 @@ export function drawAutumnCampusWalk(ctx, p) {
     ctx.ellipse(lx, p.y + 4, 4.6, 2.2, (lx % 60 === 16 ? 0.25 : -0.2), 0, Math.PI * 2);
     ctx.fill();
   }
+  streetFinish(ctx,p);
 }
 
 /**
@@ -444,6 +467,7 @@ export function drawAutumnCampusWalk(ctx, p) {
  */
 export function drawAutumnStairs(ctx, p) {
   ctx.save();
+  box(ctx,p.x,p.y,p.w,p.h,'#69504e');
   // Paslanmaz çelik tırabzan (korkuluk)
   ctx.strokeStyle = '#cbd5e1';
   ctx.lineWidth = 3;
@@ -567,6 +591,14 @@ export function drawWetBoulevard(ctx, p, time = 0) {
     ctx.fillRect(sx, p.y, w, 13);
   }
 
+  for(let i=0;i<Math.floor(p.w/24);i++){
+    const x=p.x+12+24*i, y=p.y+24+(i*17)%45;
+    const phase=(time*1.4+i*.21)%1;
+    oval(ctx,x,y,8+4*Math.sin(time+i),2,i%3?'#6dcafe66':'#ffce8177');
+    ctx.strokeStyle='rgba(204,239,255,'+(.75*(1-phase))+')';
+    ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.ellipse(x,y,phase*12,phase*4,0,0,Math.PI*2);ctx.stroke();
+  }
   // Islak bordür parıltısı
   const shimmer = 0.28 + 0.1 * Math.sin(time * 4.5);
   ctx.fillStyle = `rgba(186, 230, 253, ${shimmer.toFixed(2)})`;
@@ -583,6 +615,7 @@ export function drawWetBoulevard(ctx, p, time = 0) {
     ctx.ellipse(rx + wave * 0.4, p.y + 28, 22, 16, 0, 0, Math.PI * 2);
     ctx.fill();
   }
+  streetFinish(ctx,p,time);
 }
 
 /**
@@ -645,6 +678,7 @@ export function drawShopAwningPlatform(ctx, p, time = 0) {
     }
   }
   ctx.restore();
+  streetFinish(ctx,p,time);
 }
 
 /**
@@ -652,6 +686,7 @@ export function drawShopAwningPlatform(ctx, p, time = 0) {
  */
 export function drawAutumnBranchPlatform(ctx, p, time = 0) {
   ctx.save();
+  maple(ctx,p.x+8,p.baseY,'orange',(p.baseY-p.y)/127);
   // Kalın kıvrımlı çınar dalı gövdesi
   ctx.fillStyle = '#5c3a24';
   ctx.strokeStyle = '#3b2214';
@@ -687,6 +722,14 @@ export function drawAutumnBranchPlatform(ctx, p, time = 0) {
  */
 export function drawFacultyLedgePlatform(ctx, p) {
   ctx.save();
+  const wallHeight = p.baseY-p.y;
+  box(ctx,p.x+9,p.y+10,p.w-18,wallHeight-10,'#d3bda0');
+  for(let j=0;j<3;j++){
+    const x=p.x+17+j*(p.w-36)/3;
+    box(ctx,x,p.y+33,(p.w-42)/3,wallHeight-39,'#6690a3',2);
+    box(ctx,x,p.y+35,(p.w-42)/3,5,'#a2d3e0');
+    box(ctx,x,p.y+55,(p.w-42)/3,3,'#eddab9');
+  }
   // Çelik konsol destekler
   ctx.strokeStyle = '#475569';
   ctx.lineWidth = 2.4;
@@ -759,6 +802,7 @@ export function drawRainyBalconyPlatform(ctx, p, time = 0) {
   ctx.fillStyle = 'rgba(224, 242, 254, 0.45)';
   ctx.fillRect(p.x + 4, p.y + 1.5, p.w - 8, 2.5);
   ctx.restore();
+  streetFinish(ctx,p,time);
 }
 
 /**
@@ -794,19 +838,7 @@ export function drawNeonSignPlatform(ctx, p, time = 0) {
 /**
  * 4. Etap — Kavisli Park Köprüsü Yürüyüş Basamağı (köprü mimarisiyle bütünleşik ahşap döşeme!)
  */
-export function drawBridgeStepPlatform(ctx, p) {
-  ctx.save();
-  ctx.fillStyle = '#7c4524';
-  ctx.strokeStyle = '#432412';
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.roundRect(p.x, p.y, p.w, 10, 4);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = 'rgba(254, 240, 138, 0.36)';
-  ctx.fillRect(p.x + 4, p.y + 1.5, p.w - 8, 2.2);
-  ctx.restore();
-}
+export const drawBridgeStepPlatform = timberStep;
 
 /**
  * 3. Etap — Yükseltilmiş Kuru Ahşap Sokak Bankı & Taş Kaide Platformu!
@@ -842,6 +874,7 @@ export function drawStreetBenchPlatform(ctx, p, time = 0) {
     ctx.stroke();
   }
   ctx.restore();
+  streetFinish(ctx,p,time);
 }
 
 export function drawDryCurbStone(ctx, p) {
@@ -929,7 +962,7 @@ export function drawWaffleEveningWalk(ctx, p) {
 }
 
 // =========================================================
-// 3. SÜSLER & SAHNE MEKANLARI (KYK YURDU, BEÇİ KAFESİ, DURAK, WAFFLE KITCHEN)
+// 3. SÜSLER & SAHNE MEKANLARI (KYK YURDU, BISCUIT, DURAK, WAFFLE KITCHEN)
 // =========================================================
 
 export function drawAutumnSign(ctx, x, y, lines, tall = false) {
@@ -983,43 +1016,7 @@ export function drawAutumnBench(ctx, x, y) {
   ctx.restore();
 }
 
-export function drawAutumnTree(ctx, x, y, variant = 'gold') {
-  ctx.save();
-  ctx.fillStyle = '#5c3a24';
-  ctx.beginPath();
-  ctx.moveTo(x - 8, y);
-  ctx.lineTo(x - 5.5, y - 78);
-  ctx.lineTo(x + 5.5, y - 78);
-  ctx.lineTo(x + 9, y);
-  ctx.closePath();
-  ctx.fill();
-
-  const pal =
-    variant === 'red'
-      ? ['#991b1b', '#dc2626', '#fb923c']
-      : variant === 'orange'
-        ? ['#9a3412', '#ea580c', '#fbbf24']
-        : ['#b45309', '#f59e0b', '#fde047'];
-
-  ctx.fillStyle = pal[0];
-  ctx.beginPath();
-  ctx.arc(x - 22, y - 74, 24, 0, Math.PI * 2);
-  ctx.arc(x + 22, y - 72, 23, 0, Math.PI * 2);
-  ctx.arc(x, y - 98, 30, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = pal[1];
-  ctx.beginPath();
-  ctx.arc(x - 11, y - 88, 20, 0, Math.PI * 2);
-  ctx.arc(x + 13, y - 82, 18, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = pal[2];
-  ctx.beginPath();
-  ctx.arc(x - 3, y - 102, 15, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
+export const drawAutumnTree = maple;
 
 /**
  * 3. Etap — Sıcak Sarı Sokak Lambası + Yağmur Halesi + Islak Asfalt Yansıması!
@@ -1096,96 +1093,10 @@ export function drawWarmAutumnLamp(ctx, x, y, time) {
 /**
  * 1. Etap Açılış — KYK Kız Yurdu Binası (22:30 Gecesi — pencereler ışıklı, sağ üst oda "ÇAT!" diye kararır!)
  */
-export function drawKykGirlsDorm(ctx, x, y, time, dormLightOff = false) {
-  ctx.save();
-  const w = 186;
-  const h = 222;
-  const topY = y - h;
-
-  // Gece tonlu sıcak taş yurt cephesi
-  const wallG = ctx.createLinearGradient(0, topY, 0, y);
-  wallG.addColorStop(0, '#c8b8a4');
-  wallG.addColorStop(1, '#9e8a78');
-  ctx.fillStyle = wallG;
-  ctx.strokeStyle = '#5c4636';
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.roundRect(x, topY, w, h, [10, 10, 0, 0]);
-  ctx.fill();
-  ctx.stroke();
-
-  // Çatı alınlığı
-  ctx.fillStyle = '#7c2d1d';
-  ctx.beginPath();
-  ctx.moveTo(x - 9, topY + 6);
-  ctx.lineTo(x + w / 2, topY - 22);
-  ctx.lineTo(x + w + 9, topY + 6);
-  ctx.closePath();
-  ctx.fill();
-
-  // KYK KIZ YURDU ışıklı tabelası
-  ctx.fillStyle = '#172554';
-  ctx.strokeStyle = '#fde68a';
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.roundRect(x + 22, topY + 14, w - 44, 23, 7);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '900 10.2px "Nunito", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('KYK KIZ YURDU • 22:30', x + w / 2, topY + 25.8);
-
-  // Yurt pencereleri — sıcak gece ışığı; sağ üst oda (Zelda'nın odası) açılışta "ÇAT!" diye kararır!
-  for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < 3; col++) {
-      const wx = x + 22 + col * 50;
-      const wy = topY + 48 + row * 41;
-      const isZeldaRoom = row === 0 && col === 2;
-      const lit = isZeldaRoom ? !dormLightOff : (row + col) % 2 === 0 || row === 2;
-
-      if (lit) {
-        // Sıcak pencere ışıltısı
-        ctx.fillStyle = 'rgba(254, 240, 138, 0.22)';
-        ctx.beginPath();
-        ctx.arc(wx + 15, wy + 13, 24, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.fillStyle = lit ? '#fef08a' : '#0f172a';
-      ctx.fillRect(wx, wy, 31, 27);
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.6;
-      ctx.strokeRect(wx, wy, 31, 27);
-      // Pencere bölme çıtası
-      ctx.beginPath();
-      ctx.moveTo(wx + 15.5, wy);
-      ctx.lineTo(wx + 15.5, wy + 27);
-      ctx.stroke();
-
-      if (isZeldaRoom && dormLightOff) {
-        ctx.fillStyle = '#fca5a5';
-        ctx.font = '900 9.5px "Nunito", sans-serif';
-        ctx.fillText('ÇAT! 💡✕', wx + 15.5, wy - 7);
-      }
-    }
-  }
-
-  // Yurt aydınlatmalı giriş kapısı & sundurma
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(x + w / 2 - 30, y - 50, 60, 6);
-  ctx.fillStyle = '#475569';
-  ctx.beginPath();
-  ctx.roundRect(x + w / 2 - 22, y - 44, 44, 44, [8, 8, 0, 0]);
-  ctx.fill();
-  ctx.fillStyle = '#fde68a';
-  ctx.fillRect(x + w / 2 - 15, y - 36, 30, 28);
-  ctx.restore();
-}
+export const drawKykGirlsDorm = dorm;
 
 /**
- * 2. Etap — Dolu, Sıcacık Beçi Kafesi İç Mekanı & 4 Kişilik Eşli 101 Okey Masası!
+ * 2. Etap — Dolu, Sıcacık Biscuit İç Mekanı & 4 Kişilik Eşli 101 Okey Masası!
  * Tuğla/ahşap duvarlar, Edison ampul avizeler, kahve barı & fincan rafları, kara tahta menü,
  * geniş akşam pencereleri ve masada gerçek sticker kafalı Zelda, Enes, Salih & Duygu!
  */
@@ -1395,7 +1306,7 @@ export function drawBeciCafeInterior(ctx, x, y, w, time, zeldaSeated = false) {
     ctx.fill();
   }
 
-  // Üst BEÇİ KAFESİ ahşap tabela
+  // Üst BISCUIT ahşap tabela
   ctx.fillStyle = '#24130a';
   ctx.strokeStyle = '#fbbf24';
   ctx.lineWidth = 2.2;
@@ -1407,7 +1318,7 @@ export function drawBeciCafeInterior(ctx, x, y, w, time, zeldaSeated = false) {
   ctx.font = '900 11.8px "Nunito", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('☕ BEÇİ KAFESİ • 101 OKEY', x + w / 2, topY + 24);
+  ctx.fillText('☕ BISCUIT • 101 OKEY', x + w / 2, topY + 24);
 
   // 6. --- 4 KİŞİLİK GERÇEKÇİ 101 OKEY MASASI (x + 330) ---
   const tx = x + 330;
@@ -1423,58 +1334,22 @@ export function drawBeciCafeInterior(ctx, x, y, w, time, zeldaSeated = false) {
     ctx.stroke();
   }
 
-  // DUYGU (sol-arka — krem/bej örgü kazak + koyu pantolon + gerçek fotolar/duygu_kafa.png sticker!)
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(tx - 40, y - 34, 16, 18);
-  ctx.fillStyle = '#f3e5d0'; // krem/bej sonbahar kazağı
-  ctx.strokeStyle = '#c8b398';
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.roundRect(tx - 44, y - 68, 26, 28, 8);
-  ctx.fill();
-  ctx.stroke();
-  // Örgü kazak ince yaka çizgisi
-  ctx.strokeStyle = '#d6c2a5';
-  ctx.beginPath();
-  ctx.arc(tx - 31, y - 65, 6, 0.1 * Math.PI, 0.9 * Math.PI);
-  ctx.stroke();
-  drawDuyguHeadPortrait(ctx, tx - 31, y - 87, 19, false);
-
-  // SALİH (sağ-arka — lacivert-mavi ceket + gerçek fotolar/salih_kafa.png sticker!)
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(tx + 24, y - 34, 16, 18);
-  ctx.fillStyle = '#1d4ed8';
-  ctx.strokeStyle = '#93c5fd';
-  ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.roundRect(tx + 18, y - 68, 26, 28, 8);
-  ctx.fill();
-  ctx.stroke();
-  drawSalihHeadPortrait(ctx, tx + 31, y - 87, 19, false, false);
+  friend(ctx,tx-31,y-68,time,true,false,1);
+  drawDuyguHeadPortrait(ctx,tx-31,y-87,19,false);
+  friend(ctx,tx+31,y-68,time,false,false,1);
+  drawSalihHeadPortrait(ctx,tx+31,y-87,19,false,false);
 
   // ENES (sağ baş — siyah kapüşonlu + gerçek kafa sticker'ı!)
   ctx.fillStyle = '#171922';
   ctx.fillRect(tx + 54, y - 32, 16, 30);
-  ctx.fillStyle = '#1f222b';
-  ctx.strokeStyle = 'rgba(210, 225, 248, 0.35)';
-  ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.roundRect(tx + 52, y - 64, 26, 30, 8);
-  ctx.fill();
-  ctx.stroke();
+  seatedShirt(ctx,tx+65,y-64,'enes',time,1,'october');
   drawCharacterHead(ctx, 'enes', 'mutlu', tx + 65, y - 85, 21, -1, { showDecor: false });
 
   // ZELDA (masaya gelince sol sandalyede — kraliyet mavisi ceket + altın deniz yıldızı kolyesi!)
   if (zeldaSeated) {
     ctx.fillStyle = '#1d2d4f';
     ctx.fillRect(tx - 70, y - 32, 16, 30);
-    ctx.fillStyle = '#fffdf9';
-    ctx.beginPath();
-    ctx.roundRect(tx - 76, y - 63, 22, 28, 6);
-    ctx.fill();
-    ctx.fillStyle = '#2563eb';
-    ctx.fillRect(tx - 78, y - 64, 8, 29);
-    ctx.fillRect(tx - 60, y - 64, 8, 29);
+    seatedShirt(ctx,tx-65,y-64,'zelda',time,1,'october');
     drawGoldStarfishNecklace(ctx, tx - 65, y - 62, time, 0.88, Math.sin(time * 2) * 0.2);
     drawCharacterHead(ctx, 'zelda', 'mutlu', tx - 65, y - 85, 21, 1, { showDecor: false });
   }
@@ -1623,408 +1498,9 @@ export function drawDuzceBusStop(ctx, x, y, w, time, label = '🚌 DÜZCE DURAĞ
  * 4. Etap — 21 Ekim Berrak Akşamında Peri Işıklı Kavisli Sonbahar Park Köprüsü!
  * Altında ay ışığını yansıtan dingin süs göleti, üstünde kavisli ahşap korkuluk & sıcak ampuller!
  */
-export function drawParkBridgeArch(ctx, x, y, w, peakY = 278, time = 0) {
-  ctx.save();
-  const midX = x + w / 2;
-  const ctrlY = peakY * 2 - y; // Parabol tepe noktasını tam peakY'ye oturtur!
+export const drawParkBridgeArch = parkBridge;
 
-  // 1. Köprü altında ay ışığını ve lambaları yansıtan sakin park göleti
-  const pondGrad = ctx.createLinearGradient(0, y - 6, 0, y + 18);
-  pondGrad.addColorStop(0, '#0f294a');
-  pondGrad.addColorStop(1, '#08182e');
-  ctx.fillStyle = pondGrad;
-  ctx.beginPath();
-  ctx.ellipse(midX, y + 4, w * 0.42, 11, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Suda ay ve sıcak peri ışığı yansıması
-  for (let i = 0; i < 5; i++) {
-    const rx = midX - 110 + i * 55 + Math.sin(time * 2.2 + i) * 4;
-    ctx.fillStyle = i === 2 ? 'rgba(254, 249, 195, 0.38)' : 'rgba(253, 186, 116, 0.28)';
-    ctx.beginPath();
-    ctx.ellipse(rx, y + 4, 18, 2.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // 2. İki uçta taş köprü ayakları
-  ctx.fillStyle = '#475569';
-  ctx.strokeStyle = '#1e293b';
-  ctx.lineWidth = 1.6;
-  ctx.fillRect(x - 6, y - 28, 22, 28);
-  ctx.strokeRect(x - 6, y - 28, 22, 28);
-  ctx.fillRect(x + w - 16, y - 28, 22, 28);
-  ctx.strokeRect(x + w - 16, y - 28, 22, 28);
-
-  // 3. Kemerli ahşap köprü gövdesi & alt kemer desteği
-  ctx.strokeStyle = '#5c341d';
-  ctx.lineWidth = 14;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(x + 4, y - 4);
-  ctx.quadraticCurveTo(midX, ctrlY + 12, x + w - 4, y - 4);
-  ctx.stroke();
-
-  ctx.strokeStyle = '#9a5b32';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.moveTo(x + 4, y - 6);
-  ctx.quadraticCurveTo(midX, ctrlY + 10, x + w - 4, y - 6);
-  ctx.stroke();
-
-  // 4. Kavisli ahşap korkuluk dikmeleri & üst küpeşte + sıcak akşam peri ışıkları!
-  const posts = 10;
-  for (let i = 0; i <= posts; i++) {
-    const t = i / posts;
-    const omt = 1 - t;
-    const px = omt * omt * (x + 4) + 2 * omt * t * midX + t * t * (x + w - 4);
-    const py = omt * omt * (y - 6) + 2 * omt * t * (ctrlY + 10) + t * t * (y - 6);
-
-    ctx.strokeStyle = '#6e3f24';
-    ctx.lineWidth = 3.2;
-    ctx.beginPath();
-    ctx.moveTo(px, py);
-    ctx.lineTo(px, py - 28);
-    ctx.stroke();
-
-    // Her dikme tepesinde sıcak parlayan akşam feneri / peri ışığı!
-    const pulse = 0.78 + 0.22 * Math.sin(time * 3.8 + i * 0.9);
-    ctx.fillStyle = `rgba(254, 240, 138, ${(0.36 * pulse).toFixed(2)})`;
-    ctx.beginPath();
-    ctx.arc(px, py - 30, 11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fffbeb';
-    ctx.beginPath();
-    ctx.arc(px, py - 30, 3, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Üst ahşap küpeşte kemeri
-  ctx.strokeStyle = '#8b512c';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(x + 4, y - 34);
-  ctx.quadraticCurveTo(midX, ctrlY - 18, x + w - 4, y - 34);
-  ctx.stroke();
-
-  ctx.restore();
-}
-
-/**
- * 4. Etap Final Mekanı — Sıcacık, Özenli "WAFFLE KITCHEN" Kafe İç Mekanı!
- * Parlayan ahşap/neon tabela, peri ışıkları, sarkıt lambalar, waffle makinesi + çikolata/meyve sos şişeleri,
- * menü tahtası (WAFFLE • KAHVE • TATLI), saksı bitkileri ve yıldızlı 21 Ekim gecesine bakan geniş panoramik cam!
- */
-export function drawWaffleKitchenCafe(ctx, x, y, w, time, finaleActive = false) {
-  ctx.save();
-  const h = 238;
-  const topY = y - h;
-
-  // 1. Sıcak ahşap & krem tuğla iç mekan cephesi
-  const bodyGrad = ctx.createLinearGradient(0, topY, 0, y);
-  bodyGrad.addColorStop(0, '#3e2316');
-  bodyGrad.addColorStop(0.55, '#54301f');
-  bodyGrad.addColorStop(1, '#361d12');
-  ctx.fillStyle = bodyGrad;
-  ctx.strokeStyle = '#fbbf24';
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  ctx.roundRect(x, topY, w, h, [16, 16, 0, 0]);
-  ctx.fill();
-  ctx.stroke();
-
-  // Krem-karamel ince tuğla dokusu
-  ctx.fillStyle = 'rgba(217, 146, 92, 0.14)';
-  for (let r = 0; r < 6; r++) {
-    const by = topY + 26 + r * 22;
-    const sh = (r % 2) * 18;
-    for (let bx = x + 12 + sh; bx < x + w - 34; bx += 36) {
-      ctx.fillRect(bx, by, 26, 11);
-    }
-  }
-
-  // Alt ahşap lambri duvar
-  ctx.fillStyle = '#2c170d';
-  ctx.fillRect(x + 2, y - 66, w - 4, 66);
-  ctx.fillStyle = '#9a5b32';
-  ctx.fillRect(x + 2, y - 68, w - 4, 4);
-
-  // 2. Dışarıda Parlayan "WAFFLE KITCHEN" Ahşap/Neon Tabela (çatı üstüne taşan şık levha!)
-  const signPulse = 0.86 + 0.14 * Math.sin(time * 3.6);
-  const signW = 216;
-  const signX = x + w / 2 - signW / 2;
-  const signY = topY - 14;
-  ctx.fillStyle = 'rgba(253, 224, 71, 0.24)';
-  ctx.beginPath();
-  ctx.roundRect(signX - 6, signY - 5, signW + 12, 40, 14);
-  ctx.fill();
-
-  ctx.fillStyle = '#1c110b';
-  ctx.strokeStyle = `rgba(253, 224, 71, ${signPulse.toFixed(2)})`;
-  ctx.lineWidth = 2.8;
-  ctx.beginPath();
-  ctx.roundRect(signX, signY, signW, 30, 11);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#fef08a';
-  ctx.font = '900 13.5px "Nunito", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('🧇 WAFFLE KITCHEN', x + w / 2, signY + 15.5);
-
-  // 3. Sol Taraf: Waffle Tezgahı, Waffle Makinesi, Sos Şişeleri & Menü Tahtası!
-  const ctrX = x + 18;
-  // Kara tahta menü (WAFFLE • KAHVE • TATLI)
-  ctx.fillStyle = '#1c1917';
-  ctx.strokeStyle = '#b45309';
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  ctx.roundRect(ctrX + 6, topY + 34, 112, 60, 6);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#fde68a';
-  ctx.font = '900 8.8px "Nunito", sans-serif';
-  ctx.fillText('🧇 WAFFLE', ctrX + 62, topY + 49);
-  ctx.fillStyle = '#f5f5f4';
-  ctx.font = '800 8.2px "Nunito", sans-serif';
-  ctx.fillText('KAHVE • TATLI', ctrX + 62, topY + 64);
-  ctx.fillStyle = '#f9a8d4';
-  ctx.fillText('❤️ 21 EKİM ÖZEL', ctrX + 62, topY + 79);
-
-  // Alt ahşap tezgah
-  ctx.fillStyle = '#5c341d';
-  ctx.fillRect(ctrX, y - 54, 126, 54);
-  ctx.fillStyle = '#d99b66';
-  ctx.fillRect(ctrX - 2, y - 58, 130, 6);
-
-  // Waffle Makinesi (sıcak buharlı)
-  ctx.fillStyle = '#334155';
-  ctx.beginPath();
-  ctx.roundRect(ctrX + 10, y - 74, 34, 16, 4);
-  ctx.fill();
-  ctx.fillStyle = '#94a3b8';
-  ctx.fillRect(ctrX + 14, y - 70, 26, 4);
-  const wSteamY = y - 80 - ((time * 12) % 12);
-  ctx.strokeStyle = 'rgba(255, 250, 240, 0.55)';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(ctrX + 27, wSteamY + 6);
-  ctx.quadraticCurveTo(ctrX + 30, wSteamY + 3, ctrX + 26, wSteamY);
-  ctx.stroke();
-
-  // Çikolata, çilek & karamel sos şişeleri!
-  for (const [sx, col] of [[ctrX + 58, '#451a03'], [ctrX + 71, '#dc2626'], [ctrX + 84, '#f59e0b']]) {
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.roundRect(sx - 4, y - 74, 8, 16, 3);
-    ctx.fill();
-    ctx.fillStyle = '#fef3c7';
-    ctx.beginPath();
-    ctx.moveTo(sx - 2, y - 74);
-    ctx.lineTo(sx, y - 80);
-    ctx.lineTo(sx + 2, y - 74);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // Cam pasta fanusu
-  ctx.fillStyle = 'rgba(224, 242, 254, 0.32)';
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.arc(ctrX + 108, y - 58, 12, Math.PI, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#d97706';
-  ctx.fillRect(ctrX + 101, y - 64, 14, 6);
-
-  // 4. Geniş Panoramik Cam Kenarı (Berrak Yıldızlı 21 Ekim Düzce Gecesi Manzaralı!)
-  const winX = x + 158;
-  const winY = topY + 46;
-  const winW = w - 182;
-  const winH = 128;
-
-  // Camın arkasından görünen berrak yıldızlı 21 Ekim gece gökyüzü
-  const nightG = ctx.createLinearGradient(0, winY, 0, winY + winH);
-  nightG.addColorStop(0, '#09112b');
-  nightG.addColorStop(0.6, '#1a2752');
-  nightG.addColorStop(1, '#3b2e52');
-  ctx.fillStyle = nightG;
-  ctx.beginPath();
-  ctx.roundRect(winX, winY, winW, winH, 8);
-  ctx.fill();
-
-  // Camdan görünen yıldızlar & parlak ay ışığı
-  for (let s = 0; s < 14; s++) {
-    const sx = winX + 16 + ((s * 43) % (winW - 32));
-    const sy = winY + 12 + ((s * 29) % (winH - 42));
-    const tw = 0.45 + 0.55 * Math.sin(time * 2.5 + s);
-    ctx.fillStyle = `rgba(255, 250, 224, ${tw.toFixed(2)})`;
-    ctx.beginPath();
-    ctx.arc(sx, sy, s % 3 === 0 ? 1.8 : 1.1, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.fillStyle = 'rgba(254, 249, 195, 0.9)';
-  ctx.beginPath();
-  ctx.arc(winX + winW - 34, winY + 26, 10, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Dışarıda uzakta sıcak Düzce ışıkları
-  for (let b = 0; b < 5; b++) {
-    const bx = winX + 24 + b * 52;
-    ctx.fillStyle = 'rgba(253, 186, 116, 0.52)';
-    ctx.beginPath();
-    ctx.arc(bx, winY + winH - 18 + (b % 2) * 5, 5, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Cam ahşap çerçeve & ince dikey bölme çıtaları
-  ctx.strokeStyle = '#9a6542';
-  ctx.lineWidth = 3.2;
-  ctx.strokeRect(winX, winY, winW, winH);
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(winX + winW * 0.33, winY);
-  ctx.lineTo(winX + winW * 0.33, winY + winH);
-  ctx.moveTo(winX + winW * 0.67, winY);
-  ctx.lineTo(winX + winW * 0.67, winY + winH);
-  ctx.stroke();
-
-  // 5. İç Mekan Sıcak Peri Işıkları Zinciri & İki Sarkıt Pirinç Lamba!
-  ctx.strokeStyle = 'rgba(254, 240, 138, 0.48)';
-  ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.moveTo(x + 14, topY + 28);
-  ctx.quadraticCurveTo(x + w * 0.28, topY + 46, x + w * 0.5, topY + 30);
-  ctx.quadraticCurveTo(x + w * 0.75, topY + 48, x + w - 14, topY + 28);
-  ctx.stroke();
-
-  for (let i = 1; i <= 11; i++) {
-    const t = i / 12;
-    const bx = x + 14 + t * (w - 28);
-    const by = topY + 31 + Math.sin(t * Math.PI * 2) * 9;
-    const gl = 0.72 + 0.28 * Math.sin(time * 4.2 + i);
-    ctx.fillStyle = `rgba(254, 240, 138, ${(0.34 * gl).toFixed(2)})`;
-    ctx.beginPath();
-    ctx.arc(bx, by, 8.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fffbeb';
-    ctx.beginPath();
-    ctx.arc(bx, by, 2.4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Cam kenarı masası üstünde sıcak sarkıt pirinç lamba & ışık konisi
-  const lampX = winX + winW * 0.52;
-  ctx.strokeStyle = '#1c1917';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(lampX, topY + 2);
-  ctx.lineTo(lampX, topY + 42);
-  ctx.stroke();
-  const lCone = ctx.createLinearGradient(lampX, topY + 44, lampX, y - 10);
-  lCone.addColorStop(0, 'rgba(254, 240, 138, 0.34)');
-  lCone.addColorStop(1, 'rgba(251, 146, 60, 0)');
-  ctx.fillStyle = lCone;
-  ctx.beginPath();
-  ctx.moveTo(lampX - 16, topY + 44);
-  ctx.lineTo(lampX + 16, topY + 44);
-  ctx.lineTo(lampX + 86, y - 8);
-  ctx.lineTo(lampX - 86, y - 8);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#d97706';
-  ctx.beginPath();
-  ctx.arc(lampX, topY + 42, 15, Math.PI, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#fef9c3';
-  ctx.beginPath();
-  ctx.arc(lampX, topY + 44, 5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Sağ köşede yeşil salon saksı bitkisi (pembe buket ASLA yerde durmaz; Enes elinde/masada tutar!)
-  const px = x + w - 26;
-  ctx.fillStyle = '#9a3412';
-  ctx.fillRect(px - 10, y - 20, 20, 20);
-  ctx.fillStyle = '#15803d';
-  for (const [ox, oy] of [[-7, -28], [7, -28], [0, -35], [-4, -24], [4, -24]]) {
-    ctx.beginPath();
-    ctx.ellipse(px + ox, y + oy, 5.5, 9, ox * 0.06, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Final henüz başlamadıysa bile Zelda yürürken cam kenarındaki masada elinde buketle bekleyen Enes'i görsün!
-  if (!finaleActive) {
-    const tx = x + 225;
-    // İki ahşap sandalye
-    ctx.fillStyle = '#6e3f24';
-    ctx.strokeStyle = '#3b2010';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.roundRect(tx - 64, y - 54, 8, 54, 3);
-    ctx.roundRect(tx - 62, y - 26, 26, 6, 3);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillRect(tx - 41, y - 20, 5, 20);
-    ctx.beginPath();
-    ctx.roundRect(tx + 56, y - 54, 8, 54, 3);
-    ctx.roundRect(tx + 36, y - 26, 26, 6, 3);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillRect(tx + 36, y - 20, 5, 20);
-
-    // Sağ sandalyede elinde kasımpatı buketiyle bekleyen Enes
-    const enesX = tx + 46;
-    const enesSeatY = y - 26;
-    ctx.strokeStyle = '#171922';
-    ctx.lineWidth = 7.2;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(enesX - 4, enesSeatY);
-    ctx.lineTo(enesX - 16, y - 14);
-    ctx.lineTo(enesX - 16, y - 3);
-    ctx.stroke();
-    ctx.fillStyle = '#f7f9fc';
-    ctx.beginPath();
-    ctx.ellipse(enesX - 17, y - 1.5, 6.5, 2.6, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#1f222b';
-    ctx.beginPath();
-    ctx.roundRect(enesX - 13, enesSeatY - 26, 26, 27, 8);
-    ctx.fill();
-    drawCharacterHead(ctx, 'enes', 'mutlu', enesX, enesSeatY - 47, 23.5, -1, { showDecor: false });
-
-    // Masa + minik mum + Enes'in elindeki pembe kağıtlı kasımpatı buketi
-    ctx.fillStyle = '#4a2815';
-    ctx.fillRect(tx - 5, y - 30, 10, 30);
-    ctx.fillRect(tx - 20, y - 5, 40, 5);
-    ctx.fillStyle = '#8b512c';
-    ctx.strokeStyle = '#432412';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(tx - 40, y - 36, 80, 10, 4);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(255, 248, 232, 0.85)';
-    ctx.fillRect(tx - 16, y - 36, 32, 10);
-
-    const bouquetImg = getStoryObjectImage('kasimpati_buketi');
-    ctx.save();
-    ctx.translate(tx + 24, y - 52);
-    ctx.rotate(-0.18);
-    if (bouquetImg) {
-      ctx.drawImage(bouquetImg, -19, -19, 38, 38);
-    }
-    ctx.restore();
-  }
-
-  ctx.restore();
-}
-
-// =========================================================
-// 4. ETKİLEŞİMLİ NPC'LER, ENGELLER & BEÇİ GİRİŞ KARTI
-// =========================================================
-
+// Etkileşimli kampüs ve cadde nesneleri
 export function drawSlipperyLeaves(ctx, obj, time) {
   ctx.save();
   const x = obj.x;
@@ -2062,93 +1538,10 @@ export function drawFreshmanStudent(ctx, obj, time, suppressBubble = false) {
   const x = obj.x;
   const y = obj.y;
   const isVar1 = obj.variant === 1;
-  const runHop = obj.guided ? Math.abs(Math.sin(time * 14)) * 7 : Math.abs(Math.sin(time * 4.5)) * 2.5;
-
-  // Gölge
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
-  ctx.beginPath();
-  ctx.ellipse(x, y, 15, 4, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Bacaklar & spor ayakkabılar
-  ctx.strokeStyle = isVar1 ? '#1e293b' : '#334155';
-  ctx.lineWidth = 6.5;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(x - 5, y - 18 - runHop);
-  ctx.lineTo(x - 6, y - 2);
-  ctx.moveTo(x + 5, y - 18 - runHop);
-  ctx.lineTo(x + 6, y - 2);
-  ctx.stroke();
-
-  // Sırt çantası (variant 0: taba çanta | variant 1: lacivert kampüs çantası)
-  ctx.fillStyle = isVar1 ? '#1e3a8a' : '#b45309';
-  ctx.beginPath();
-  ctx.roundRect(x + 6, y - 41 - runHop, 12, 20, 4);
-  ctx.fill();
-
-  // Mont / Sweatshirt (variant 0: turkuaz kapüşonlu | variant 1: bordo şişme mont)
-  ctx.fillStyle = isVar1 ? '#9f1239' : '#0d9488';
-  ctx.strokeStyle = isVar1 ? '#fda4af' : '#99f6e4';
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.roundRect(x - 11, y - 43 - runHop, 22, 25, 7);
-  ctx.fill();
-  ctx.stroke();
-
-  if (isVar1) {
-    // Şişme mont yatay dikişleri + elinde parlayan telefon haritası!
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x - 10, y - 35 - runHop);
-    ctx.lineTo(x + 10, y - 35 - runHop);
-    ctx.moveTo(x - 10, y - 27 - runHop);
-    ctx.lineTo(x + 10, y - 27 - runHop);
-    ctx.stroke();
-    // Parlayan telefon
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(x - 19, y - 35 - runHop, 7, 11);
-    ctx.fillStyle = '#7dd3fc';
-    ctx.fillRect(x - 18, y - 34 - runHop, 5, 8);
-  } else {
-    // Elinde katlı kampüs haritası kağıdı
-    ctx.fillStyle = '#fffbeb';
-    ctx.strokeStyle = '#d97706';
-    ctx.lineWidth = 1;
-    ctx.fillRect(x - 20, y - 36 - runHop, 10, 12);
-    ctx.strokeRect(x - 20, y - 36 - runHop, 10, 12);
-  }
-
-  // Kafa & saç/bere
-  const hy = y - 56 - runHop;
-  ctx.fillStyle = '#ffe0cc';
-  ctx.beginPath();
-  ctx.arc(x, hy, 12.5, 0, Math.PI * 2);
-  ctx.fill();
-  if (isVar1) {
-    // Hardal sonbahar beresi & kahve saç
-    ctx.fillStyle = '#78350f';
-    ctx.beginPath();
-    ctx.arc(x, hy - 2, 12.5, Math.PI, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#eab308';
-    ctx.beginPath();
-    ctx.arc(x, hy - 6, 12, Math.PI, Math.PI * 2);
-    ctx.fill();
-    ctx.fillRect(x - 12, hy - 8, 24, 4);
-  } else {
-    ctx.fillStyle = '#451a03';
-    ctx.beginPath();
-    ctx.arc(x, hy - 4, 12.5, Math.PI, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.fillStyle = '#1e293b';
-  ctx.beginPath();
-  ctx.arc(x - 4, hy, 1.8, 0, Math.PI * 2);
-  ctx.arc(x + 4, hy, 1.8, 0, Math.PI * 2);
-  ctx.fill();
-
+  const hy=y-58;
+  const stride = obj.guided ? Math.sin(time*14)*5 : obj.walking ? Math.sin(time*7)*2 : 0;
+  student(ctx,x,y,time,!isVar1,obj.guided?1:-1,stride,false,obj.guided);
+  if (obj.guided) label(ctx,'✔',x,hy-27,19,'#46db98');
   // Kafanın üstünde dönen "?" ikonu
   if (!obj.guided) {
     const qX = x + Math.sin(time * 4.5) * 7;
@@ -2193,126 +1586,9 @@ export function drawFreshmanStudent(ctx, obj, time, suppressBubble = false) {
  * 1. Etap — Bankta Arkası Dönük Örgü Ören Kız ("İrem sandım!" komik anlık sahnesi!)
  * Elinde belirgin pembe yün yumağı + örgü şişleri; balon Zelda'nın kafasının asla arkasında kalmaz!
  */
-export function drawFakeIremNpc(ctx, obj, time) {
-  ctx.save();
-  const x = obj.x;
-  const y = obj.y;
-  const turned = obj.phase === 'stranger_turn' || obj.phase === 'done';
-
-  // Kampüs ahşap bankı
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(x - 26, y - 15, 4, 15);
-  ctx.fillRect(x + 22, y - 15, 4, 15);
-  ctx.fillStyle = '#8b5a3c';
-  ctx.beginPath();
-  ctx.roundRect(x - 30, y - 27, 60, 7, 2);
-  ctx.roundRect(x - 32, y - 17, 64, 6, 2);
-  ctx.fill();
-
-  // Bankta oturan kız gövdesi (lila örgü hırka)
-  ctx.fillStyle = '#9333ea';
-  ctx.strokeStyle = '#e9d5ff';
-  ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.roundRect(x - 11, y - 46, 22, 25, 7);
-  ctx.fill();
-  ctx.stroke();
-
-  // Belirgin pembe yün yumağı, sarkan ip ve hareketli örgü şişleri!
-  const knitMove = turned ? 0 : Math.sin(time * 10) * 3;
-  ctx.fillStyle = '#f472b6';
-  ctx.strokeStyle = '#be185d';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.arc(x + 14, y - 27, 7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  // Yumak sarmal çizgileri
-  ctx.strokeStyle = '#fbcfe8';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.arc(x + 14, y - 27, 4, 0.2, Math.PI * 1.4);
-  ctx.stroke();
-  // Örgü şişleri & ucunda topuzlar
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 1.9;
-  ctx.beginPath();
-  ctx.moveTo(x + 1, y - 34 + knitMove);
-  ctx.lineTo(x + 21, y - 44 - knitMove);
-  ctx.moveTo(x + 21, y - 34 - knitMove);
-  ctx.lineTo(x + 2, y - 44 + knitMove);
-  ctx.stroke();
-  ctx.fillStyle = '#ec4899';
-  ctx.beginPath();
-  ctx.arc(x + 21, y - 44 - knitMove, 2.2, 0, Math.PI * 2);
-  ctx.arc(x + 2, y - 44 + knitMove, 2.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  const hy = y - 59;
-  if (!turned) {
-    // ARKASI DÖNÜK: uzun kestane saç
-    ctx.fillStyle = '#4a2511';
-    ctx.beginPath();
-    ctx.arc(x, hy, 13.5, 0, Math.PI * 2);
-    ctx.roundRect(x - 11, hy + 2, 22, 17, 6);
-    ctx.fill();
-  } else {
-    // DÖNÜNCE: Şaşkın yabancı yüz + gözlük!
-    ctx.fillStyle = '#4a2511';
-    ctx.beginPath();
-    ctx.arc(x + 2, hy, 13.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ffe0cc';
-    ctx.beginPath();
-    ctx.arc(x - 1, hy, 11.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#1e293b';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(x - 5.5, hy, 3.6, 0, Math.PI * 2);
-    ctx.arc(x + 3, hy, 3.6, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = '#1e293b';
-    ctx.beginPath();
-    ctx.arc(x - 5.5, hy, 1.4, 0, Math.PI * 2);
-    ctx.arc(x + 3, hy, 1.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(x - 1.5, hy + 5.5, 2.2, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Balon Zelda'nın kafasının asla kapatamayacağı yüksek sağ konuma yerleştirilir!
-    if (obj.phase === 'stranger_turn') {
-      const label = 'Efendim?! Tanışıyor muyuz? 😳';
-      ctx.font = '900 11.5px "Nunito", sans-serif';
-      const tw = ctx.measureText(label).width + 20;
-      const bx = x + 22 - tw / 2;
-      const by = hy - 70;
-      ctx.fillStyle = 'rgba(255, 241, 242, 0.98)';
-      ctx.strokeStyle = '#f43f5e';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.roundRect(bx, by, tw, 26, 13);
-      ctx.fill();
-      ctx.stroke();
-
-      // Konuşma kuyruğu kıza işaret eder
-      ctx.fillStyle = 'rgba(255, 241, 242, 0.98)';
-      ctx.beginPath();
-      ctx.moveTo(x - 2, by + 25);
-      ctx.lineTo(x + 8, by + 25);
-      ctx.lineTo(x + 1, by + 33);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = '#881337';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(label, bx + tw / 2, by + 13.5);
-    }
-  }
-
-  ctx.restore();
+export function drawFakeIremNpc(ctx,obj,time) {
+  parkBench(ctx,obj.x,obj.y);
+  knitter(ctx,obj.x+9,obj.y,time,obj.phase==='done',1.19);
 }
 
 /**
@@ -2358,121 +1634,6 @@ export function drawDeepPuddle(ctx, obj, time) {
   ctx.restore();
 }
 
-/**
- * 3. Etap — Detaylı Bekleyen Yolcu & Askılı/Fermuarlı Savrulan Sırt Çantası!
- */
-export function drawBusStopBagNpc(ctx, obj, time) {
-  ctx.save();
-  const x = obj.x;
-  const y = obj.y;
-  const state = obj.state || 'idle'; // 'idle' | 'warn' | 'swing'
-
-  // Gölge
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
-  ctx.beginPath();
-  ctx.ellipse(x, y, 16, 4, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Pantolon & yağmur botları
-  ctx.strokeStyle = '#1e293b';
-  ctx.lineWidth = 6.5;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(x - 4, y - 20);
-  ctx.lineTo(x - 5, y - 3);
-  ctx.moveTo(x + 5, y - 20);
-  ctx.lineTo(x + 6, y - 3);
-  ctx.stroke();
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(x - 8, y - 4, 8, 4);
-  ctx.fillRect(x + 3, y - 4, 8, 4);
-
-  // Detaylı hardal yağmurluk parka + düğmeler
-  ctx.fillStyle = '#d97706';
-  ctx.strokeStyle = '#78350f';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.roundRect(x - 11, y - 47, 23, 28, 7);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#fef3c7';
-  ctx.fillRect(x + 2, y - 44, 2, 22);
-
-  // Yüz & saç (artık yüzsüz sarı top değil — otobüsü bekleyen gerçekçi yan profil!)
-  const hy = y - 59;
-  ctx.fillStyle = '#fed7aa';
-  ctx.beginPath();
-  ctx.arc(x + 2, hy, 11.5, 0, Math.PI * 2);
-  ctx.fill();
-  // Saç & parka kapüşonu
-  ctx.fillStyle = '#292524';
-  ctx.beginPath();
-  ctx.arc(x, hy - 3, 11.8, Math.PI * 0.72, Math.PI * 1.92);
-  ctx.fill();
-  ctx.fillStyle = '#b45309';
-  ctx.beginPath();
-  ctx.arc(x - 5, hy + 2, 10, Math.PI * 0.55, Math.PI * 1.45);
-  ctx.fill();
-  // Göz & profil ifadesi
-  ctx.fillStyle = '#1e293b';
-  ctx.beginPath();
-  ctx.arc(x + 7, hy - 1, 1.7, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Askıları, ön cebi & gümüş fermuarı seçilen GERÇEKÇİ sırt çantası!
-  const swingExtend = state === 'swing' ? 32 : state === 'warn' ? 9 + Math.sin(time * 36) * 3 : 0;
-  const bagW = 24 + (state === 'swing' ? 6 : 0);
-  const bagX = x - 26 - swingExtend;
-  const bagY = y - 47;
-
-  // Omuz askısı (çanta ile yolcu omzunu bağlar!)
-  ctx.strokeStyle = '#1e293b';
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  ctx.moveTo(x - 4, y - 43);
-  ctx.lineTo(bagX + bagW - 2, bagY + 6);
-  ctx.stroke();
-
-  if (state === 'swing') {
-    ctx.strokeStyle = 'rgba(248, 113, 113, 0.78)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(x - 10, y - 34, 40, Math.PI * 0.74, Math.PI * 1.26);
-    ctx.stroke();
-  }
-
-  // Sırt çantası ana gövdesi (bordo-lacivert)
-  ctx.fillStyle = state === 'swing' ? '#dc2626' : '#991b1b';
-  ctx.strokeStyle = '#fecaca';
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.roundRect(bagX, bagY, bagW, 28, [8, 6, 6, 8]);
-  ctx.fill();
-  ctx.stroke();
-
-  // Alt ön cep & metal fermuar detayı
-  ctx.fillStyle = '#1e3a8a';
-  ctx.beginPath();
-  ctx.roundRect(bagX + 3, bagY + 13, bagW - 7, 11, 4);
-  ctx.fill();
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.moveTo(bagX + 5, bagY + 15);
-  ctx.lineTo(bagX + bagW - 6, bagY + 15);
-  ctx.stroke();
-
-  if (state === 'warn') {
-    ctx.fillStyle = '#fef08a';
-    ctx.strokeStyle = '#991b1b';
-    ctx.lineWidth = 2.6;
-    ctx.font = '900 13px "Nunito", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.strokeText('🎒 DİKKAT!', x - 18, y - 80);
-    ctx.fillText('🎒 DİKKAT!', x - 18, y - 80);
-  }
-  ctx.restore();
-}
 
 /**
  * 3. Etap — Telleri, Kıvrık Sapı & Ters Dönmüş Renkli Kumaşı Hemen Tanınan Uçan Şemsiye + Rüzgar Çizgileri!
@@ -2520,7 +1681,11 @@ export function drawFlyingUmbrellaHazard(ctx, h, time) {
 
   // 2. Rüzgardan TERS DÖNMÜŞ 3 panelli renkli şemsiye kumaşı!
   const mainCol = h.color || '#ef4444';
-  ctx.fillStyle = mainCol;
+  const fabric = ctx.createLinearGradient(3,-15,19,15);
+  fabric.addColorStop(0,'#fff1ea');
+  fabric.addColorStop(.42,mainCol);
+  fabric.addColorStop(1,'#752553');
+  ctx.fillStyle = fabric;
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 1.6;
   ctx.beginPath();
@@ -2567,59 +1732,8 @@ export function drawPhoneWalkerHazard(ctx, h, time) {
   const dir = (h.vx || 1) >= 0 ? 1 : -1;
   const stride = Math.sin(time * 8 + h.startX) * 6;
 
-  // Gölge
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
-  ctx.beginPath();
-  ctx.ellipse(cx, footY, 15, 4, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Yürüyen bacaklar
-  ctx.strokeStyle = '#1e293b';
-  ctx.lineWidth = 6;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(cx - 3, footY - 18);
-  ctx.lineTo(cx - 3 + stride, footY - 2);
-  ctx.moveTo(cx + 3, footY - 18);
-  ctx.lineTo(cx + 3 - stride, footY - 2);
-  ctx.stroke();
-
-  // Sırt çantası & sweatshirt
-  ctx.fillStyle = '#334155';
-  ctx.beginPath();
-  ctx.roundRect(cx - dir * 13, footY - 40, 9, 18, 3);
-  ctx.fill();
-
-  ctx.fillStyle = h.color || '#4f46e5';
-  ctx.strokeStyle = '#c7d2fe';
-  ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.roundRect(cx - 10, footY - 42, 20, 24, 7);
-  ctx.fill();
-  ctx.stroke();
-
-  // Başını öne eğmiş kafa (gözü telefonda!)
-  const hy = footY - 52;
-  ctx.fillStyle = '#ffe0cc';
-  ctx.beginPath();
-  ctx.arc(cx + dir * 3, hy, 11.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#292524';
-  ctx.beginPath();
-  ctx.arc(cx + dir * 2, hy - 4, 11.8, Math.PI * 0.9, Math.PI * 2.1);
-  ctx.fill();
-
-  // Önde tutulan parlak ekranlı telefon + yüzüne vuran mavi ekran ışıltısı!
-  const px = cx + dir * 16;
-  const py = footY - 36;
-  ctx.fillStyle = 'rgba(56, 189, 248, 0.34)';
-  ctx.beginPath();
-  ctx.arc(px, py, 11, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(px - 3.5, py - 6, 7, 11);
-  ctx.fillStyle = '#7dd3fc';
-  ctx.fillRect(px - 2.3, py - 4.5, 4.6, 8);
+  const hy = footY-55;
+  student(ctx,cx,footY,time,h.color==='#0f766e',dir,stride,true,false);
 
   // Üstte minik "📱..." dalgınlık simgesi
   const bob = Math.sin(time * 5 + h.startX) * 2.5;
@@ -2639,7 +1753,7 @@ export function drawPhoneWalkerHazard(ctx, h, time) {
 /**
  * 3. Etap — Karşıdan Esen Gerçek Rüzgar Görsel Akımı & Üst Uyarı Şeridi!
  */
-export function drawHeadwindOverlay(ctx, viewW, viewH, windState, time) {
+export function drawHeadwindOverlay(ctx, viewW, viewH, windState, time, messageVisible = false) {
   if (!windState || !windState.inZone || windState.phase === 'calm') return;
   const isBlowing = windState.phase === 'blowing';
   ctx.save();
@@ -2669,7 +1783,7 @@ export function drawHeadwindOverlay(ctx, viewW, viewH, windState, time) {
   ctx.font = '900 11.2px "Nunito", sans-serif';
   const pw = ctx.measureText(label).width + 26;
   const px = (viewW - pw) / 2;
-  const py = 50;
+  const py = messageVisible ? 125 : 76;
   ctx.fillStyle = windState.sheltered && isBlowing
     ? 'rgba(20, 83, 45, 0.9)'
     : isBlowing
@@ -2690,7 +1804,7 @@ export function drawHeadwindOverlay(ctx, viewW, viewH, windState, time) {
 }
 
 /**
- * 2. Etap Beçi Kafesi Giriş Diyaloğu Alt Kartı (Zelda -> Enes -> Salih çakışmasız!)
+ * 2. Etap Biscuit Giriş Diyaloğu Alt Kartı (Zelda -> Enes -> Salih çakışmasız!)
  */
 export function drawBeciIntroCard(ctx, viewW, viewH, state) {
   if (!state || !state.active) return;
@@ -2699,8 +1813,8 @@ export function drawBeciIntroCard(ctx, viewW, viewH, state) {
 
   ctx.save();
   const who = line.speaker;
-  const cardW = Math.min(viewW - 28, 620);
-  const cardH = 102;
+  const cardW = Math.min(viewW - 28, 730);
+  const cardH = 115;
   const cardX = (viewW - cardW) / 2;
   const cardY = viewH - cardH - 14;
 
@@ -2735,7 +1849,7 @@ export function drawBeciIntroCard(ctx, viewW, viewH, state) {
   ctx.fillText(title, cardX + 82, cardY + 21);
 
   ctx.fillStyle = '#0f172a';
-  ctx.font = '800 13.5px "Nunito", "Segoe UI", "Segoe UI Emoji", sans-serif';
+  ctx.font = '800 17px "Nunito", "Segoe UI", "Segoe UI Emoji", sans-serif';
   const maxW = cardW - 104;
   const words = String(line.text).split(' ');
   const rows = [];
@@ -2749,11 +1863,11 @@ export function drawBeciIntroCard(ctx, viewW, viewH, state) {
     }
   }
   if (cur) rows.push(cur);
-  rows.slice(0, 3).forEach((r, idx) => ctx.fillText(r, cardX + 82, cardY + 42 + idx * 17));
+  rows.slice(0, 3).forEach((r, idx) => ctx.fillText(r, cardX + 82, cardY + 42 + idx * 21));
 
   const isLast = state.index === state.lines.length - 1;
   const btnLabel = isLast ? '101 Başlasın! 🎲' : 'Devam →';
-  ctx.font = '900 11px "Nunito", sans-serif';
+  ctx.font = '900 14px "Nunito", sans-serif';
   const btnW = ctx.measureText(btnLabel).width + 22;
   const btnH = 25;
   const btnX = cardX + cardW - btnW - 14;

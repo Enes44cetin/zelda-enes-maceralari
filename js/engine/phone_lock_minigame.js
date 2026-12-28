@@ -248,7 +248,7 @@ export class PhoneLockMinigame {
   }
 
   _onActivatePlanB() {
-    if (!this.active || this.alarmActive) return;
+    if (!this.active || this.alarmActive || !this.planBReady || this.planBCompleted) return;
     this.planBCompleted = true;
     sound.playStar();
     this.statusEl.classList.remove('error');
@@ -259,6 +259,14 @@ export class PhoneLockMinigame {
     this.pinGroup.classList.add('hidden');
     this.btnFace.disabled = true;
     this.btnFinger.disabled = true;
+    const text=this.stickyNoteEl.querySelector('.sticky-text');
+    const message=text.textContent;
+    text.replaceChildren(...Array.from(message,(ch,i)=>{
+      const span=document.createElement('span');
+      span.textContent=ch;
+      span.style.animationDelay=(.24+i*.032)+'s';
+      return span;
+    }));
     this.stickyNoteEl.classList.remove('hidden');
   }
 

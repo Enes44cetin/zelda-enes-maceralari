@@ -16,6 +16,7 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <title>Zelda &amp; Enes'in Maceraları</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="ui.css" />
 </head>
 <body>
   <!-- Dikey Ekran (Portrait) Koruması -->
@@ -52,9 +53,9 @@
       </div>
 
       <div class="title-hero">
-        <div class="title-ribbon">✨ 21 Nisan – 21 Aralık • 8 Aylık Yolculuğumuz ✨</div>
+        <div class="title-ribbon">21 Nisan 2026</div>
         <h1 class="game-title-hero">
-          <span class="hero-line-1">Zelda &amp; Enes'in</span>
+          <span class="hero-line-1"><b>Zelda</b> &amp; <b>Enes'in</b></span>
           <span class="hero-line-2">Maceraları</span>
         </h1>
 
@@ -163,26 +164,28 @@
       <!-- Mobil Dokunmatik Kontroller -->
       <div class="touch-controls" id="touch-controls" aria-label="Dokunmatik Kontroller">
         <div class="touch-left">
-          <button id="touch-left-btn" class="touch-btn" type="button" aria-label="Sola git">◀</button>
-          <button id="touch-right-btn" class="touch-btn" type="button" aria-label="Sağa git">▶</button>
+          <button id="touch-left-btn" class="touch-btn" type="button" aria-label="Sola git"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 20 L16 10 L26 20" transform="rotate(-90 16 16)"/></svg></button>
+          <button id="touch-right-btn" class="touch-btn" type="button" aria-label="Sağa git"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 20 L16 10 L26 20" transform="rotate(90 16 16)"/></svg></button>
         </div>
         <div class="touch-right">
           <button id="touch-action-btn" class="touch-btn touch-action hidden" type="button" aria-label="Sevgilim Var">
             <span class="touch-action-label">SEVGİLİM VAR! 🚫</span>
           </button>
-          <button id="touch-jump-btn" class="touch-btn touch-jump" type="button" aria-label="Zıpla">▲</button>
+          <button id="touch-jump-btn" class="touch-btn touch-jump" type="button" aria-label="Zıpla"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 20 L16 10 L26 20" transform="rotate(0 16 16)"/></svg></button>
         </div>
       </div>
 
       <!-- Duraklatma Menüsü -->
       <div id="pause-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Oyun Duraklatıldı">
         <div class="modal-card">
-          <h3>Oyun Duraklatıldı</h3>
+          <h3>Küçük bir mola ♥</h3>
           <p id="pause-level-subtitle" class="modal-sub">Küçük bir mola 💛</p>
           <div class="modal-actions">
             <button id="btn-resume" class="primary-btn" type="button">Devam Et</button>
+            <button id="btn-pause-album" class="secondary-btn" type="button">Anı Defteri</button>
+            <button id="btn-pause-settings" class="secondary-btn" type="button">Ayarlar</button>
             <button id="btn-restart" class="secondary-btn" type="button">Bölümü Baştan Al</button>
-            <button id="btn-to-map" class="ghost-btn" type="button">Haritaya Dön</button>
+            <button id="btn-to-map" class="secondary-btn" type="button">Haritaya Dön</button>
           </div>
         </div>
       </div>
@@ -263,14 +266,15 @@
         </div>
       </div>
 
-      <!-- 6. Bölüm 2. Etap: Beçi Kafesi 4 Kişilik Eşli 101 Okey Masası Mini-Oyunu -->
+      <!-- 6. Bölüm 2. Etap: Biscuit 4 Kişilik Eşli 101 Okey Masası Mini-Oyunu -->
       <div id="okey-overlay" class="okey-overlay hidden" role="dialog" aria-modal="true" aria-label="101 Okey Masası">
         <div class="okey-shell">
           <div class="okey-top">
             <div class="okey-title-group">
-              <span class="okey-cafe-pill">☕ Beçi Kafesi • Eşli 101 Okey</span>
+              <span class="okey-cafe-pill">☕ Biscuit • Eşli 101 Okey</span>
               <span id="okey-round-badge" class="okey-round-badge">1. Tur / 3</span>
             </div>
+            <div class="okey-friends" aria-hidden="true"><img src="fotolar/zelda_mutlu.png" alt=""><img src="fotolar/enes_mutlu.png" alt=""><img src="fotolar/duygu_kafa.png" alt=""><img src="fotolar/salih_kafa.png" alt=""></div>
             <div id="okey-timer-wrap" class="okey-timer-wrap">
               <div class="okey-timer-head">
                 <span>⏳ Tur Süresi</span>
@@ -298,8 +302,47 @@
         </div>
       </div>
 
-      <!-- 6. Bölüm 4. Etap Finali: Büyük & Sinematik Açık Yeşil 2 Sayfalık El Yapımı 6. Ay Anı Kartı -->
-      <div id="green-card-overlay" class="green-card-overlay hidden" role="dialog" aria-modal="true" aria-label="6. Ay El Yapımı Anı Kartı">
+      <!-- Bölüm Tamamlama Özeti -->
+      <div id="complete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Bölüm Tamamlandı">
+        <div class="final-menu hidden">
+          <div class="final-date">21 Nisan 2026  —  ∞</div>
+          <h2>Devam edecek... ❤️</h2>
+          <div class="final-buttons">
+            <button id="final-album" class="secondary-btn">Anı Defterimiz</button>
+            <button id="final-letter" class="primary-btn">Notu Tekrar Oku</button>
+            <button id="final-map" class="secondary-btn">Haritaya Dön</button>
+            <button id="final-replay" class="secondary-btn">Tekrar Oyna</button>
+          </div>
+        </div>
+        <div class="modal-card complete-card">
+          <div class="complete-badge">🎉 Bölüm Tamamlandı!</div>
+          <h3 id="complete-title">Harikasın!</h3>
+          <div id="complete-stars" class="complete-stars"></div>
+          <p id="complete-score" class="modal-sub">Puan: 0</p>
+          <div class="modal-actions">
+            <button id="btn-next-level" class="primary-btn hidden" type="button">Sonraki Bölüm →</button>
+            <button id="btn-complete-map" class="secondary-btn" type="button">Haritaya Dön</button>
+            <button id="btn-complete-replay" class="secondary-btn" type="button">Tekrar Oyna</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ANI DEFTERİ KOLEKSİYON GALERİSİ (Açılış & Haritadan Açılır) -->
+          <!-- 6. Bölüm 4. Etap Finali: Büyük & Sinematik Açık Yeşil 2 Sayfalık El Yapımı 6. Ay Anı Kartı -->
+      <dialog id="new-year-letter" aria-label="Enes’in yılbaşı notu">
+        <header>30 Aralık 2026 <span>♥</span> Düzce
+          <button class="letter-close" aria-label="Mektubu kapat">✕</button>
+        </header>
+        <p aria-live="polite" tabindex="0"></p>
+        <footer>
+          <button class="letter-back">← Geri</button>
+          <output></output>
+          <button class="letter-next"></button>
+        </footer>
+      </dialog>
+      <dialog id="green-card-overlay" class="green-card-overlay" role="dialog" aria-modal="true" aria-label="6. Ay El Yapımı Anı Kartı">
+        <button id="card-cover" type="button"><strong>6. AY</strong><span>E ♡ Z</span>Kartı aç 💚</button>
         <div class="green-card-book">
           <span class="green-card-gem gem-tl" aria-hidden="true">✦</span>
           <span class="green-card-gem gem-tr" aria-hidden="true">✦</span>
@@ -319,24 +362,29 @@
             <button id="btn-green-card-close" class="primary-btn small-btn green-card-btn" type="button">Kartı Kapat &amp; Devam Et ❤️</button>
           </div>
         </div>
-      </div>
+      </dialog>
 
-      <!-- Bölüm Tamamlama Özeti -->
-      <div id="complete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Bölüm Tamamlandı">
-        <div class="modal-card complete-card">
-          <div class="complete-badge">🎉 Bölüm Tamamlandı!</div>
-          <h3 id="complete-title">Harikasın!</h3>
-          <div id="complete-stars" class="complete-stars"></div>
-          <p id="complete-score" class="modal-sub">Puan: 0</p>
-          <div class="modal-actions">
-            <button id="btn-complete-map" class="primary-btn" type="button">Haritaya Dön</button>
-            <button id="btn-complete-replay" class="secondary-btn" type="button">Tekrar Oyna</button>
-          </div>
-        </div>
-      </div>
-    </section>
+    <dialog id="restart-check" class="modal-card">
+      <h3>Baştan başlayalım mı?</h3>
+      <p class="modal-sub">Topladığın anılar defterde kalır. Bu bölüme en baştan başlarsın.</p>
+      <form method="dialog" class="modal-actions">
+        <button value="cancel" class="secondary-btn" autofocus>Vazgeç</button>
+        <button value="restart" class="primary-btn">Baştan Başla</button>
+      </form>
+    </dialog>
 
-    <!-- 4. ANI DEFTERİ KOLEKSİYON GALERİSİ (Açılış & Haritadan Açılır) -->
+    <dialog id="preferences" class="modal-card">
+      <h3>Ayarlar</h3>
+      <div class="preference-row">
+        <button type="button" class="icon-btn sound-btn" aria-label="Oyun sesi"></button>
+        <button type="button" class="icon-btn fullscreen-btn" aria-label="Tam ekran"></button>
+        <label><input id="shake" type="checkbox" checked> Ekran titreşimi</label>
+      </div>
+      <label>Tuş boyutu <input type="range" id="pad-size" min="85" max="120" step="5" value="100"></label>
+      <label>Görünürlük <input type="range" id="pad-opacity" min="40" max="100" step="5" value="85"></label>
+      <form method="dialog"><button class="primary-btn">Tamam</button></form>
+    </dialog>
+
     <div id="album-overlay" class="album-overlay hidden" role="dialog" aria-modal="true" aria-label="Anı Defteri">
       <div class="album-shell">
         <header class="album-header">
@@ -361,6 +409,8 @@
             <div id="album-detail-meta" class="album-detail-meta">1. Bölüm • Nisan 2026</div>
             <h3 id="album-detail-title" class="album-detail-title">Özel Anı</h3>
             <p id="album-detail-note" class="album-detail-note"></p>
+            <button id="btn-read-card" class="secondary-btn" type="button" hidden>Kartı Tekrar Aç 💚</button>
+            <button id="btn-locate" type="button" hidden>Haritada Göster →</button>
           </div>
         </div>
       </div>

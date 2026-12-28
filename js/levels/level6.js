@@ -3,10 +3,10 @@
 // beyaz tişört, koyu pantolon, hiç çıkarmadığı altın deniz yıldızı kolyesi;
 // 1-2-4. etaplarda beyaz ayakkabı, 3. etap yağmurda kırmızı ayakkabı!)
 //
-// 4 Etaplı Akış (3 checkpoint):
+// 4 Etaplı Akış (4 checkpoint):
 //  1) Eylül Sonu: KYK Kız Yurdu (22:30 ışık kapanma) -> Sonbahar Kampüsü ("YOL GÖSTER! 👉" & "İrem sandım!")
-//  2) 14 Ekim: Beçi Kafesi — 4 Kişilik Eşli 101 Okey Masası (Zelda, Enes, Duygu, Salih) + okey_istakasi.png
-//  3) 15 Ekim: Sağanak Düzce Yağmuru ("Kırmızı Ayakkabıyı Islatma!" — derin su birikintileri, ters şemsiyeler, durak çantası)
+//  2) 14 Ekim: Biscuit — 4 Kişilik Eşli 101 Okey Masası (Zelda, Enes, Duygu, Salih) + okey_istakasi.png
+//  3) 15 Ekim: Sağanak Düzce Yağmuru ("Kırmızı Ayakkabıyı Islatma!" — derin su birikintileri, ters şemsiyeler)
 //  4) 21 Ekim (Final — YAĞMURSUZ Berrak Akşam): yesil_ani_karti.png + WAFFLE KITCHEN + kasimpati_buketi.png + İnteraktif Kart!
 
 export const level6 = {
@@ -32,16 +32,16 @@ export const level6 = {
   spawn: { x: 88, y: 372 },
 
   // Kız Yurdu (Saat 22:30): Penceredeki ışık ÇAT diye kapanır -> Zelda tepkisi -> Enes WhatsApp bildirimi!
-  dormLightOffDelay: 0.44,
+  dormLightOffDelay: 0.82,
   introSequence: [
     {
-      delay: 0.48,
+      delay: 0.93,
       kind: 'bubble',
       text: 'kız yine ışığı kapattı kuruldum kıza yaa, karanlıktan korkuyom ben!',
       duration: 2.9,
     },
     {
-      delay: 3.45,
+      delay: 3.94,
       kind: 'enes_dm',
       sender: 'Enes • WhatsApp (22:30)',
       text: 'düzcemm de düzcem diyordun askımm, hoş geldin yurda ahaha',
@@ -61,7 +61,7 @@ export const level6 = {
   winBubble: '6. ayımız kutlu olsunn ❤️',
 
   // 5 aşamalı pürüzsüz atmosfer geçişi:
-  // 0) 22:30 Kız Yurdu Gecesi -> 1) Sonbahar Sabahı Kampüs -> 2) Beçi Kafesi Akşamı -> 3) 15 Ekim Sağanak -> 4) 21 Ekim Berrak Gece (rainAlpha: 0!)
+  // 0) 22:30 Kız Yurdu Gecesi -> 1) Sonbahar Sabahı Kampüs -> 2) Biscuit Akşamı -> 3) 15 Ekim Sağanak -> 4) 21 Ekim Berrak Gece (rainAlpha: 0!)
   zones: [
     {
       // 1A: Eylül sonu saat 22:30 — KYK Kız Yurdu önü GERÇEK GECE!
@@ -117,7 +117,7 @@ export const level6 = {
       firefliesAlpha: 0,
     },
     {
-      // 2. Etap: 14 Ekim Beçi Kafesi sıcak akşamüstü / iç mekan
+      // 2. Etap: 14 Ekim Biscuit sıcak akşamüstü / iç mekan
       startX: 2215,
       blendWidth: 260,
       skyTop: '#2b2442',
@@ -210,7 +210,7 @@ export const level6 = {
     startX: 3340,
     endX: 5255,
     shelters: [
-      { startX: 4155, endX: 4315 },
+      { startX: 4218, endX: 4315 },
       { startX: 4645, endX: 4805 },
     ],
   },
@@ -220,34 +220,50 @@ export const level6 = {
     // --- 1. ETAP: Kız Yurdu Önü -> Kademeli Yükselen-İnen Yemekhane Merdivenleri -> Çift Katmanlı Sonbahar Kampüsü ---
     { x: 0, y: 372, w: 505, h: 110, style: 'autumn_campus_walk' },
     // Gerçek 3 farklı yükseklikte yükselen-inen taş yemekhane merdivenleri!
-    { x: 525, y: 332, w: 126, h: 40, oneWay: true, style: 'autumn_stairs' },
-    { x: 685, y: 274, w: 146, h: 98, oneWay: true, style: 'autumn_stairs' },
-    { x: 862, y: 316, w: 138, h: 56, oneWay: true, style: 'autumn_stairs' },
+    { x: 505, y: 332, w: 170, h: 152, style: 'autumn_stairs' },
+    { x: 675, y: 274, w: 178, h: 210, style: 'autumn_stairs' },
+    { x: 853, y: 316, w: 162, h: 168, style: 'autumn_stairs' },
     // Alt Yol (Kampüs Caddesi)
-    { x: 1015, y: 372, w: 1205, h: 110, style: 'autumn_campus_walk' },
+    { x: 1015, y: 372, w: 165, h: 112, style: 'autumn_campus_walk' },
+    { x: 1180, y: 336, w: 365, h: 148, style: 'autumn_campus_walk' },
+    { x: 1545, y: 372, w: 170, h: 112, style: 'autumn_campus_walk' },
+    { x: 1715, y: 330, w: 186, h: 154, style: 'autumn_campus_walk' },
+    { x: 1901, y: 358, w: 192, h: 126, style: 'autumn_campus_walk' },
+    { x: 2093, y: 372, w: 127, h: 112, style: 'autumn_campus_walk' },
     // Üst Yol: Yaylı Kampüs Tentesi -> Çınar Dalları & Fakülte Saçakları!
-    { x: 1110, y: 318, w: 92, h: 20, oneWay: true, style: 'shop_awning', bouncy: true, boost: -735, label: 'KAFETERYA' },
-    { x: 1245, y: 224, w: 132, h: 18, oneWay: true, style: 'autumn_branch' },
-    { x: 1425, y: 194, w: 158, h: 18, oneWay: true, style: 'faculty_ledge', label: 'KÜTÜPHANE' },
+    { x: 1110, y: 318, w: 92, h: 20, oneWay: true, style: 'shop_awning', bouncy: true, supportY: 372, singlePost: true, boost: -735, label: 'KAFETERYA' },
+    { x: 1245, y: 224, baseY: 336, w: 132, h: 18, oneWay: true, style: 'autumn_branch' },
+    { x: 1425, y: 194, baseY: 336, w: 158, h: 18, oneWay: true, style: 'faculty_ledge' },
     { x: 1630, y: 232, w: 126, h: 18, oneWay: true, style: 'autumn_pergola' },
-    { x: 1802, y: 204, w: 138, h: 18, oneWay: true, style: 'autumn_branch' },
-    { x: 1982, y: 244, w: 128, h: 18, oneWay: true, style: 'faculty_ledge', label: 'DERSLİKLER' },
+    { x: 1802, y: 204, baseY: 330, w: 138, h: 18, oneWay: true, style: 'autumn_branch' },
+    { x: 1982, y: 244, baseY: 358, w: 128, h: 18, oneWay: true, style: 'faculty_ledge' },
 
-    // --- 2. ETAP: 14 Ekim Beçi Kafesi (4 Kişilik 101 Okey Gecesi) ---
+    // --- 2. ETAP: 14 Ekim Biscuit (4 Kişilik 101 Okey Gecesi) ---
     { x: 2215, y: 372, w: 965, h: 110, style: 'beci_cafe_floor' },
 
     // --- 3. ETAP: 15 Ekim Sağanak Yağmurlu Çift Katmanlı Düzce Caddesi ---
-    { x: 3175, y: 372, w: 2195, h: 110, style: 'wet_boulevard' },
+    { x: 3175, y: 372, w: 270, h: 118, style: 'wet_boulevard' },
+    { x: 3445, y: 332, w: 146, h: 158, style: 'wet_boulevard' },
+    { x: 3591, y: 372, w: 203, h: 118, style: 'wet_boulevard' },
+    { x: 3794, y: 402, w: 215, h: 88, style: 'wet_boulevard' },
+    { x: 4009, y: 350, w: 128, h: 140, style: 'wet_boulevard' },
+    { x: 4137, y: 372, w: 303, h: 118, style: 'wet_boulevard' },
+    { x: 4440, y: 337, w: 170, h: 153, style: 'wet_boulevard' },
+    { x: 4610, y: 372, w: 214, h: 118, style: 'wet_boulevard' },
+    { x: 4824, y: 400, w: 196, h: 90, style: 'wet_boulevard' },
+    { x: 5020, y: 354, w: 165, h: 136, style: 'wet_boulevard' },
+    { x: 5185, y: 322, w: 110, h: 168, style: 'wet_boulevard' },
+    { x: 5295, y: 372, w: 75, h: 118, style: 'wet_boulevard' },
     // Yaylı Pastane Tentesi -> 2. Kat Balkon & Işıklı Tabela -> Düzce Durağı Çatısı!
-    { x: 3648, y: 318, w: 102, h: 20, oneWay: true, style: 'shop_awning', bouncy: true, boost: -735 },
+    { x: 3648, y: 318, w: 102, h: 20, oneWay: true, style: 'shop_awning', bouncy: true, supportY: 372, boost: -735 },
     { x: 3788, y: 214, w: 148, h: 16, oneWay: true, style: 'balcony_plat' },
     { x: 3975, y: 236, w: 136, h: 16, oneWay: true, style: 'neon_sign_plat', label: 'KİTAPÇI', wetFlex: true },
     { x: 4158, y: 292, w: 156, h: 18, oneWay: true, style: 'bus_stop_roof' },
     // Orta Checkpoint Sonrası: Yaylı Kahveci Tentesi -> Merkez Durağı Çatısı -> 2. Kat Balkon & Pastane Tabelası!
-    { x: 4462, y: 318, w: 102, h: 20, oneWay: true, style: 'shop_awning', bouncy: true, boost: -735 },
+    { x: 4462, y: 281, w: 102, h: 20, oneWay: true, style: 'shop_awning', bouncy: true, supportY: 337, boost: -735 },
     { x: 4648, y: 292, w: 156, h: 18, oneWay: true, style: 'bus_stop_roof' },
     { x: 4840, y: 218, w: 148, h: 16, oneWay: true, style: 'balcony_plat', wetFlex: true },
-    { x: 4880, y: 318, w: 104, h: 20, oneWay: true, style: 'street_bench_plat' },
+    { x: 4880, y: 318, w: 104, h: 20, oneWay: true, style: 'street_bench_plat', supportY: 400 },
     { x: 5028, y: 242, w: 136, h: 16, oneWay: true, style: 'neon_sign_plat', label: 'PASTANE', wetFlex: true },
 
     // --- 4. ETAP (FİNAL): 21 Ekim Berrak Sonbahar Akşamı, Kavisli Park Köprüsü & Waffle Kitchen ---
@@ -262,25 +278,22 @@ export const level6 = {
 
   // Süsler & tabelalar (tüm tabelalar checkpoint direklerinden en az 130–200 px ayrı ve net okunur!)
   props: [
-    { type: 'warm_autumn_lamp', x: 215, y: 372 },
-    { type: 'autumn_sign', x: 278, y: 372, lines: ['KYK KIZ YURDU', 'Eylül Sonu • 22:30 🌙'] },
-    { type: 'warm_autumn_lamp', x: 355, y: 372 },
-    { type: 'autumn_tree', x: 420, y: 372, variant: 'gold' },
+    { type: 'autumn_tree', x: 483, y: 372, variant: 'gold' },
     { type: 'autumn_tree', x: 1085, y: 372, variant: 'orange' },
-    { type: 'autumn_tree', x: 1755, y: 372, variant: 'gold' },
+    { type: 'autumn_tree', x: 1755, y: 330, variant: 'gold' },
     { type: 'autumn_tree', x: 2125, y: 372, variant: 'red' },
 
-    { type: 'autumn_sign', x: 2390, y: 372, lines: ['BEÇİ KAFESİ', '14 Ekim • 101 Okey ☕'] },
+    { type: 'autumn_sign', x: 2390, y: 372, lines: ['BISCUIT', '14 Ekim • 101 Okey ☕'] },
 
     { type: 'autumn_sign', x: 3375, y: 372, lines: ['DÜZCE CADDESİ', '15 Ekim Sağanağı 🌧️'] },
-    { type: 'rain_street_lamp', x: 3560, y: 372 },
-    { type: 'rain_street_lamp', x: 4045, y: 372 },
-    { type: 'rain_street_lamp', x: 4545, y: 372 },
-    { type: 'rain_street_lamp', x: 5045, y: 372 },
+    { type: 'rain_street_lamp', x: 3560, y: 332 },
+    { type: 'rain_street_lamp', x: 4045, y: 350 },
+    { type: 'rain_street_lamp', x: 4545, y: 337 },
+    { type: 'rain_street_lamp', x: 5045, y: 354 },
 
     { type: 'warm_autumn_lamp', x: 5545, y: 372 },
-    { type: 'autumn_sign', x: 5620, y: 372, tall: true, lines: ['21 EKİM AKŞAMI', 'Waffle Kitchen • 6. Ay ❤️'] },
     { type: 'autumn_tree', x: 5715, y: 372, variant: 'gold' },
+    { type: 'autumn_sign', x: 5620, y: 372, tall: true, lines: ['21 EKİM AKŞAMI', 'Waffle Kitchen • 6. Ay ❤️'] },
     { type: 'warm_autumn_lamp', x: 6250, y: 372 },
     { type: 'autumn_tree', x: 6320, y: 372, variant: 'orange' },
     { type: 'warm_autumn_lamp', x: 6890, y: 372 },
@@ -288,12 +301,12 @@ export const level6 = {
 
   // Sahne binaları & iç mekanlar
   landmarks: [
-    { type: 'kyk_girls_dorm', x: 18, y: 372 },
+    { type: 'kyk_girls_dorm', x: 8, y: 372, w: 1000, withDiningHall: true },
     { type: 'beci_cafe_interior', x: 2465, y: 372, w: 660 },
     { type: 'duzce_bus_stop', x: 4158, y: 372, w: 156, label: '🚌 DÜZCE DURAĞI' },
     { type: 'duzce_bus_stop', x: 4648, y: 372, w: 156, label: '🚌 MERKEZ DURAĞI' },
     { type: 'park_bridge_arch', x: 5755, y: 372, w: 450, peakY: 278 },
-    { type: 'waffle_kitchen_cafe', x: 6385, y: 372, w: 450 },
+    { type: 'kyk_girls_dorm', x: 6385, y: 372 },
   ],
 
   // Etkileşimli sahne karakterleri & 6. Bölüme özel mekanikler
@@ -307,8 +320,8 @@ export const level6 = {
       type: 'freshman_student',
       variant: 0,
       x: 1255,
-      minX: 1135,
-      y: 372,
+      minX: 1205,
+      y: 336,
       question: 'abla merkezi derslikler nerde?',
       thanks: 'Çok sağ ol ablaa! 🏃',
       zeldaReply: 'heee aynen bayan çok bilir kişi olduk başlarına!',
@@ -327,15 +340,15 @@ export const level6 = {
       type: 'freshman_student',
       variant: 1,
       x: 1995,
-      minX: 1905,
-      y: 372,
+      minX: 1925,
+      y: 358,
       question: 'abla yemekhane kartı nerden çıkıyo?',
       thanks: 'Süpersin abla yetiştik! ✨',
       zeldaReply: 'kampüs rehberi gibiyim valla bugün!',
       guided: false,
     },
 
-    // 2: Beçi Kafesi 4 Kişilik Eşli 101 Okey Masası (Zelda, Enes, Duygu, Salih)
+    // 2: Biscuit 4 Kişilik Eşli 101 Okey Masası (Zelda, Enes, Duygu, Salih)
     {
       type: 'beci_okey_table',
       x: 2795,
@@ -354,30 +367,19 @@ export const level6 = {
     },
     {
       type: 'deep_puddle',
-      x: 4160,
+      x: 4139,
       y: 372,
-      w: 152,
+      w: 75,
       hurtMessage: 'off kırmızı ayakkabılarım mahvoldu, göl oldu ayaklarım!',
     },
     {
       type: 'deep_puddle',
       x: 4862,
-      y: 372,
+      y: 400,
       w: 146,
       hurtMessage: 'off kırmızı ayakkabılarım mahvoldu, göl oldu ayaklarım!',
     },
 
-    // 3C: "MERKEZ DURAĞI" önünde ritmik öne/geriye savrulan kırmızı sırt çantası (üstten çatıdan da geçilebilir!)
-    {
-      type: 'bus_stop_bag',
-      x: 4725,
-      y: 372,
-      w: 68,
-      h: 72,
-      period: 2.9,
-      phase: 0.3,
-      hurtMessage: 'binerken çantasını yüzüme geçirdi ya!',
-    },
   ],
 
   // 1. Etap telefona gömülmüş dalgın öğrenciler + 3. Etap katmanlı adil uçan şemsiyeler!
@@ -386,12 +388,12 @@ export const level6 = {
     {
       type: 'phone_walker',
       x: 1415,
-      y: 316,
+      y: 280,
       w: 36,
       h: 56,
       motion: 'patrol',
       minX: 1320,
-      maxX: 1530,
+      maxX: 1498,
       speed: 62,
       color: '#4f46e5',
       hurtMessage: 'önüne baksana ya, telefona gömülmüş yürüyoo!',
@@ -399,12 +401,12 @@ export const level6 = {
     {
       type: 'phone_walker',
       x: 1805,
-      y: 316,
+      y: 274,
       w: 36,
       h: 56,
       motion: 'patrol',
-      minX: 1710,
-      maxX: 1900,
+      minX: 1740,
+      maxX: 1855,
       speed: 66,
       color: '#0f766e',
       hurtMessage: 'telefondan kafanı kaldır bi ya!',
@@ -414,7 +416,7 @@ export const level6 = {
     {
       type: 'flying_umbrella',
       x: 3915,
-      y: 306,
+      y: 336,
       w: 44,
       h: 36,
       motion: 'umbrella_gust',
@@ -442,7 +444,7 @@ export const level6 = {
     {
       type: 'flying_umbrella',
       x: 5118,
-      y: 304,
+      y: 288,
       w: 44,
       h: 36,
       motion: 'umbrella_gust',
@@ -455,12 +457,12 @@ export const level6 = {
     },
   ],
 
-  // 4 Kontrol Noktası (Beçi Kafesi, 15 Ekim Cadde Girişi, 15 Ekim Cadde Ortası Ara Checkpoint, 21 Ekim Park Köprüsü)
+  // 4 Kontrol Noktası (Biscuit, 15 Ekim Cadde Girişi, 15 Ekim Cadde Ortası Ara Checkpoint, 21 Ekim Park Köprüsü)
   checkpoints: [
     {
       x: 2260,
       y: 372,
-      message: "Beçi Kafesi'ne geldik, 101 masası hazır! ☕",
+      message: "Biscuit’e geldik, 101 masası hazır! ☕",
       duration: 2.0,
     },
     {
@@ -531,12 +533,15 @@ export const level6 = {
       assetKey: 'okey_istakasi',
       icon: '🎲',
       title: '101 Okey Istakası',
-      note: "14 Ekim Beçi Kafesi... Enes'in ilk 101 deneyimi ve Salih'in korkusu! 😝",
+      note: "14 Ekim Biscuit... Enes'in ilk 101 deneyimi ve Salih'in korkusu! 😝",
       autoOnOkeyComplete: true,
       x: 2795,
       y: 312,
     },
 
+    { type: 'star_coin', x: 3500, y: 286, points: 10 },
+    { type: 'drop', x: 4060, y: 305, points: 10 },
+    { type: 'star_coin', x: 5240, y: 274, points: 10 },
     // 3. Etap — 2. kat balkonlar, ışıklı tabelalar & durak çatıları üst katman yıldızları
     { type: 'star_coin', x: 3862, y: 172, points: 15 },
     { type: 'star_coin', x: 4042, y: 194, points: 15 },
@@ -563,14 +568,14 @@ export const level6 = {
     { type: 'star_coin', x: 6158, y: 306, points: 15 },
     { type: 'heart', x: 6295, y: 326, points: 10, color: '#ff8eb3' },
 
-    // 4. Etap Finali — 3. ÖZEL ANI OBJESİ: Pembe Kağıtlı Kasımpatı Buketi (Waffle Kitchen masasında Enes uzatınca otomatik toplanır!)
+    // 4. Etap Finali — 3. ÖZEL ANI OBJESİ: Pembe Kağıtlı Kasımpatı Buketi (Yurt kapısında Enes uzatınca otomatik toplanır!)
     {
       type: 'memory',
       kind: 'kasimpati_buketi',
       assetKey: 'kasimpati_buketi',
       icon: '💐',
       title: 'Pembe Kağıtlı Kasımpatı Buketi',
-      note: "Waffle Kitchen'da Enes'in 6. ay sürprizi... Pembe kağıtlı kasımpatı buketi 💐❤️",
+      note: "Yurdun önünde, Waffle Kitchen’a gitmeden önce… 6. ayımızın kasımpatıları 💐❤️",
       autoOnBouquet: true,
       x: 6610,
       y: 312,
@@ -579,9 +584,7 @@ export const level6 = {
 
   // 4. Etap Finali: 21 Ekim Berrak Sonbahar Akşamı & 6. Ay @ Waffle Kitchen + İnteraktif Yeşil Kart!
   waffleFinale: {
-    triggerX: 6435,
-    tableX: 6610,
-    groundY: 372,
+    triggerX: 6370,
     dialogue: [
       {
         speaker: 'enes',

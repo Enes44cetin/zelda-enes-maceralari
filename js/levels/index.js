@@ -3,10 +3,12 @@ import { level2 } from './level2.js';
 import { level3 } from './level3.js';
 import { level4 } from './level4.js';
 import { level5 } from './level5.js';
+import { level8 } from './level8.js';
+import { level7 } from './level7.js';
 import { level6 } from './level6.js';
 
 // "8 Aylık Yolculuğumuz" — 8 bölümün merkezi kayıt listesi ve dinamik Anı Defteri kataloğu.
-// İlk 6 bölüm tamamen hazır; geliştirme & test kolaylığı için 1–6 doğrudan açık durumdadır.
+// İlk 7 bölüm tamamen hazır; geliştirme & test kolaylığı için 1–7 doğrudan açık durumdadır.
 
 export const LEVELS_META = [
   {
@@ -26,7 +28,7 @@ export const LEVELS_META = [
     period: 'Mayıs 2026',
     shortMonth: 'Mayıs',
     character: 'zelda',
-    subtitle: "Karasu sahil yağmuru, elektrik kesintisi ve The Muze'da 20. yaş pastası",
+    subtitle: "Karasu yağmuru, yazlıkta elektrik kesintisi ve The Muze’da iki çikolatalı tatlı",
     ready: true,
     forceUnlocked: true,
     data: level2,
@@ -34,7 +36,7 @@ export const LEVELS_META = [
   {
     id: 3,
     mapTitle: 'DÜFEST & 4 Haziran',
-    period: 'Haziran 2026',
+    period: 'Mayıs – Haziran 2026',
     shortMonth: 'Haziran',
     character: 'enes',
     subtitle: 'Kampüs baharı, DÜFEST ışıkları ve Sinop vs. Bolu otobüs yarışı',
@@ -45,7 +47,7 @@ export const LEVELS_META = [
   {
     id: 4,
     mapTitle: "Denizkızı'nın Yazı",
-    period: 'Temmuz 2026',
+    period: 'Haziran – Temmuz 2026',
     shortMonth: 'Temmuz',
     character: 'zelda',
     subtitle: 'Sinop sahil bisikleti, turkuaz dalgalarda kano ve yıldızlı gece sohbeti',
@@ -77,23 +79,25 @@ export const LEVELS_META = [
   },
   {
     id: 7,
-    mapTitle: 'Vize Kaosu & Yastık',
-    period: 'Kasım 2026',
+    mapTitle: 'Vize Kaosu & Kalp Yastık',
+    period: 'Kasım – 2 Aralık 2026',
     shortMonth: 'Kasım',
     character: 'enes',
-    subtitle: 'Kahve, ders notları ve sıcak lamba ışığı — çok yakında!',
-    ready: false,
-    data: null,
+    subtitle: 'Köşe prizli masa, Efteni macerası ve buzda ilk adımlar',
+    ready: true,
+    forceUnlocked: true,
+    data: level7,
   },
   {
     id: 8,
     mapTitle: 'Yılbaşı Finali',
-    period: '21 Aralık 2026',
+    period: '4–30 Aralık 2026',
     shortMonth: 'Aralık',
     character: 'zelda',
-    subtitle: 'Karlı yılbaşı akşamında 8. ay final kutlaması — çok yakında!',
-    ready: false,
-    data: null,
+    subtitle: 'Ajanda süsleri ve Bahçeşehir’de karlı bir yürüyüş',
+    ready: true,
+    forceUnlocked: true,
+    data: level8,
   },
 ];
 
@@ -133,7 +137,7 @@ export function getLevelMemories(levelMeta) {
       levelId: levelMeta.id,
       levelTitle: levelMeta.mapTitle,
       period: levelMeta.period,
-      upcoming: false,
+      upcoming: !!c.upcoming,
     }));
 
   const fromExtra = (data.extraMemories || []).map((c) => ({

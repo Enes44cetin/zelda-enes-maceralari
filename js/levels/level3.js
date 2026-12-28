@@ -16,12 +16,9 @@ export const level3 = {
   width: 5560,
   spawn: { x: 75, y: 372 },
 
-  introBubble: "Hadi bakalım, DÜFEST'e yetişmem lazımm!",
-  hurtLines: ['Eyvah, dikkat etmeliyim!'],
-  respawnLines: ['Yine nazar değdirdim ya!', 'Pardon askımm, hemen geliyorum!'],
-  winBubble: 'Sonunda geldim bitanemm! ❤️',
-
-  // Yumuşak, geniş gradyanlı gökyüzü geçişleri (gün batımı -> Haziran gündüzü Bolu Tüneli içinde akar!)
+  introBubble: 'şu öksürük bi geçse yaa',
+  hurtLines: ['ayyy bi dur'],
+  respawnLines: ['valla nazar değdi yine', 'heee bi daha deneyelim'],
   zones: [
     {
       name: 'duzce_campus',
@@ -47,8 +44,8 @@ export const level3 = {
       name: 'dufest_sunset',
       startX: 1760,
       blendWidth: 720,
-      skyTop: '#4d417a',
-      skyMid: '#d9767a',
+      skyTop: '#6951a8',
+      skyMid: '#f47e91',
       skyBottom: '#ffc085',
       hillFar: '#6b4c73',
       hillNear: '#4c3859',
@@ -113,12 +110,12 @@ export const level3 = {
     // Kampüs ağaçları, banklar & kampüs sokak lambaları
     { type: 'streetlamp', x: 222, y: 372, dayOff: true },
     { type: 'bench', x: 295, y: 372 },
-    { type: 'campus_tree', x: 560, y: 372 },
+    { type: 'april_tree', x: 560, y: 372 },
     { type: 'streetlamp', x: 785, y: 372, dayOff: true },
-    { type: 'campus_tree', x: 935, y: 372 },
+    { type: 'april_tree', x: 935, y: 372 },
     { type: 'bench', x: 1245, y: 372 },
     { type: 'streetlamp', x: 1360, y: 372, dayOff: true },
-    { type: 'campus_tree', x: 1580, y: 372 },
+    { type: 'april_tree', x: 1580, y: 372 },
 
     // Festival sıcak lambaları
     { type: 'streetlamp', x: 1755, y: 372, alwaysLit: true },
@@ -127,7 +124,7 @@ export const level3 = {
 
     // Otoyol yarış tabelası (tünel yanındaki gereksiz ikinci tünel tabelası kaldırıldı!)
     { type: 'highway_sign', x: 4205, y: 372, lines: ['DÜZCE', 'OTOBÜS YARIŞI 🏁'] },
-    { type: 'campus_tree', x: 5045, y: 372 },
+    { type: 'april_tree', x: 5045, y: 372 },
   ],
 
   // 3. Bölüme Özel Platformlar (2. bölümdeki tente/kopya bloklar tamamen kaldırıldı!)
@@ -175,12 +172,12 @@ export const level3 = {
     {
       x: 1685,
       y: 372,
-      message: "1. Kontrol Noktası! DÜFEST ışıklarına geldik! 🎪",
+      message: "12 Mayıs • Şenlik alanı",
     },
     {
       x: 4235,
       y: 372,
-      message: '2. Kontrol Noktası! İlerideki otobüsün tavanına atla, yarış başlıyor! 🏁',
+      message: 'bizim otobüs buu',
     },
   ],
 
@@ -196,7 +193,7 @@ export const level3 = {
       w: 40,
       color: '#f4a261',
       stripeColor: '#c96f2d',
-      message: 'Pardon pisi pisi!',
+      message: 'pardon pisi pisii',
     },
     {
       type: 'sleeping_cat',
@@ -205,7 +202,7 @@ export const level3 = {
       w: 40,
       color: '#94a3b8',
       stripeColor: '#64748b',
-      message: 'Pardon pisi pisi!',
+      message: 'pardon pisi pisii',
     },
     {
       type: 'sleeping_cat',
@@ -214,7 +211,7 @@ export const level3 = {
       w: 40,
       color: '#e9a87c',
       stripeColor: '#b56a38',
-      message: 'Pardon pisi pisi!',
+      message: 'pardon pisi pisii',
     },
 
     // Zamanlamalı Kampüs Fıskiyeleri (fışkırmadan önce titreyen damlacık uyarısı verir!)
@@ -226,7 +223,7 @@ export const level3 = {
       jetHeight: 108,
       period: 3.2,
       phase: 0.2,
-      hurtMessage: 'Islandım ya, tam da DÜFEST öncesi!',
+      hurtMessage: 'offf üstüm başım su oldu',
     },
     {
       type: 'fountain',
@@ -236,7 +233,7 @@ export const level3 = {
       jetHeight: 108,
       period: 3.1,
       phase: 1.5,
-      hurtMessage: 'Islandım ya, tam da DÜFEST öncesi!',
+      hurtMessage: 'offf üstüm başım su oldu',
     },
     {
       type: 'fountain',
@@ -246,7 +243,7 @@ export const level3 = {
       jetHeight: 104,
       period: 3.0,
       phase: 0.7,
-      hurtMessage: 'Islandım ya, tam da DÜFEST öncesi!',
+      hurtMessage: 'offf üstüm başım su oldu',
     },
 
     // DÜFEST Yan Karakter: Toza Bulanmış Prenses Salih (çakışmayan sırayla konuşur!)
@@ -254,8 +251,6 @@ export const level3 = {
       type: 'npc_salih',
       x: 1965,
       y: 372,
-      npcMessage: 'Kanka üstüm başım toz oldu ya, prenses gibi kaldım burda!',
-      replyMessage: 'Ah Salih ah, hiç şaşırtmıyorsun!',
     },
 
     // DÜFEST Kırmızı Kalpli Balonla Süzülme (geniş boşluk üstünde!)
@@ -264,7 +259,7 @@ export const level3 = {
       x: 2548,
       y: 245,
       maxDuration: 3.5,
-      message: 'Kırmızı balonla uçuyorum, çok iyi! 🎈',
+      message: '→ Süzül   •   Zıpla ve bırak',
     },
     {
       type: 'glide_balloon',
@@ -282,7 +277,7 @@ export const level3 = {
       h: 60,
       boost: -805,
       phase: 0,
-      message: 'Baslar fena zıplatıyo! 🔊',
+      message: 'ohaaa',
     },
   ],
 
@@ -357,7 +352,7 @@ export const level3 = {
       assetKey: 'hatmi_cayi',
       icon: '🫖',
       title: 'Hatmi Çayı Termosu',
-      note: 'Boğazına iyi gelsin diye, sıcacık hatmi çayı!',
+      note: 'hasta hasta sen mi yürüyecenn demiştin ya 🫖',
       x: 1130,
       y: 158,
     },
@@ -367,7 +362,7 @@ export const level3 = {
       assetKey: 'kalpli_balon',
       icon: '🎈',
       title: 'Kırmızı Kalpli Balon',
-      note: 'DÜFEST 2. gün... O kırmızı kalpli balon!',
+      note: '14 Mayıs • çimenlerde bi balon bi de biz',
       x: 3022,
       y: 134,
     },
@@ -381,27 +376,16 @@ export const level3 = {
       assetKey: 'fok_baligi',
       icon: '🦭',
       title: 'Fok Balığı Figürü',
-      note: "4 Haziran'ın imzası! 🦭",
+      note: "o gece attığın üç foku da unutmadım 🦭",
     },
   ],
 
   triggers: [
-    {
-      x: 2855,
-      text: 'DÜFEST 2. gün... Kalbim yerinden çıkıcak ya!',
-      duration: 3.1,
-    },
-    {
-      x: 3660,
-      text: 'Bolu Dağı Tüneli! Güneşli Haziran otoyoluna çıkıyoruz 🏔️',
-      duration: 2.8,
-    },
+    { x: 2190, text: 'heee en öne geçmişsiniz yine', duration: 1.6 },
+    { x: 3390, text: 'bütün gün gazoz açtım yaa', duration: 1.3 },
+    { x: 3660, text: '31 Mayıs  •  Bayram dönüşü', duration: 2 },
   ],
-
-  // Bölüm Sonu Sahnesi — Düzce Otogarı'nda 4 Haziran Kavuşması
-  // Zelda sağ tarafta (x: 5418) el sallıyor, PERON 3 yazısı solunda (x: 5331) tertemiz görünüyor!
   finale: {
-    celebrationStyle: 'june4',
     npc: { charId: 'zelda', x: 5418, y: 372, facing: -1, expression: 'normal' },
   },
 
@@ -412,35 +396,4 @@ export const level3 = {
     h: 95,
   },
 
-  // Güncellenmiş 4 Haziran Kavuşma Diyaloğu (metinler birebir korunmuştur!)
-  endDialogue: [
-    {
-      speaker: 'zelda',
-      expression: 'mutlu',
-      zeldaExpression: 'mutlu',
-      enesExpression: 'mutlu',
-      text: 'Sonunda geldin askımm, ben çoktan geldim bekliyorum 😝',
-    },
-    {
-      speaker: 'enes',
-      expression: 'mutlu',
-      zeldaExpression: 'mutlu',
-      enesExpression: 'mutlu',
-      text: 'Şoför Max Verstappen gibi sürdü ama yine yetişemedik! Çok özledim bitanemm',
-    },
-    {
-      speaker: 'zelda',
-      expression: 'mutlu',
-      zeldaExpression: 'mutlu',
-      enesExpression: 'mutlu',
-      text: 'Yaaa askımm Eşekk ederimm 🦭❤️',
-    },
-    {
-      speaker: 'enes',
-      expression: 'mutlu',
-      zeldaExpression: 'mutlu',
-      enesExpression: 'mutlu',
-      text: 'İcaa ederimm bitanemm ❤️',
-    },
-  ],
 };

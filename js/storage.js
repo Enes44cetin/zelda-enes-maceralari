@@ -156,10 +156,11 @@ export function recordLevelCompletion(levelId, starsEarned, score, totalLevels =
   return save;
 }
 
-export function markStarted() {
+export function markStarted(levelId = null) {
   const save = loadSave();
-  if (!save.hasStarted) {
+  if (!save.hasStarted || (levelId !== null && save.lastPlayedLevelId !== levelId)) {
     save.hasStarted = true;
+    if (levelId !== null) save.lastPlayedLevelId = levelId;
     writeSave(save);
   }
   return save;

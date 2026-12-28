@@ -1,9 +1,9 @@
 // 1. Bölüm: "İlk Buluşma" (21–30 Nisan — Yenilenmiş Indie Sürüm!)
 // Oynanabilir karakter: Enes (siyah sweatshirt & siyah pantolon, 3 fok balığı canı).
 // Müzik: 1. Bölüme özel sıcak Nisan akşamı melodisi ('april') -> İstanbul yürüyüşü ('istanbul')
-//        -> Mackbear kafe ara sahnesi ('mackbear') -> Yıldızlı gece yurt yolu ('april').
+//        -> Mackbear -> dönüş otobüsü -> 30 Nisan.
 //
-// 3 Bölge + Mackbear Ara Sahnesi + Zelda Yoldaş (Follower) Modu:
+// 3 bölge ve ilk buluşma ara sahnesi:
 //   1. Düzce'de İlk Kıvılcım (Taş kaldırım + çimen/ağaçlar, Psikopat Kaz "VAK!",
 //      dinamik yaylanan & ✓✓ kayan Instagram DM balonları, 5 samimi "Ortak Yön!",
 //      Düzce/Bolu tabelası, Sinop Mantısı Tabağı)
@@ -12,8 +12,7 @@
 //      Baca Buharı zıplamasıyla Mavi Bileklik, Görkemli Yıldız Sarayı + İlk Story flaş anısı)
 //   Ara Sahne — 28 Nisan: Mackbear İlk Buluşma (Ahşap veranda, Mavi Çiçek tesadüfü,
 //      18:30->19:15 saat, minik Düzce Belediyesi otobüsü, Zelda inişi & Mackbear diyaloğu)
-//   3. Yurtlara Beraber Dönüş (Zelda Yoldaş/Follower modu, beraber yürüyüş sohbeti,
-//      SkyView gece uçağı sürprizi, Kız Yurdu vedası -> 30 Nisan WhatsApp Geçidi finali!)
+//   3. Enes dönüşte otobüsten iner. 30 Nisan'da WhatsApp'a geçiş.
 
 export const level1 = {
   id: 1,
@@ -52,7 +51,6 @@ export const level1 = {
 
   hurtLines: ['Eyvah, dikkat etmeliyim!'],
   respawnLines: ['Bi internet gitti ya kusura bakmaa!', 'Çantayı sıkıştırdım, hemen geliyorum!'],
-  winBubble: '30 Nisan... WhatsApp geçidi açıldı! 💚',
 
   // Yumuşak, geniş gradyanlı gökyüzü, Boğaz denizi ve parallax geçişleri
   zones: [
@@ -133,7 +131,7 @@ export const level1 = {
   ],
 
   // Arka plan yapıları: Ortaköy Kumpir tezgahları, Görkemli Yıldız Sarayı,
-  // Mackbear Verandası, Kız Yurdu girişi & 30 Nisan WhatsApp Geçidi!
+  // Mackbear verandası ve 30 Nisan WhatsApp geçidi.
   landmarks: [
     { type: 'string_lights', x1: 110, y1: 164, x2: 430, y2: 170 },
     { type: 'string_lights', x1: 2060, y1: 146, x2: 2450, y2: 152 },
@@ -142,7 +140,7 @@ export const level1 = {
     { type: 'yildiz_palace', x: 3725, y: 372 },
     { type: 'mackbear_cafe', x: 4235, y: 372 },
     { type: 'string_lights', x1: 4215, y1: 154, x2: 4575, y2: 154 },
-    { type: 'girls_dorm', x: 5450, y: 372 },
+    { type: 'april_post', x: 5500, y: 372 },
     { type: 'whatsapp_portal', x: 5720, y: 372 },
   ],
 
@@ -169,10 +167,11 @@ export const level1 = {
     { type: 'istanbul_lamp', x: 3702, y: 372 },
     { type: 'istanbul_lamp', x: 4070, y: 372 },
 
-    // 3. Bölge: Huzurlu gece yurt yürüyüş yolu sokak lambaları & ağaçları
+    // 30 Nisan gecesi
     { type: 'streetlamp', x: 4655, y: 372, alwaysLit: true },
     { type: 'april_tree', x: 4770, y: 372 },
-    { type: 'streetlamp', x: 4885, y: 372, alwaysLit: true },
+    { type: 'april_tree', x: 4860, y: 372 },
+    { type: 'streetlamp', x: 4910, y: 372, alwaysLit: true },
     { type: 'streetlamp', x: 5435, y: 372, alwaysLit: true },
   ],
 
@@ -227,7 +226,7 @@ export const level1 = {
       oneWay: true,
       style: 'dm_bubble',
       tailSide: 'right',
-      slideOnLand: { dx: 26, dy: -74, speed: 88 },
+      slideOnLand: { dx: 0, dy: -74, speed: 88 },
     },
     // Sinop Mantısı üst DM platformu
     { x: 1185, y: 186, w: 124, h: 22, oneWay: true, style: 'dm_bubble', tailSide: 'left' },
@@ -273,19 +272,19 @@ export const level1 = {
     { x: 3180, y: 372, w: 935, h: 120, style: 'bosphorus_quay' },
     { x: 3260, y: 278, w: 140, h: 20, oneWay: true, style: 'kumpir_awning', tint: '#2a9d8f' },
 
-    // --- ARA SAHNE & 3. BÖLGE: MACKBEAR VERANDASI -> ZELDA YOLDAŞ İLE YURT YOLU (4115 -> 5860) ---
+    // Mackbear ve 30 Nisan
     // Mackbear sıcak ahşap veranda zemini
     { x: 4115, y: 372, w: 485, h: 120, style: 'cafe_deck' },
 
-    // Huzurlu gece yurt yürüyüş yolu (beraber yürüyüş sohbeti!)
+    // Mesaj platformlarına yaklaşım
     { x: 4600, y: 372, w: 345, h: 120, style: 'dorm_night_path' },
 
-    // Yıldızlı gecede Zelda'nın da seke seke takip ettiği 3 keyifli gece DM balonu!
+    // Enes'in tek başına geçtiği son üç mesaj
     { x: 4995, y: 318, w: 126, h: 22, oneWay: true, style: 'dm_bubble', tailSide: 'left' },
     { x: 5165, y: 272, w: 126, h: 22, oneWay: true, style: 'dm_bubble', tailSide: 'right' },
     { x: 5315, y: 318, w: 122, h: 22, oneWay: true, style: 'dm_bubble', tailSide: 'left' },
 
-    // Kız Yurdu Vedası & 30 Nisan WhatsApp Geçidi Final Meydanı
+    // WhatsApp geçidi
     { x: 5410, y: 372, w: 450, h: 120, style: 'dorm_night_path' },
   ],
 
@@ -413,7 +412,7 @@ export const level1 = {
     triggerX: 4325,
     tableX: 4395,
     groundY: 372,
-    exitX: 4510,
+    exitX: 4700,
     dialogue: [
       {
         speaker: 'enes',
@@ -430,14 +429,6 @@ export const level1 = {
         text: 'Benimm içindee!',
       },
     ],
-  },
-
-  // Mackbear sonrası Zelda Yoldaş (Follower) Modu -> Kız Yurdu önünde vedalaşır!
-  zeldaFollower: {
-    delay: 0.4,
-    stopAtX: 5532,
-    stopY: 372,
-    farewellText: 'Görüşürüzz, dikkat et!',
   },
 
   // Toplanabilirler + 3 Özel Anı Yıldızı (objeler/ PNG'lerimiz aynen korunur!)
@@ -464,7 +455,7 @@ export const level1 = {
     { type: 'star_coin', x: 2974, y: 188, points: 10 },
     { type: 'heart', x: 3330, y: 236, points: 10, color: '#ff8eb3' },
 
-    // 3. Bölge (Zelda Yoldaş ile yıldızlı gece zıplamaları)
+    // 30 Nisan
     { type: 'star_coin', x: 5058, y: 274, points: 10 },
     { type: 'heart', x: 5228, y: 228, points: 10, color: '#6ee7b7' },
     { type: 'star_coin', x: 5376, y: 274, points: 10 },
@@ -527,34 +518,9 @@ export const level1 = {
       text: "İstanbul'dayız, 80 bin adım başlıyor!",
       duration: 2.7,
     },
-    // 3. Bölge: Mackbear sonrası beraber yurt yürüyüşü sohbeti
-    {
-      x: 4620,
-      text: 'Çok güldüm bu akşam ya!',
-      duration: 2.05,
-      followUp: {
-        delay: 2.15,
-        kind: 'zelda_follower_bubble',
-        text: 'Benimm içindee, çok iyiydi!',
-        duration: 2.1,
-      },
-    },
-    // 3. Bölge: Gece Gökyüzü Sürprizi (SkyView Easter Egg — kayan uçak silüeti!)
-    {
-      x: 4990,
-      skyPlane: true,
-      zeldaFollowerBubble: 'Yıldız kaydı! ...Ay yok uçakmış!',
-      duration: 2.3,
-      followUp: {
-        delay: 2.4,
-        kind: 'bubble',
-        text: 'Boşuna YBS okumuyoruz!',
-        duration: 2.2,
-      },
-    },
   ],
 
-  // Bölüm Sonu Sahnesi — 30 Nisan WhatsApp Geçidi (Zelda hemen soldaki Kız Yurdu kapısında el sallıyor!)
+  // 30 Nisan WhatsApp geçidi
   finale: {
     celebrationStyle: 'whatsapp',
   },

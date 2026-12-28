@@ -1,4 +1,5 @@
-import { drawCharacterHead, CHARACTER_META } from '../assets.js';
+import { seatedShirt } from '../engine/wardrobe.js';
+import { drawCharacterHead } from '../assets.js';
 import { drawGoldStarfishNecklace } from '../engine/player.js';
 
 // Tam ekran, 2480px genişliğinde 4 mevsimli panoramik "8 Aylık Masalsı Yol Haritası" çizim motoru:
@@ -90,6 +91,7 @@ export function renderPanoramicMap(
 
   // 3. 8 Durağa Özel Hareketli Mini Simgeler & Mevsimsel Efektler (ekran görünürlük filtreli!)
   const logicalViewW = viewW / scale;
+  drawWayside(ctx,camX,logicalViewW);
   drawStopLandmarks(ctx, time, camX, logicalViewW);
 
   // 4. Organik S-Kıvrımlı Yol (tamamlanan/açık kısım altın-mercan parlar!)
@@ -168,6 +170,47 @@ function drawSeasonalTerrain(ctx, logicalViewH, time) {
       ctx.fill();
     }
   }
+}
+
+// Yol kenarında ekrana giren küçük korular ve kıyıdaki yansımalar.
+function drawWayside(ctx,left,width) {
+  ctx.save();
+  for (let i=0; i<48; i++) {
+    const x=22+i*52+12*Math.sin(i*3);
+    if (x<left-40 || x>left+width+40) continue;
+    const y=336+31*Math.sin(i*1.7);
+    const sea=(x>372 && x<610) || (x>930 && x<1210);
+    if (sea) {
+      ctx.fillStyle='#c1f7ff65';
+      for(let j=0;j<3;j++) ctx.fillRect(x+j*12,y+j*11,28-j*7,2);
+      continue;
+    }
+    if (MAP_NODES.some(node => Math.abs(x-node.x)<85)) continue;
+    const winter=x>2060;
+    const autumn=x>1540 && !winter;
+    const radius=12+6*Math.cos(i*2.6);
+    ctx.fillStyle='#36245744';
+    ctx.beginPath();
+    ctx.ellipse(x,y,1.4*radius,4,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle='#604254';
+    ctx.fillRect(x-2,y-21,4,21);
+    for(let j=0;j<3;j++) {
+      ctx.fillStyle=(winter ? ['#42617b','#96bfd2','#fffafa'] :
+        autumn ? ['#ae5350','#e8794f','#ffc35b'] :
+        x<650 ? ['#27315a','#554a86','#91659f'] : ['#296857','#378d6e','#88d16d'])[j];
+      ctx.beginPath();
+      ctx.arc(x-j,y-17-j*radius*.46,radius*(1-j*.12),0,Math.PI*2);
+      ctx.fill();
+    }
+    ctx.fillStyle=winter ? '#fff' : '#ffda8a';
+    for(let j=0;j<4;j++) {
+      ctx.beginPath();
+      ctx.arc(x-18+j*11,y+9+6*Math.sin(j+i),2,0,Math.PI*2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
 }
 
 function drawStopLandmarks(ctx, time, camX = 0, logicalViewW = MAP_WORLD_W) {
@@ -502,7 +545,7 @@ function drawOrganicPath(ctx, levelsMeta, save) {
   let maxOpenIndex = 0;
   levelsMeta.forEach((lvl, idx) => {
     const isOpen = lvl.id <= save.unlockedLevel || Boolean(lvl.forceUnlocked);
-    if (isOpen) maxOpenIndex = Math.max(maxOpenIndex, idx);
+    if (isOpen && lvl.ready) maxOpenIndex = Math.max(maxOpenIndex, idx);
   });
 
   if (maxOpenIndex > 0) {
@@ -531,7 +574,7 @@ function drawStopNodes(ctx, levelsMeta, save, selectedId, time, camX = 0, logica
     const pos = MAP_NODES[idx];
     if (!pos || pos.x < minX || pos.x > maxX) return;
 
-    const isUnlocked = lvl.id <= save.unlockedLevel || Boolean(lvl.forceUnlocked);
+    const isUnlocked = lvl.ready && (lvl.id <= save.unlockedLevel || Boolean(lvl.forceUnlocked));
     const isCompleted = Boolean(save.completed[lvl.id]);
     const isSelected = lvl.id === selectedId;
     const stars = Number(save.stars[lvl.id] || 0);
@@ -577,6 +620,24 @@ function drawStopNodes(ctx, levelsMeta, save, selectedId, time, camX = 0, logica
     ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+
+    if (isCompleted || isSelected) {
+      ctx.save();
+      ctx.translate(pos.x + 23, pos.y - 16);
+      ctx.beginPath();
+      ctx.arc(0,0,11,0,Math.PI*2);
+      ctx.fillStyle = isCompleted ? '#15866e' : '#dc486c';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#fff5dc';
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText(isCompleted ? '✓' : '♥',0,1);
+      ctx.restore();
+    }
 
     // İç numara veya kilit ikonu
     ctx.fillStyle = '#ffffff';
@@ -650,7 +711,7 @@ function drawWalkingAvatars(ctx, avatarPos, avatarHop, facing, time) {
   for (const m of members) {
     const cx = base.x + m.ox;
     const cy = base.y + m.oy;
-    const meta = CHARACTER_META[m.charId];
+
 
     ctx.save();
     // Minik gölge
@@ -659,50 +720,10 @@ function drawWalkingAvatars(ctx, avatarPos, avatarHop, facing, time) {
     ctx.ellipse(cx, base.y + 10, 9, 3, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Minik chibi gövde (kıyafet kombinleri + Zelda'nın hiç çıkarmadığı imza altın kolyesi!)
-    if (m.charId === 'zelda') {
-      // Beyaz iç tişört + mavi açık ceket
-      ctx.fillStyle = meta.innerShirt || '#fffdf9';
-      ctx.beginPath();
-      ctx.roundRect(cx - 7.5, cy + 9, 15, 13.5, 5);
-      ctx.fill();
-
-      ctx.fillStyle = meta.topColor;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.roundRect(cx - 8, cy + 9, 5.2, 13.5, 2.5);
-      ctx.roundRect(cx + 2.8, cy + 9, 5.2, 13.5, 2.5);
-      ctx.fill();
-      ctx.stroke();
-
-      // Haritada bile daima takılı imza altın deniz yıldızı kolyesi!
-      drawGoldStarfishNecklace(
-        ctx,
-        cx,
-        cy + 10.2,
-        time,
-        0.54,
-        isWalking ? -facing * (0.7 + avatarHop * 0.9) : 0
-      );
-    } else {
-      // Enes: siyah kapüşonlu sweatshirt + minik bağcıklar
-      ctx.fillStyle = meta.topColor;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(cx - 7.8, cy + 9, 15.6, 13.5, 5);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.strokeStyle = '#dce5f2';
-      ctx.lineWidth = 1.05;
-      ctx.beginPath();
-      ctx.moveTo(cx - 2.1, cy + 11.5);
-      ctx.lineTo(cx - 2.3, cy + 16.5);
-      ctx.moveTo(cx + 2.1, cy + 11.5);
-      ctx.lineTo(cx + 2.3, cy + 16.5);
-      ctx.stroke();
+    seatedShirt(ctx,cx,cy+9,m.charId,time,.51);
+    if(m.charId==='zelda') {
+      drawGoldStarfishNecklace(ctx,cx,cy+10.2,time,.54,
+        isWalking ? -facing*(.7+avatarHop*.9) : 0);
     }
 
     // Şeffaf kafa sticker'ı (yürürken hafif sevimli eğim!)

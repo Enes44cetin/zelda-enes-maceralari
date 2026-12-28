@@ -1,3 +1,4 @@
+import { seatedShirt, arm } from './wardrobe.js';
 import { drawCharacterHead, getStoryObjectImage } from '../assets.js';
 import { drawGoldStarfishNecklace } from './player.js';
 import { drawSealFallback, drawShadedCloud, drawLayeredTree } from './renderer_level3.js';
@@ -143,6 +144,9 @@ export class BusRaceController {
   }
 
   _startCountdown(player) {
+    this.engine.spawnPoint = { x: this.cfg.startX - 110, y: 372 };
+    this.startScore = this.engine.score;
+    this.hadSeal = this.sealCollectedEver;
     this.phase = 'countdown';
     this.timer = 0;
     this.countdownStage = 0;
@@ -275,7 +279,7 @@ export class BusRaceController {
         this.nitroActive = true;
         sound.playNitro();
         this.engine.triggerShake(6.5, 0.28);
-        this._showZeldaBubble('Sinop otobüsü affetmez, slayy! 🏁', 2.7);
+        this._showZeldaBubble('otobandan gidiyoruz bizzz 🏁', 2.7);
       }
       const nitroT = Math.min(1, (this.raceTime - 13.7) / 2.2);
       this.zeldaProgress = Math.min(1, this.enesProgress - 0.06 + nitroT * 0.16);
@@ -302,16 +306,16 @@ export class BusRaceController {
     // Yarış içi atışmalar
     if (this.raceTime >= 5.6 && !this.eventsFired.enesBrag) {
       this.eventsFired.enesBrag = true;
-      this.engine.showBubble('Şoför Max Verstappen çıktı, geliyorum askımm!', 2.7);
+      this.engine.showBubble('bizim şoför max verstappen çıktı ahahaha', 2.7);
     }
     if (this.raceTime >= 8.5 && !this.eventsFired.zeldaTease) {
       this.eventsFired.zeldaTease = true;
-      this._showZeldaBubble('Beni geçebileceğini mi sandın esekk!', 2.6);
+      this._showZeldaBubble('heee yetiş de görelimm', 2.6);
     }
     if (this.raceTime >= 15.0 && !this.eventsFired.enesShock) {
       this.eventsFired.enesShock = true;
       player.setExpression('saskin', 2.4, 'sweat');
-      this.engine.showBubble("Oha ya, Sinop'tan gelip Bolu'yu nasıl geçtin?!", 2.8);
+      this.engine.showBubble("inş trafiğe takılırsınızz", 2.8);
     }
 
     while (this.nextEventIndex < this.schedule.length && this.raceTime >= this.schedule[this.nextEventIndex].t) {
@@ -347,6 +351,7 @@ export class BusRaceController {
 
     if (this.brakeTimer >= 1.35) {
       this.phase = 'done';
+      this.engine.spawnPoint = { x: this.cfg.endX + this.busW - 15, y: 372 };
       const endPlat = this.getWorldBusPlatform();
       player.x = endPlat.x + endPlat.w - player.w - 18;
       player.y = endPlat.y - player.h;
@@ -355,7 +360,7 @@ export class BusRaceController {
       player.facing = 1;
       player.onGround = true;
       this.engine.camera.snapTo(player.x, this.engine.viewW, this.engine.level.width);
-      this.engine.showBubble("Düzce Otogarı'na geldik! Zelda peronda bekliyor! ❤️", 2.8);
+      this.engine.showBubble("heh orda bekliyomuşş", 2.8);
     }
   }
 
@@ -404,7 +409,7 @@ export class BusRaceController {
           assetKey: 'fok_baligi',
           icon: '🦭',
           title: 'Fok Balığı Figürü',
-          note: "4 Haziran'ın imzası! 🦭",
+          note: "o gece attığın üç foku da unutmadım 🦭",
           x: baseX + 114,
           y: this.busRoofY - 116,
           vx: -290,
@@ -553,6 +558,7 @@ export class BusRaceController {
 
     if (this.engine.lives <= 0) {
       sound.setBgmMode('festival');
+      this.engine.score = this.startScore + (this.sealCollectedEver && !this.hadSeal ? 100 : 0);
       this.reset(true);
       this.engine._respawnFromCheckpoint();
       return;
@@ -624,6 +630,17 @@ export class BusRaceController {
     ctx.closePath();
     ctx.fill();
 
+    const drift = this.scrollDist * .47;
+    for (let j = Math.floor(drift / 37); j * 37 < drift + viewW + 37; j++) {
+      const x = j * 37 - drift;
+      const h = 45 + Math.sin(j * 47) * 22;
+      ctx.fillStyle = j % 2 ? '#256451' : '#317962';
+      ctx.beginPath();
+      ctx.moveTo(x - 31, 265);
+      ctx.lineTo(x, 256 - h);
+      ctx.lineTo(x + 31, 265);
+      ctx.fill();
+    }
     // Hızla akan yol kenarı ağaçları (parallax 0.65 — hız hissini fırlatır!)
     const treeSpan = 165;
     const treeOff = (this.scrollDist * 0.65) % treeSpan;
@@ -712,7 +729,7 @@ export class BusRaceController {
     }
 
     // 11. Üst Orta Canlı Yarış İlerleme Çubuğu
-    this._drawRaceProgressBar(ctx, viewW);
+    if (this.raceTime >= .75) this._drawRaceProgressBar(ctx, viewW);
   }
 
   _drawNitroFlames(ctx) {
@@ -882,30 +899,13 @@ export class BusRaceController {
     const zy = y - 16;
     const wave = Math.sin(time * 12) * 5;
 
-    // Omuz / mavi ceket & beyaz iç tişört + rüzgarda hafif sallanan altın kolye
-    ctx.fillStyle = '#fffdf9';
-    ctx.beginPath();
-    ctx.roundRect(zx - 9, zy + 11, 18, 12, 4);
-    ctx.fill();
-    ctx.fillStyle = '#3a84cc';
-    ctx.beginPath();
-    ctx.roundRect(zx - 12, zy + 11, 6.5, 12, 3);
-    ctx.roundRect(zx + 5.5, zy + 11, 6.5, 12, 3);
-    ctx.fill();
+    ctx.save();
+    ctx.beginPath();ctx.rect(zx-14,zy+9,28,15);ctx.clip();
+    seatedShirt(ctx,zx,zy+11,'zelda',time,.76);
+    ctx.restore();
     drawGoldStarfishNecklace(ctx, zx, zy + 11.2, time, 0.72, -1.15);
 
-    ctx.strokeStyle = '#3a84cc';
-    ctx.lineWidth = 5.2;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(zx + 11, zy + 13);
-    ctx.lineTo(zx + 23 + wave * 0.5, zy - 5);
-    ctx.stroke();
-    ctx.fillStyle = '#ffe1cc';
-    ctx.beginPath();
-    ctx.arc(zx + 23 + wave * 0.5, zy - 5, 3.6, 0, Math.PI * 2);
-    ctx.fill();
-
+    arm(ctx,zx+10,zy+14,zx+24+wave*.5,zy-5,'#2564cc','#a9ddff','#ffe1cc');
     drawCharacterHead(ctx, 'zelda', 'mutlu', zx, zy - 3, 18.5, 1, { showDecor: false, headTilt: 0.05 });
 
     // "SİNOP • DÜZCE" yazısı (her zaman %100 görünür!)
@@ -1266,7 +1266,7 @@ export class BusRaceController {
     const barW = Math.min(340, viewW * 0.46);
     const barH = 14;
     const bx = viewW / 2 - barW / 2;
-    const by = 52;
+    const by = 92;
 
     ctx.fillStyle = 'rgba(20, 26, 48, 0.8)';
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';

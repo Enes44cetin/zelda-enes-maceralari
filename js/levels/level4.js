@@ -9,8 +9,9 @@
 export const level4 = {
   id: 4,
   title: "Denizkızı'nın Yazı",
-  subtitle: 'Temmuz 2026 • Sinop Sahili, Kano & Yıldızlı Gece',
+  subtitle: 'Haziran – Temmuz 2026 • Türkeli, Kano & Yıldızlı Gece',
   character: 'zelda',
+  defaultShoeColor: '#f8fafc',
   characterAccessory: 'sunglasses',
   sunglassesEndX: 4165, // Gün batımı/yarasalar başladığında Zelda güneş gözlüğünü çıkarır!
   allowCharacterSwitch: false,
@@ -25,7 +26,6 @@ export const level4 = {
   introBubble: 'Ohh sonunda Sinop ya, deniz kenarında oturmak bile yetiyor!',
   hurtLines: ['Ya yine arı geldi üstüme, bi rahat bırakın!'],
   respawnLines: ['Bi dur ya hemen geliyorum!', 'Off şanssızlık, bi daha deneyelim'],
-  winBubble: 'Kapatma biraz daha konuşalım ✨',
 
   // Tek ve pürüzsüz gökyüzü geçişi (Güneş ufukta batar -> ardından Ay tek başına yükselir, asla çift daire olmaz!)
   zones: [
@@ -189,14 +189,14 @@ export const level4 = {
     { type: 'beach_palm', x: 1110, y: 372 },
     { type: 'beach_chair', x: 1525, y: 372, color: '#fbbf24' },
     { type: 'beach_palm', x: 1795, y: 372 },
-    { type: 'sinop_sign', x: 1965, y: 372, lines: ['KANO İSKELESİ', 'Kanonu Al & Açıl 🛶'] },
+    { type: 'sinop_sign', x: 1965, y: 372, lines: ['TÜRKELİ', 'Kano İskelesi'] },
     // İskele girişinde şık ahşap Kano Askısı / Rafı (objeler/kano.png tam bunun üstünde!)
     { type: 'kayak_rack', x: 2045, y: 372 },
 
     // Gün batımı kumsalı süsleri
     { type: 'beached_kayak', x: 4195, y: 372 },
     { type: 'beach_lantern', x: 4320, y: 372 },
-    { type: 'beach_palm', x: 4590, y: 372 },
+    { type: 'beach_palm', x: 4770, y: 372 },
     { type: 'beach_lantern', x: 4780, y: 372 },
     { type: 'beach_lantern', x: 5005, y: 372 },
     { type: 'beach_palm', x: 5320, y: 372 },
@@ -462,7 +462,7 @@ export const level4 = {
     {
       x: 2165,
       y: 372,
-      message: 'İskeleye geldik, şimdi kano zamanı! 🛶',
+      message: 'denizkızı değiliz boşuna 😝',
     },
     {
       x: 4235,
@@ -478,17 +478,18 @@ export const level4 = {
       text: 'Aydın bi sus ya, başımda balon sektirip duruyor, imdat!',
       duration: 3.1,
     },
+    { x: 1520, text: 'babam yaptırmıştı güya ahahahah', duration: 1.85, bikeOnly: true },
     {
       x: 2940,
       enesDm: {
         sender: 'Enes • Mesaj',
-        text: 'Askımm yine sudasın, yüzme bilmeyen Bolulu olarak izliyorum işte',
+        text: 'askımm sen hiç çıkmıyo musun sudan 😂',
         expression: 'mutlu',
         duration: 3.3,
       },
       followUp: {
         delay: 3.35,
-        text: 'Gelince öğreticem sana merak etme!',
+        text: 'çıkmıyom kiii 😝 gelince sana da öğreticem',
         duration: 2.7,
       },
     },
@@ -516,7 +517,7 @@ export const level4 = {
       assetKey: 'kova_waffle',
       icon: '🧇',
       title: 'Kova Waffle',
-      note: 'Kova waffle görünce dayanamadım valla, en sevdiğim!',
+      note: 'kaç gündür canım çekiyodu valla gömdüm kova wafflı 😋',
       x: 1185,
       y: 214,
     },
@@ -533,8 +534,7 @@ export const level4 = {
       assetKey: 'kano',
       icon: '🛶',
       title: 'Sinop Kano',
-      note: "Sinop'ta dalgaların üstünde kano keyfi!",
-      collectBubble: 'Kano eşyasını aldım, şimdi dalgalara açılma zamanı!',
+      note: "çıkmıyom ki sudan kumda oturmak sarmıyo 💙",
       x: 2045,
       y: 306,
     },
@@ -582,49 +582,18 @@ export const level4 = {
     groundY: 372,
     callerName: 'Enes',
     dialogue: [
-      {
-        speaker: 'enes',
-        expression: 'mutlu',
-        zeldaExpression: 'mutlu',
-        enesExpression: 'mutlu',
-        text: 'Alo askımm napıyorsunn, yine kendi yerine mi geçtin?',
-      },
-      {
-        speaker: 'zelda',
-        expression: 'mutlu',
-        zeldaExpression: 'mutlu',
-        enesExpression: 'mutlu',
-        text: 'Heee geldim oturdum denizi izliyorum. Bugün kanoya bindim, arılardan kaçtım, az önce de yarasaya hoşt dedim ya',
-      },
-      {
-        speaker: 'enes',
-        expression: 'mutlu',
-        zeldaExpression: 'mutlu',
-        enesExpression: 'mutlu',
-        text: 'Yarasaya hoşt mu dedin, senden beklenir valla 😄 kumpir de yedin mi bari?',
-      },
-      {
-        speaker: 'zelda',
-        expression: 'mutlu',
-        zeldaExpression: 'mutlu',
-        enesExpression: 'mutlu',
-        text: 'Yedim tabi, bi de kova waffle... Keşke sen de burda olsaydın ya',
-      },
-      {
-        speaker: 'enes',
-        expression: 'mutlu',
-        zeldaExpression: 'mutlu',
-        enesExpression: 'mutlu',
-        text: 'Az kaldı bitanem, ben de seni çok özledim, gelince bol bol gezeriz',
-      },
-      {
-        speaker: 'zelda',
-        expression: 'mutlu',
-        zeldaExpression: 'mutlu',
-        enesExpression: 'mutlu',
-        text: 'Tamamdırr bekliyorum seni, kapatma biraz daha konuşalım',
-      },
-    ],
+      ['enes', 'aloo askımmm'],
+      ['zelda', 'aloo bitanemm'],
+      ['enes', 'napıyosunn yine kendi yerinde misin'],
+      ['zelda', 'heee oturdum denizi izliyom'],
+      ['enes', 'ohhh keyfe bak yaa'],
+      ['zelda', 'bi sen eksiksin işte'],
+      ['enes', 'offf deme öyle yaa'],
+      ['enes', 'çok özledim seni'],
+      ['zelda', 'ben de çok özledim askımm 🥹'],
+    ].map(([speaker, text]) => ({
+      speaker, text, expression: 'mutlu', zeldaExpression: 'mutlu', enesExpression: 'mutlu',
+    })),
   },
 
   goal: null,

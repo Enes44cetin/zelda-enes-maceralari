@@ -3,6 +3,7 @@ import { getStoryObjectImage } from '../assets.js';
 import { drawMaviBileklikFallback, drawMaviCicekFallback } from './renderer_level1.js';
 import { drawSpeechBubble } from './renderer.js';
 import { sound } from '../audio.js';
+import { drawAprilReturn } from './april_return.js';
 
 // 1. Bölüm Ara Sahnesi — 28 Nisan: Mackbear İlk Buluşma!
 // - 2. Checkpoint'e ulaşınca tek seferlik otomatik oynar (yeniden doğmada tekrar etmez).
@@ -26,14 +27,15 @@ export class MackbearCutsceneController {
       this.played = false;
     }
     this.active = false;
-    this.phase = 'idle'; // 'wait_clock' | 'bus_arrive' | 'zelda_exit' | 'dialogue' | 'farewell'
+    this.phase = 'idle';
+    this.sceneTime = 0;
     this.timer = 0;
     this.clockMinutes = 0; // 0 -> 45 (18:30 -> 19:15)
     this.lastTickStep = -1;
 
     this.tableX = this.cfg.tableX || 4100;
     this.groundY = this.cfg.groundY || 372;
-    this.enesX = this.tableX - 38;
+    this.enesX = this.tableX - 55;
     this.zeldaX = this.tableX + 165;
     this.zeldaVisible = false;
     this.zeldaFacing = -1;
@@ -96,13 +98,14 @@ export class MackbearCutsceneController {
     this.hearts = [];
     this.puffs = [];
     this.tapSpeedBoost = 0;
-
+    document.getElementById('touch-controls')?.classList.add('hidden');
+    this.engine.timedEvents = this.engine.timedEvents.filter(event => !event.storyMode);
     // Enes'i masanın sol yanına temizce yerleştir ve diğer baloncukları sustur
     this.engine.input.reset();
     this.engine.bubble = null;
     this.engine.npcBubble = null;
     this.engine.queuedBubble = null;
-    this.engine.zeldaDm = null;
+    if (!this.engine.zeldaDm?.storyMode) this.engine.zeldaDm = null;
 
     player.x = this.enesX - player.w / 2;
     player.y = this.groundY - player.h;
@@ -111,6 +114,11 @@ export class MackbearCutsceneController {
     player.onGround = true;
     player.facing = 1;
     player.lean = 0;
+    player.squashX = player.squashY = 1;
+    player.invincibleTimer = player.hurtShakeTimer = 0;
+    player.headOffsetX = player.headBounceY = player.headTilt = 0;
+    player.emotionCue = null;
+    this.engine.stepsCelebration = 0;
     player.setExpression('mutlu', 0);
 
     // 2. Checkpoint'i garanti aktive et (sonrasında ölürse ara sahne tekrar oynamasın)
@@ -147,7 +155,26 @@ export class MackbearCutsceneController {
     const speedMult =
       this.phase !== 'dialogue' && (input.jumpHeld || this.tapSpeedBoost > 0) ? 2.6 : 1;
     const stepDt = dt * speedMult;
+    this.sceneTime += dt;
+    if (this.engine.zeldaDm && (this.engine.zeldaDm.timer -= dt) <= 0) this.engine.zeldaDm = null;
 
+    if (this.phase === 'return') {
+      this.timer += stepDt;
+      if (this.timer >= 4.9) {
+        this.active = false;
+        this.phase = 'done';
+        this.engine.input.reset();
+        player.respawnAt(this.engine.spawnPoint.x, this.groundY);
+        player.invincibleTimer = 0;
+        player.hurtShakeTimer = 0;
+        player.facing = 1;
+        player.setExpression('normal', 0);
+        this.engine.camera.snapTo(player.x, this.engine.viewW, this.engine.level.width);
+        document.getElementById('touch-controls')?.classList.remove('hidden');
+        sound.setBgmMode('april');
+      }
+      return;
+    }
     // Kamerayı Mackbear kafesi ve masaya pürüzsüz ortala
     const desiredCam = Math.max(
       0,
@@ -184,6 +211,7 @@ export class MackbearCutsceneController {
 
     if (this.phase === 'wait_clock') {
       this.timer += stepDt;
+      player.idleTimer = this.timer < 1.75 ? 3.2 + this.timer : 0;
       const progress = Math.min(1, this.timer / 2.25);
       this.clockMinutes = progress * 45; // 18:30 -> 19:00 -> 19:15
 
@@ -242,7 +270,7 @@ export class MackbearCutsceneController {
       }
     } else if (this.phase === 'zelda_exit') {
       this.timer += stepDt;
-      const seatX = this.tableX + 38;
+      const seatX = this.tableX + 55;
       if (this.zeldaX > seatX) {
         this.zeldaX = Math.max(seatX, this.zeldaX - 95 * stepDt);
         this.zeldaMoving = true;
@@ -254,11 +282,12 @@ export class MackbearCutsceneController {
         this.showItemsSparkle = true;
       }
 
-      if (this.showItemsSparkle && Math.random() < 0.14) {
+      if (this.showItemsSparkle && this.hearts.length < 3 && Math.random() < dt * 1.8) {
         this._spawnMiniHeart();
       }
 
-      if (this.timer >= 2.65) {
+      if (this.timer >= 3.5) {
+        this.engine.callbacks.onCafeDialogue?.();
         this.phase = 'dialogue';
         this.timer = 0;
         this.zeldaBubble = null;
@@ -266,8 +295,6 @@ export class MackbearCutsceneController {
         this.zeldaExpression = 'mutlu';
         player.setExpression('mutlu', 0);
         this.showItemsSparkle = true;
-        this._spawnMiniHeart();
-        this._spawnMiniHeart();
 
         if (!this.dialogueOpened) {
           this.dialogueOpened = true;
@@ -290,7 +317,7 @@ export class MackbearCutsceneController {
 
           if (this.engine.callbacks.onOpenDialogue) {
             this.engine.callbacks.onOpenDialogue(lines, () => {
-              this.phase = 'farewell';
+              this.phase = 'return';
               this.timer = 0;
               this.showItemsSparkle = false;
               this.zeldaFacing = -1;
@@ -298,60 +325,21 @@ export class MackbearCutsceneController {
               this._spawnMiniHeart();
             });
           } else {
-            this.phase = 'farewell';
+            this.phase = 'return';
             this.timer = 0;
           }
         }
       }
     } else if (this.phase === 'dialogue') {
       // Diyalog kartı açıkken arka planda kalpler nazikçe yükselsin
-      if (Math.random() < 0.08) {
-        this._spawnMiniHeart();
-      }
-    } else if (this.phase === 'farewell') {
-      this.timer += stepDt;
-      // Minik belediye otobüsü tek başına tıngır mıngır uzaklaşır; Zelda Enes'le beraber yurtlara yürümeye hazır!
-      this.busX += 195 * stepDt;
-      const exitX = this.cfg.exitX || this.tableX + 95;
-      const targetEnesLeft = exitX - player.w / 2;
-      const targetZeldaX = exitX - 54;
-
-      if (player.x < targetEnesLeft) {
-        player.x = Math.min(targetEnesLeft, player.x + 155 * stepDt);
-        player.facing = 1;
-        player.walkCycle += stepDt * 9.5;
-      }
-      if (Math.abs(this.zeldaX - targetZeldaX) > 3) {
-        this.zeldaFacing = targetZeldaX >= this.zeldaX ? 1 : -1;
-        this.zeldaMoving = true;
-        this.zeldaWalkCycle += stepDt * 9;
-        this.zeldaX += Math.sign(targetZeldaX - this.zeldaX) * Math.min(Math.abs(targetZeldaX - this.zeldaX), 130 * stepDt);
-      } else {
-        this.zeldaMoving = false;
-        this.zeldaFacing = 1;
-      }
-
-      if (this.timer >= 1.15) {
-        this.active = false;
-        this.phase = 'done';
-        this.busVisible = false;
-        this.zeldaVisible = false;
-        this.engine.input.reset();
-        player.setExpression('normal', 0);
-        player.x = targetEnesLeft;
-        player.facing = 1;
-        sound.setBgmMode('april');
-        if (this.engine.activateZeldaFollower) {
-          this.engine.activateZeldaFollower(this.zeldaX, this.groundY, 1);
-        }
-      }
+      if (this.hearts.length < 3 && Math.random() < dt) this._spawnMiniHeart();
     }
   }
 
   _spawnMiniHeart() {
     this.hearts.push({
-      x: this.tableX + (Math.random() - 0.5) * 76,
-      y: this.groundY - 58 - Math.random() * 18,
+      y: this.groundY - 78,
+      x: this.tableX + (Math.random() - 0.5) * 24,
       vy: -38 - Math.random() * 24,
       size: 11 + Math.random() * 4,
       color: Math.random() > 0.5 ? '#ff7aa8' : '#60a5fa',
@@ -391,14 +379,14 @@ export class MackbearCutsceneController {
         onGround: true,
         isMoving: this.zeldaMoving,
         walkCycle: this.zeldaWalkCycle,
-        waving: this.phase === 'farewell' && this.timer <= 0.5,
+        shoeColorOverride: '#f8fafc',
         showHeart: this.phase === 'dialogue',
       });
     }
 
     // 3. Masanın üstünde hızla dönen bekleme saati (18:30 -> 19:00 -> 19:15)
     if (this.phase === 'wait_clock') {
-      this._drawWaitingClock(ctx, this.tableX, this.groundY - 122, time);
+      this._drawWaitingClock(ctx, this.tableX + 66, this.groundY - 108, time);
     }
 
     // 4. Masada parlayan Mavi Bileklik & Mavi Çiçek!
@@ -454,8 +442,12 @@ export class MackbearCutsceneController {
 
   renderOverlay(ctx, viewW, viewH) {
     if (!this.active || this.phase === 'dialogue') return;
+    if (this.phase === 'return') {
+      drawAprilReturn(ctx, viewW, viewH, this.timer);
+      return;
+    }
     ctx.save();
-    const label = 'Boşluk / Dokun: Hızlandır ⏩';
+    const label = 'Dokunarak hızlandır  »';
     ctx.font = '800 11px "Nunito", "Segoe UI", sans-serif';
     const pw = ctx.measureText(label).width + 20;
     const ph = 24;
@@ -548,7 +540,7 @@ export class MackbearCutsceneController {
   _drawTinyDuzceBus(ctx, x, groundY, time) {
     ctx.save();
     // Komik derecede ufak, tıngır mıngır zıplayan sevimli belediye otobüsü!
-    const chug = this.phase === 'bus_arrive' || this.phase === 'farewell' ? Math.abs(Math.sin(time * 24)) * 2.2 : 0;
+    const chug = this.phase === 'bus_arrive' ? Math.abs(Math.sin(time * 24)) * 2.2 : 0;
     const w = 94;
     const h = 48;
     const y = groundY - h - 7 - chug;

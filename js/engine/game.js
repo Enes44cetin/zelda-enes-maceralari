@@ -1,3 +1,12 @@
+import { December } from './december.js';
+import { November } from './november.js';
+import { bridgeWater } from './october_front.js';
+import { drawIremMoment, drawBiscuit } from './october.js';
+import { augustWorld } from './august.js';
+import { coast, waterLife } from './turkeli.js';
+import { JuneStory, festivalWorld } from './june_story.js';
+import { BirthdayFinale } from './birthday_finale.js';
+import { drawMayWorld, drawMayDetails } from './renderer_level2.js';
 import { Player } from './player.js';
 import { Camera } from './camera.js';
 import { PHYSICS, aabbOverlap, circleRectOverlap } from './physics.js';
@@ -8,7 +17,6 @@ import { PhoneLockMinigame } from './phone_lock_minigame.js';
 import { SwingFinaleController } from './swing_finale.js';
 import { OkeyMinigame } from './okey_minigame.js';
 import { WaffleFinaleController } from './waffle_finale.js';
-import { ZeldaFollower } from './follower.js';
 import {
   sampleAtmosphere,
   drawBackground,
@@ -32,7 +40,6 @@ import {
   getSinopWaveY,
   getSinopWaveSlope,
   drawLevel1CornerPill,
-  drawSkyPlaneEasterEgg,
   drawCameraFlash,
   drawKudurmaBar,
   drawRepelWaveEffect,
@@ -106,7 +113,7 @@ export class GameEngine {
     this.trampolineBubbleCooldown = 0;
     this.stompGraceTimer = 0;
 
-    // Kırmızı kalpli balonla süzülme, paralel otobüs yarışı, Mackbear ara sahnesi & Zelda Yoldaş
+    // Balonla süzülme, otobüs yarışı ve Mackbear ara sahnesi
     this.heldBalloon = null;
     this.glideTimer = 0;
     this.balloonCooldown = 0;
@@ -117,9 +124,7 @@ export class GameEngine {
     this.waffleFinale = null;
     this.lockMinigame = new PhoneLockMinigame();
     this.okeyMinigame = new OkeyMinigame();
-    this.zeldaFollower = null;
     this.cameraFlashAlpha = 0;
-    this.skyPlane = { active: false, progress: 0 };
     this.steamSoundCooldown = 0;
     this.batHostCooldown = 0;
     this.beeSoundCooldown = 0;
@@ -155,7 +160,16 @@ export class GameEngine {
 
     this._handleResize = this.resize.bind(this);
     window.addEventListener('resize', this._handleResize);
-    this.canvas.addEventListener('pointerdown', () => {
+    this.canvas.addEventListener('pointerup', () => {
+      if (this.june?.active) this.june.next();
+    });
+    this.canvas.addEventListener('pointerdown', (e) => {
+      if (this.paused) return;
+      if (this.june?.active) {
+        e.preventDefault();
+        return;
+      }
+      if (this.birthday?.phase) return this.birthday.next();
       if (this.emirhanConfrontation && this.emirhanConfrontation.active) {
         this._advanceEmirhanConfrontation();
       } else if (this.beciIntro && this.beciIntro.active) {
@@ -171,7 +185,23 @@ export class GameEngine {
       }
     });
     window.addEventListener('keydown', (e) => {
+      if (this.paused || !this.running) return;
       if (e.code === 'Enter' || e.code === 'Space') {
+        if(this.chapter && e.code==='Enter'){
+          e.preventDefault();
+          if(!e.repeat)this.chapter.tapped=true;
+          return;
+        }
+        if (this.june?.active) {
+          e.preventDefault();
+          if (!e.repeat) this.june.next();
+          return;
+        }
+        if (this.birthday?.phase) {
+          e.preventDefault();
+          if (!e.repeat) this.birthday.next();
+          return;
+        }
         if (this.emirhanConfrontation && this.emirhanConfrontation.active) {
           e.preventDefault();
           this._advanceEmirhanConfrontation();
@@ -184,10 +214,10 @@ export class GameEngine {
         }
       }
       if (e.code === 'Enter') {
-        if (this.phoneFinale && this.phoneFinale.isActive) {
+        if (this.phoneFinale && this.phoneFinale.isActive && !e.repeat) {
           e.preventDefault();
           this.phoneFinale.onUserTapOrNext();
-        } else if (this.swingFinale && this.swingFinale.isActive) {
+        } else if (this.swingFinale && this.swingFinale.isActive && !e.repeat) {
           e.preventDefault();
           this.swingFinale.onUserTapOrNext();
         } else if (this.waffleFinale && this.waffleFinale.isActive) {
@@ -208,11 +238,19 @@ export class GameEngine {
     this.canvas.width = Math.round(cssW * dpr);
     this.canvas.height = Math.round(cssH * dpr);
 
+    // Görseli ayak noktasında büyüt, fizik ve kamera koordinatlarını koru.
+    if(this.player)this.player.displayScale=cssH<=450?1.3:1.23;
     this.viewH = LOGICAL_HEIGHT;
     this.viewW = Math.round((cssW / cssH) * LOGICAL_HEIGHT);
   }
 
   loadLevel(levelData) {
+    this.chapter?.dispose();
+    this.chapter = null;
+    this.actionBtnEl?.classList.remove('wedding-action');
+    this.callbacks.onBirthdayScene?.(false);
+    this.june = levelData.id === 3 ? new JuneStory(this) : null;
+    this.birthday = levelData.birthday ? new BirthdayFinale(levelData.birthday, this) : null;
     this.level = levelData;
     this.paused = false;
     this.lastTime = performance.now();
@@ -244,7 +282,9 @@ export class GameEngine {
     this.lastGroundPlatform = null;
     this.activeZoneBgm = levelData.bgmMode || 'night';
     this.cameraFlashAlpha = 0;
-    this.skyPlane = { active: false, progress: 0 };
+    this.istanbulProgress = 0;
+    this.stepsCelebration = 0;
+    this.bagSnag = null;
     this.steamSoundCooldown = 0;
     this.batHostCooldown = 0;
     this.beeSoundCooldown = 0;
@@ -255,6 +295,10 @@ export class GameEngine {
     this.stealthState = { active: false, phase: 'sleeping', timer: 0, completed: false, noteLeft: false, caughtCooldown: 0 };
     this.emirhanConfrontation = null;
     this.beciIntro = null;
+    this.iremTime = 0;
+    this.rainMessageWait = 0;
+    this.autumnDate = 0;
+    this.dateShown = false;
     this.dormLightOff = false;
     this.dormLightTimer = levelData.dormLightOffDelay || 0;
     this.leafSlipTipShown = false;
@@ -269,9 +313,7 @@ export class GameEngine {
     this.flyBuzzCooldown = 0;
     if (this.lockMinigame) this.lockMinigame.close();
     if (this.okeyMinigame) this.okeyMinigame.close();
-    if (this.waffleFinale && this.waffleFinale.cardOverlay) {
-      this.waffleFinale.cardOverlay.classList.add('hidden');
-    }
+    this.waffleFinale?.dispose();
     if (this.actionBtnEl) this.actionBtnEl.classList.add('hidden');
     const touchElReset = document.getElementById('touch-controls');
     if (touchElReset) touchElReset.classList.remove('hidden');
@@ -321,6 +363,7 @@ export class GameEngine {
     this.mackbearCutscene = levelData.mackbearCutscene
       ? new MackbearCutsceneController(levelData.mackbearCutscene, this)
       : null;
+    this.sandSteps = [];
     this.phoneFinale = levelData.phoneFinale
       ? new PhoneFinaleController(levelData.phoneFinale, this)
       : null;
@@ -333,7 +376,6 @@ export class GameEngine {
     const touchEl = document.getElementById('touch-controls');
     if (touchEl) touchEl.classList.remove('hidden');
     if (levelData.id === 5) sound.playRooster();
-    this.zeldaFollower = levelData.zeldaFollower ? new ZeldaFollower(levelData.zeldaFollower) : null;
     this.hazards = (levelData.hazards || []).map((h) => ({
       ...h,
       startX: h.x,
@@ -368,8 +410,13 @@ export class GameEngine {
     }));
 
     this.player = new Player(levelData.character || 'zelda', this.spawnPoint.x, this.spawnPoint.y);
+    if(levelData.id===7)this.chapter=new November(this);
+    if(levelData.id===8)this.chapter=new December(this);
     this.player.accessory = levelData.characterAccessory || null;
+    this.player.rolledCuffs = !!levelData.birthday;
+    if(levelData.id===6)this.player.outfit='october';
     this.player.shoeColorOverride = levelData.defaultShoeColor || null;
+    this.player.guideWave = this.player.slipping = false;
     this.resize();
     this.camera.snapTo(this.player.x, this.viewW, levelData.width);
 
@@ -402,6 +449,11 @@ export class GameEngine {
   }
 
   stop() {
+    this.chapter?.dispose();
+    this.chapter = null;
+    this.june = null;
+    this.birthday = null;
+    this.callbacks.onBirthdayScene?.(false);
     this.running = false;
     if (this.rafId) {
       window.cancelAnimationFrame(this.rafId);
@@ -410,9 +462,7 @@ export class GameEngine {
     this.input.reset();
     if (this.lockMinigame) this.lockMinigame.close();
     if (this.okeyMinigame) this.okeyMinigame.close();
-    if (this.waffleFinale && this.waffleFinale.cardOverlay) {
-      this.waffleFinale.cardOverlay.classList.add('hidden');
-    }
+    this.waffleFinale?.dispose();
     if (this.actionBtnEl) this.actionBtnEl.classList.add('hidden');
     const touchEl = document.getElementById('touch-controls');
     if (touchEl) touchEl.classList.remove('hidden');
@@ -460,12 +510,6 @@ export class GameEngine {
     this.enesDm = { text, sender, timer: duration, duration, expression };
   }
 
-  activateZeldaFollower(footX, footY, facing = 1) {
-    if (this.zeldaFollower) {
-      this.zeldaFollower.activate(footX, footY, facing);
-    }
-  }
-
   spawnWhatsappCelebration(cx, cy) {
     this.spawnConfetti(cx, cy, 62);
     for (let i = 0; i < 14; i++) {
@@ -499,6 +543,7 @@ export class GameEngine {
   }
 
   triggerShake(intensity = 5, duration = 0.16) {
+    if (this.shakeEnabled === false) return;
     this.shakeIntensity = Math.max(this.shakeIntensity, intensity);
     this.shakeDuration = duration;
     this.shakeTimer = duration;
@@ -757,6 +802,9 @@ export class GameEngine {
 
   update(dt) {
     this.elapsed += dt;
+    if (this.chapter) return this.chapter.update(dt);
+    if (this.june?.active) return this.june.update(dt);
+    if (this.birthday?.phase) return this.birthday.update(dt);
 
     if (this.mudBubbleCooldown > 0) this.mudBubbleCooldown = Math.max(0, this.mudBubbleCooldown - dt);
     if (this.trampolineBubbleCooldown > 0) this.trampolineBubbleCooldown = Math.max(0, this.trampolineBubbleCooldown - dt);
@@ -785,7 +833,21 @@ export class GameEngine {
       this.lockMinigame.update(dt);
       return;
     }
-    // 6. Bölüm: Beçi Kafesi 4 kişilik 101 Okey mini-oyunu açıkken tur süresini işlet
+    if (this.iremTime > 0) {
+      const previous = this.iremTime;
+      this.iremTime = Math.max(0,this.iremTime-dt);
+      if (previous > 2.8 && this.iremTime <= 2.8) sound.playStealthAlert(false);
+      if (!this.iremTime) {
+        this.canvas.parentElement.classList.remove('october-focus');
+        this.input.reset();
+        this.player.setExpression('saskin', 1.6, 'sweat');
+        this.player.invincibleTimer = Math.max(this.player.invincibleTimer, 1.15);
+      }
+      return;
+    }
+    if(this.autumnDate > 0) this.autumnDate -= dt;
+    if (this.rainMessageWait > 0) this.rainMessageWait -= dt;
+    // 6. Bölüm: Biscuit 4 kişilik 101 Okey mini-oyunu açıkken tur süresini işlet
     if (this.okeyMinigame && this.okeyMinigame.active) {
       this.okeyMinigame.update(dt);
       return;
@@ -800,7 +862,7 @@ export class GameEngine {
       }
       return;
     }
-    // 6. Bölüm: Beçi Kafesi 101 Okey masası giriş diyalog kartı açıkken dünyayı temizce beklet
+    // 6. Bölüm: Biscuit 101 Okey masası giriş diyalog kartı açıkken dünyayı temizce beklet
     if (this.beciIntro && this.beciIntro.active) {
       if (this.beciIntro.cooldown > 0) {
         this.beciIntro.cooldown = Math.max(0, this.beciIntro.cooldown - dt);
@@ -811,12 +873,7 @@ export class GameEngine {
       return;
     }
     if (this.cameraFlashAlpha > 0) this.cameraFlashAlpha = Math.max(0, this.cameraFlashAlpha - dt * 1.9);
-    if (this.skyPlane && this.skyPlane.active) {
-      this.skyPlane.progress += dt * 0.24;
-      if (this.skyPlane.progress >= 1.12) {
-        this.skyPlane.active = false;
-      }
-    }
+    if (this.bagSnag && (this.bagSnag.left -= dt) <= 0) this.bagSnag = null;
 
     if (this.shakeTimer > 0) {
       this.shakeTimer = Math.max(0, this.shakeTimer - dt);
@@ -836,6 +893,7 @@ export class GameEngine {
         ft.life -= dt;
         if (ft.life <= 0) this.floatingTexts.splice(i, 1);
       }
+      this.particles.length = 0;
       this.busRace.update(dt, this.player, this.input);
       return;
     }
@@ -956,16 +1014,16 @@ export class GameEngine {
           if (ev.kind === 'zelda_dm') {
             if (ev.playClick !== false) sound.playDmClick();
             this.showZeldaDm(ev);
+            if (this.level.id === 1 && this.elapsed < 3) {
+              this.player.triggerHappy(1.45, true);
+              if (this.player.onGround && Math.abs(this.player.vx) < 5) this.player.idleTimer = 3.2;
+            }
             if (ev.heartBurst && this.player) {
               this.spawnBurst(this.player.x + this.player.w / 2, this.player.y - 18, '#ff7aa8', 12);
             }
           } else if (ev.kind === 'enes_dm') {
             if (ev.playClick !== false) sound.playDmClick();
             this.showEnesDm(ev);
-          } else if (ev.kind === 'zelda_follower_bubble') {
-            if (this.zeldaFollower && this.zeldaFollower.active) {
-              this.zeldaFollower.showBubble(ev.text, ev.duration || 2.4);
-            }
           } else {
             this.showBubble(ev.text, ev.duration || 2.5);
           }
@@ -1049,7 +1107,7 @@ export class GameEngine {
             this.spawnBurst(p.x + p.w / 2, p.y + 14, '#784421', 6);
             if (!this.crumbleTipShown) {
               this.crumbleTipShown = true;
-              this.showBubble('çürük tahta ya!', 1.5);
+              this.showBubble('kiremitler gitti yaa 😅', 1.5);
             }
           }
         } else if (p.crumbleState === 'fallen') {
@@ -1301,7 +1359,7 @@ export class GameEngine {
         h.vx = h.x - prevX;
         h.y = h.startY + Math.max(0, s) * depth;
       } else if (h.motion === 'fly_pike') {
-        // 5. Bölüm v3: Yukarıda devriye gezen -> Enes yaklaşınca uyarıyla kavisli PİKE YAPAN dev gövem!
+        // 5. Bölüm v3: Yukarıda devriye gezen -> Enes yaklaşınca uyarıyla kavisli PİKE YAPAN dev sinek!
         const freq = h.freq ?? 2.0;
         const patrolSpan = h.patrolSpan ?? 58;
         const pCenter = this.player ? this.player.x + this.player.w / 2 : -9999;
@@ -1317,6 +1375,10 @@ export class GameEngine {
           h.vx = h.x - prevX;
 
           if (this.player && Math.abs(pCenter - hCenter) < 235 && h.pikeCooldown <= 0) {
+            if(!h.buzzed && !this.bubble){
+              this.showBubble(h.startX<1000?'olm bu sinek ne yaa 😂':'bi rahat bırakın beni yaa',1.35);
+              h.buzzed=true;
+            }
             h.pikeState = 'telegraph';
             h.pikeTimer = 0.45;
             h.vx = pCenter >= hCenter ? 1 : -1;
@@ -1419,9 +1481,14 @@ export class GameEngine {
         currentWaveY = getSinopWaveY(pFootCenter, this.elapsed);
         if (this.player.vehicle !== 'kayak') {
           this.player.vehicle = 'kayak';
+          // İlk temas yüksek dalgaya denk geldiğinde iskele suyun altında kalabilir.
+          if (this.player.y + this.player.h >= currentWaveY) {
+            this.player.y = currentWaveY - this.player.h;
+            this.player.vy = 0;
+          }
+          this.player.boardingTime = 0.4;
           sound.playKayakSplash();
           this.player.triggerHappy(1.3, false);
-          this.addFloatingText('Kano zamanı! 🛶', pFootCenter, currentWaveY - 72, '#bae6fd', 16);
           for (const obj of this.interactives) {
             if (obj.type === 'kayak_dock') obj.activated = true;
           }
@@ -1446,6 +1513,10 @@ export class GameEngine {
         // Kumsala yanaşınca veya iskeleye geri dönünce kanodan temizce in!
         this.player.vehicle = null;
         this.player.kayakTilt = 0;
+        this.player.boardingTime = 0;
+        for (const obj of this.interactives) {
+          if (obj.type === 'kayak_dock') obj.activated = pFootCenter > kz.endX;
+        }
         this.spawnBurst(pFootCenter, this.player.y + this.player.h, '#f4c089', 8);
       }
     }
@@ -1453,15 +1524,22 @@ export class GameEngine {
     if (this.level?.sunglassesEndX && !this.levelFinished) {
       const wantAcc = pFootCenter >= this.level.sunglassesEndX ? null : (this.level.characterAccessory || null);
       if (this.player.accessory !== wantAcc) {
+        this.player.removingGlasses = wantAcc ? 0 : .45;
         this.player.accessory = wantAcc;
       }
     }
+    this.player.removingGlasses = Math.max(0, (this.player.removingGlasses || 0) - dt);
     if (this.level?.bikeEndX && this.player.vehicle === 'bike' && pFootCenter >= this.level.bikeEndX) {
       this.player.vehicle = null;
       this.player.bikeSuspension = 0;
       this.player.bikeAirPitch = 0;
       sound.playBikeBell();
       this.spawnBurst(pFootCenter, this.player.y + this.player.h - 10, '#e2e8f0', 8);
+    }
+    if (kz && this.sandSteps.length && this.elapsed - this.sandSteps[0].time > 2) this.sandSteps.shift();
+    if (this.player.groundPlatform?.style === 'sunset_sand' && Math.abs(this.player.vx)>40 &&
+        this.elapsed - (this.sandSteps.at(-1)?.time ?? -1) > .12) {
+      this.sandSteps.push({ x:pFootCenter, time:this.elapsed, dir:this.player.facing });
     }
     if (this.level?.phoneFinale && pFootCenter >= 5910) {
       for (const h of this.hazards) {
@@ -1495,7 +1573,7 @@ export class GameEngine {
       this.player.onGround = false;
 
       this.heldBalloon.x = this.player.x + this.player.w / 2 + this.player.facing * 8;
-      this.heldBalloon.y = this.player.y - 44;
+      this.heldBalloon.y = this.player.y - 44 - 106*(this.player.displayScale-1);
 
       // Balonla süzülürken mutlu ifade + imza parıltı izi
       if (Math.random() < dt * 7.5) {
@@ -1569,6 +1647,11 @@ export class GameEngine {
     }
 
     // Paralel Otobüs Yarışı tetiklenme kontrolü (Enes BOLU • DÜZCE otobüsünün tavanına atladığı an!)
+    if (this.busRace?.isWaiting && this.player.x > 4565) {
+      this.player.x = 4565;
+      this.player.vx = Math.min(0, this.player.vx);
+    }
+    if (this.busRace?.isDone && this.player.x < 4820) this.player.x = 4820;
     if (this.busRace && this.busRace.checkTrigger(this.player)) {
       return;
     }
@@ -1615,9 +1698,11 @@ export class GameEngine {
     }
     this.lastGroundPlatform = this.player.onGround ? this.player.groundPlatform : null;
 
-    // 1. Bölüm: Zelda Yoldaş (Follower) güncellemesi (Mackbear sonrası yurt yolunda!)
-    if (this.zeldaFollower && this.zeldaFollower.active) {
-      this.zeldaFollower.update(dt, this.player, this.elapsed);
+    if (this.level.id === 1) {
+      const progress = (this.player.x + this.player.w / 2 - 1920) / (4115 - 1920);
+      if (progress >= 1 && this.istanbulProgress < 1) this.stepsCelebration = 1.6;
+      this.stepsCelebration = Math.max(0, this.stepsCelebration - dt);
+      this.istanbulProgress = Math.max(this.istanbulProgress, Math.min(1, progress));
     }
 
     // 1. Bölüm: Mackbear İlk Buluşma ara sahnesi tetiklenmesi (tek seferlik!)
@@ -1663,6 +1748,7 @@ export class GameEngine {
       }
     }
     this.player.inMud = onMudNow;
+    if (this.birthday) this.birthday.trackMud(dt, onMudNow);
 
     if (onMudNow) {
       if (this.mudBubbleCooldown <= 0) {
@@ -1717,7 +1803,7 @@ export class GameEngine {
     for (const obj of this.interactives) {
       if (obj.type === 'breaker' && !obj.triggered) {
         const triggerBox = { x: obj.x - 24, y: obj.y - 105, w: 54, h: 105 };
-        if (aabbOverlap(this.player, triggerBox)) {
+        if (aabbOverlap(this.player, triggerBox) || (this.birthday && this.player.x >= obj.x)) {
           obj.triggered = true;
           this.blackoutActive = true;
           sound.playBuzz();
@@ -1729,7 +1815,7 @@ export class GameEngine {
         }
       } else if (obj.type === 'power_switch' && !obj.activated) {
         const switchBox = { x: obj.x - 24, y: obj.y - 105, w: 56, h: 105 };
-        if (aabbOverlap(this.player, switchBox)) {
+        if (aabbOverlap(this.player, switchBox) || (this.birthday && this.player.x >= obj.x)) {
           obj.activated = true;
           this.blackoutActive = false;
           sound.playSwitchOn();
@@ -1745,6 +1831,7 @@ export class GameEngine {
           if (prevBottom <= obj.y + obj.h * 0.85 || this.player.onGround) {
             obj.compress = 1;
             this.player.bounceUp(obj.boost || PHYSICS.TRAMPOLINE_VELOCITY);
+            if (this.birthday) this.player.autoBounce = true;
             this.player.triggerHighJumpBoost(0.95);
             sound.playTrampoline();
             this.spawnBurst(obj.x + obj.w / 2, obj.y, '#fff5e4', 10);
@@ -1772,25 +1859,6 @@ export class GameEngine {
               this.showBubble(obj.message, 2.4);
               this.trampolineBubbleCooldown = 3.8;
             }
-          }
-        }
-      } else if (obj.type === 'npc_salih' && !obj.triggered) {
-        if (Math.abs((this.player.x + this.player.w / 2) - obj.x) < 130) {
-          obj.triggered = true;
-          this.bubble = null;
-          this.npcBubble = {
-            text: obj.npcMessage || 'Kanka üstüm başım toz oldu ya, prenses gibi kaldım burda!',
-            x: obj.x,
-            y: obj.y - 98,
-            timer: 2.55,
-            duration: 2.55,
-          };
-          if (obj.replyMessage) {
-            this.queuedBubble = {
-              text: obj.replyMessage,
-              duration: 2.7,
-              delay: 2.6,
-            };
           }
         }
       } else if (obj.type === 'fountain' && obj.state === 'active') {
@@ -1846,6 +1914,7 @@ export class GameEngine {
           if (prevBottom <= obj.y + obj.h * 0.7 || this.player.onGround) {
             obj.compress = 1;
             this.player.bounceUp(obj.boost || -790);
+            this.player.autoBounce = true;
             this.player.triggerHighJumpBoost(0.95);
             sound.playBassBounce();
             this.triggerShake(3.8, 0.12);
@@ -1871,6 +1940,7 @@ export class GameEngine {
           const knockDir = this.player.x + this.player.w / 2 < obj.x + doorW / 2 ? -1 : 1;
           this.player.x = knockDir < 0 ? obj.x - this.player.w + 4 : obj.x + doorW - 4;
           if (this.player.invincibleTimer <= 0) {
+            if (this.level.id === 1) this.bagSnag = { x: obj.x + doorW / 2, y: obj.y - 44, left: 0.48 };
             this._handleHurt({
               x: obj.x,
               w: doorW,
@@ -1925,36 +1995,37 @@ export class GameEngine {
           sound.playCameraShutter();
           this.spawnBurst(obj.x, obj.y - 52, '#fff5d6', 14);
           this.spawnBurst(obj.x, obj.y - 52, '#f9a8d4', 10);
-          this.addFloatingText('📸 Story atıldı!', obj.x, obj.y - 106, '#fff5d6', 16);
+          this.player.triggerHappy(1.25, false);
           this.showBubble(obj.enesText || 'İlk defa hikaye attım, sen beğenicek misin diye!', 2.25);
           this.timedEvents.push({
-            delay: 2.35,
+            delay: 0.95,
             kind: 'zelda_dm',
             sender: 'Zelda • Hikayeni Beğendi',
             text: obj.zeldaText || 'Beğenimi attımm, güzel güzel!',
             expression: 'mutlu',
             storyMode: true,
             heartBurst: true,
-            duration: 2.75,
+            duration: 1.85,
           });
         }
       } else if (obj.type === 'bike_pickup' && !obj.activated) {
         const bikeBox = { x: obj.x - 8, y: obj.y - 52, w: (obj.w || 62) + 16, h: 54 };
-        if (aabbOverlap(this.player, bikeBox)) {
+        if (aabbOverlap(this.player, bikeBox) || (this.player.x >= obj.x && this.player.x < this.level.bikeEndX && this.player.onGround)) {
           obj.activated = true;
           this.player.vehicle = 'bike';
           sound.playBikeBell();
           this.player.triggerHappy(1.6, true);
           this.spawnBurst(obj.x + 30, obj.y - 24, '#7dd3fc', 12);
-          this.addFloatingText('Çın çın! 🚲', obj.x + 30, obj.y - 60, '#fef08a', 17);
+          this.showBubble('ya bu koltuk niye oynuyo yine 😂', 2.3);
         }
-      } else if (obj.type === 'beach_bump') {
+      } else if (obj.type === 'beach_bump' && this.player.vehicle === 'bike') {
         const bumpBox = { x: obj.x - 4, y: obj.y - (obj.h || 18) - 4, w: (obj.w || 58) + 8, h: (obj.h || 18) + 6 };
         if (this.player.vy >= -20 && aabbOverlap(this.player, bumpBox)) {
           const prevBottom = prevPlayerY + this.player.h;
           if (prevBottom <= obj.y + 4 || this.player.onGround) {
             obj.compress = 1;
             this.player.bounceUp(obj.boost || -630);
+            this.player.autoBounce = true;
             this.player.triggerHighJumpBoost(0.85);
             if (this.player.vehicle === 'bike') sound.playBikeBell();
             else sound.playTrampoline();
@@ -1965,13 +2036,15 @@ export class GameEngine {
       }
     }
 
-    // Konuşma baloncuğu, Zelda DM, Zelda Yoldaş balonu & SkyView Uçak tetikleyicileri
+    // Konuşma ve bildirim tetikleyicileri
     for (const t of this.triggers) {
       if (!t.triggered && this.player.x + this.player.w >= t.x) {
-        t.triggered = true;
-        if (t.skyPlane) {
-          this.skyPlane = { active: true, progress: 0 };
+        if (this.level.id === 6 && t.enesDm) {
+          if (this.rainMessageWait > 0) continue;
+          this.rainMessageWait = t.followUp ? t.followUp.delay + t.followUp.duration : t.enesDm.duration;
         }
+        t.triggered = true;
+        if (t.bikeOnly && this.player.vehicle !== 'bike') continue;
         if (t.zeldaDm) {
           sound.playDmClick();
           this.showZeldaDm(t.zeldaDm);
@@ -1979,9 +2052,6 @@ export class GameEngine {
         if (t.enesDm) {
           sound.playDmClick();
           this.showEnesDm(t.enesDm);
-        }
-        if (t.zeldaFollowerBubble && this.zeldaFollower && this.zeldaFollower.active) {
-          this.zeldaFollower.showBubble(t.zeldaFollowerBubble, t.duration || 2.35);
         }
         if (t.text) {
           this.showBubble(t.text, t.duration || 3.0);
@@ -1996,7 +2066,7 @@ export class GameEngine {
     for (const cp of this.checkpoints) {
       if (cp.activated) continue;
       const cpRect = { x: cp.x - 24, y: cp.y - 86, w: 50, h: 86 };
-      if (aabbOverlap(this.player, cpRect)) {
+      if ((kz && pFootCenter >= cp.x) || aabbOverlap(this.player, cpRect) || ((this.birthday || this.june) && this.player.x >= cp.x && this.player.onGround)) {
         cp.activated = true;
         this.spawnPoint = { x: cp.x - this.player.w / 2, y: cp.y };
         sound.playCheckpoint();
@@ -2021,13 +2091,17 @@ export class GameEngine {
       if (circleRectOverlap(item.x, item.y, radius, this.player)) {
         item.collected = true;
         if (item.type === 'memory') {
-          this.zeldaDm = null;
+          if (!this.zeldaDm?.storyMode) this.zeldaDm = null;
           this.starsCollected = Math.min(3, this.starsCollected + 1);
           this.score += 100;
           sound.playStar();
           this.player.triggerHappy(1.9, true);
           this.spawnBurst(item.x, item.y, '#ffd55a', 18);
           this.spawnBurst(item.x, item.y, '#ffffff', 8);
+          if (item.kind === 'thermos' && this.june) {
+            this.lives = Math.min(this.maxLives, this.lives + 1);
+            this.june.tea = true;
+          }
           if (item.collectBubble) {
             this.showBubble(item.collectBubble, 3.0);
           }
@@ -2213,8 +2287,16 @@ export class GameEngine {
       }
     }
 
-    // 6. Bölüm Sonu (Doğum Günü Pastası veya 4 Haziran Otogar Kavuşması)
-    if (this.level.goal && aabbOverlap(this.player, this.level.goal)) {
+    // Yolculuk mesajları yalnızca güvenli bir inişte açılır.
+    if (this.birthday && !this.birthday.read && this.player.onGround &&
+        (this.player.groundPlatform?.style === 'minibus' || this.player.x >= 3505)) {
+      return this.birthday.enter('messages');
+    }
+    if (this.birthday && this.player.x + this.player.w >= this.level.goal.x && this.player.onGround) {
+      return this.birthday.enter('table');
+    }
+    if (this.june) return this.june.check();
+    if (!this.birthday && this.level.goal && aabbOverlap(this.player, this.level.goal)) {
       this.levelFinished = true;
       this.finishTimer = 1.85;
       this.player.celebrating = true;
@@ -2228,7 +2310,8 @@ export class GameEngine {
         this.spawnJune4Celebration(gx, gy);
       } else if (this.level.finale?.celebrationStyle === 'whatsapp') {
         sound.playWhatsappPortal();
-        this.spawnWhatsappCelebration(gx, gy);
+        this.bubble = null;
+        this.spawnWhatsappCelebration(gx, gy - 64);
       } else {
         sound.playWin();
         this.spawnConfetti(gx, gy, 78);
@@ -2243,6 +2326,9 @@ export class GameEngine {
     if (!this.level || this.level.id !== 5 || !this.player) return;
 
     const pCenter = this.player.x + this.player.w / 2;
+    this.player.outfit = pCenter>=3450 && pCenter<4990 ? 'gym' : null;
+    this.player.dj = pCenter>2100 && pCenter<2320;
+    this.player.repel = this.repelWave?.hearts && this.repelWave.timer > .1;
     const kz = this.level.kumaZone;
     const inKuma = Boolean(kz && pCenter >= kz.startX && pCenter <= kz.endX && !this.levelFinished);
 
@@ -2250,11 +2336,13 @@ export class GameEngine {
     const dayi = this.interactives.find((o) => o.type === 'bolulu_dayi');
     if (this.actionBtnEl) {
       this.actionBtnEl.classList.toggle('hidden', !inKuma);
+      this.actionBtnEl.classList.toggle('wedding-action',inKuma);
       if (inKuma) {
         const nearDjForDayi = dayi && !dayi.cleared && Math.abs(pCenter - dayi.djX) < 175;
         const lbl = this.actionBtnEl.querySelector('.touch-action-label');
         if (lbl) {
-          lbl.textContent = nearDjForDayi ? 'OYUN HAVASI AÇ! 🎶' : 'SEVGİLİM VAR! 🚫';
+          const title = nearDjForDayi ? 'OYUN HAVASI AÇ! 🎶' : 'SEVGİLİM VAR! 🚫';
+          if(lbl.textContent!==title){lbl.textContent=title;this.actionBtnEl.setAttribute('aria-label',title);}
         }
       }
     }
@@ -2263,7 +2351,7 @@ export class GameEngine {
     const actionPressed = this.input.consumeActionPressed();
     if (inKuma && actionPressed) {
       sound.playRepelWave();
-      this.repelWave = { x: pCenter, y: this.player.y + 38, timer: 0.36, duration: 0.36 };
+      this.repelWave = { x: pCenter, y: this.player.y + 38, hearts:dayi?.cleared, timer: 0.36, duration: 0.36 };
       this.spawnBurst(pCenter, this.player.y + 36, '#ff6b8b', 10);
 
       let handled = false;
@@ -2288,7 +2376,7 @@ export class GameEngine {
             maxLife: 2.0,
           });
         }
-        this.addFloatingText('BOLULUYUM BOLULU! 🎶 +40', dayi.x, dayi.y - 86, '#fef08a', 16);
+        this.addFloatingText('🎶 +40', dayi.x, dayi.y - 136, '#fef08a', 16);
         // Önce dayının halay balonu netçe görünsün, ardından Enes'in cevabı sırayla çıksın!
         this.bubble = null;
         this.queuedBubble = {
@@ -2305,12 +2393,15 @@ export class GameEngine {
           obj.walking = false;
           obj.fadeTimer = 1.25;
           handled = true;
+          if(!this.interactives.some(o=>o!==obj && o.type==='kuma_girl' && o.repelled)){
+            this.showZeldaDm({sender:'Zelda • WhatsApp',text:'kumalarım nasıllar askımm 😇',expression:'normal',duration:2.35});
+          }
           this.kudurmaMeter = Math.max(0, this.kudurmaMeter - 14);
           this.score += 25;
           this.player.triggerHappy(1.3, true);
           this.showBubble('SEVGİLİM VAR! 🚫', 1.45);
           // Kızların "Pardon yaa!" baloncuğuyla çakışmaması için daha yukarıdan uçar!
-          this.addFloatingText('SEVGİLİM VAR! +25', obj.x, obj.y - 122, '#ff8eb3', 15);
+          this.addFloatingText('+25 ♥', obj.x+55, obj.y - 125, '#ff8eb3', 15);
           this._emitHud();
         } else if (obj.type === 'gym_bench_npc' && !obj.cleared && Math.abs(pCenter - obj.x) < 185) {
           obj.cleared = true;
@@ -2429,6 +2520,7 @@ export class GameEngine {
           if (Math.abs(pCenter - obj.x) < 34 && Math.abs((this.player.y + this.player.h) - obj.y) < 48) {
             obj.x += 110;
             this.kudurmaMeter = Math.min(100, this.kudurmaMeter + 52);
+            if(this.kudurmaMeter<100 && !this.zeldaDm)this.showZeldaDm({sender:'Zelda • WhatsApp',text:'heee baya eğleniyosun sen orda 😂',expression:'saskin',duration:2.1});
             this.triggerShake(4.5, 0.16);
             if (this.kudurmaMeter >= 100) {
               this._triggerZeldaLightning();
@@ -2603,6 +2695,7 @@ export class GameEngine {
               this.player.vx = 0;
               this.player.setExpression('saskin', 1.25, 'exclaim');
               this.showBubble(isCable ? 'Kabloya takıldım, uyandı ya! 🔌' : 'Parke gıcırdadı, eyvah! 🤫', 2.2);
+              return;
             }
           }
         }
@@ -2622,6 +2715,7 @@ export class GameEngine {
           this.player.vx = 0;
           this.player.setExpression('saskin', 1.25, 'exclaim');
           this.showBubble('Eyvah kıpırdandı! Baştan sessizce yaklaşalım 🤫', 2.4);
+          return;
         }
 
         // Komodindeki telefona ulaşınca İnteraktif Telefon Kilidi Mini-Oyunu açılır (gerçek yanma riskli!)
@@ -2775,6 +2869,11 @@ export class GameEngine {
     const pCenter = this.player.x + this.player.w / 2;
     const footY = this.player.y + this.player.h;
 
+    if(pCenter >= 5380 && !this.dateShown && !this.enesDm && this.rainMessageWait <= 0) {
+      this.dateShown = true;
+      this.autumnDate = 2.4;
+    }
+
     // 1. Kız Yurdu (Saat 22:30): Pencere ışığı "ÇAT!" diye kapanır!
     if (!this.dormLightOff && this.dormLightTimer > 0) {
       this.dormLightTimer -= dt;
@@ -2795,13 +2894,22 @@ export class GameEngine {
 
     // 3. "YOL GÖSTER! 👉" mobil aksiyon tuşu yönetimi (1. Etap sonbahar kampüsü)
     const gz = this.level.guideZone;
-    const inGuideZone = Boolean(gz && pCenter >= gz.startX && pCenter <= gz.endX && !this.levelFinished);
+    const nearStudent = obj => obj.type === 'freshman_student' && !obj.guided && !obj.gone &&
+      Math.abs(pCenter-obj.x) < 205 && Math.abs(footY-obj.y) < 46;
+    const inGuideZone = Boolean(this.interactives.some(nearStudent) && gz && pCenter >= gz.startX && pCenter <= gz.endX && !this.levelFinished);
     if (this.actionBtnEl) {
       this.actionBtnEl.classList.toggle('hidden', !inGuideZone);
       if (inGuideZone) {
         const lbl = this.actionBtnEl.querySelector('.touch-action-label');
         if (lbl) lbl.textContent = 'YOL GÖSTER! 👉';
+        this.actionBtnEl.setAttribute('aria-label','Yol göster');
       }
+    }
+
+    // Islak kaldırımda koşarken ayak hizasında küçük su damlaları
+    if (this.player.groundPlatform?.style === 'wet_boulevard' && Math.abs(this.player.vx)>95 &&
+        Math.floor(this.elapsed*9)!==Math.floor((this.elapsed-dt)*9)) {
+      this.spawnSurfaceParticles(pCenter,footY,'wet_boulevard',2,false);
     }
 
     // 3B. Islak üst katman platformları (balkon/tabela) basınca hafif aşağı esneyip harekete zorlar!
@@ -2832,6 +2940,9 @@ export class GameEngine {
 
     // Yatay dış etki toplamı (yön gösterme hız bonusu, 1. sınıf çarpma yavaşlaması, 3. etap rüzgar itmesi!)
     let pushVx = 0;
+    this.player.campusBag = pCenter < 2220;
+    this.player.guideWave = this.guideSpeedTimer > .8;
+    this.player.slipping = this.leafSlipCooldown > .6;
     if (this.guideSpeedTimer > 0 && this.player.facing > 0) pushVx += 55;
     if (this.freshmanSlowTimer > 0 && Math.abs(this.player.vx) > 20) {
       pushVx -= Math.sign(this.player.vx) * 95;
@@ -2846,7 +2957,7 @@ export class GameEngine {
       this.repelWave = { x: pCenter, y: this.player.y + 36, timer: 0.34, duration: 0.34 };
       let guidedAny = false;
       for (const obj of this.interactives) {
-        if (obj.type === 'freshman_student' && !obj.guided && !obj.gone && Math.abs(pCenter - obj.x) < 205) {
+        if (nearStudent(obj)) {
           obj.guided = true;
           obj.fadeTimer = 1.4;
           guidedAny = true;
@@ -2874,7 +2985,7 @@ export class GameEngine {
       }
     }
 
-    // 4. Etkileşimli kampüs, Beçi Kafesi ve 15 Ekim yağmur engelleri
+    // 4. Etkileşimli kampüs, Biscuit ve 15 Ekim yağmur engelleri
     for (const obj of this.interactives) {
       if (obj.type === 'slippery_leaves') {
         // Yemekhane merdivenlerinde kaygan sonbahar yaprakları!
@@ -2917,8 +3028,10 @@ export class GameEngine {
           // Zelda alt yolda yaklaşınca 1. sınıf öğrencisi küçük adımlarla ona doğru seğirir!
           const distX = obj.x - pCenter;
           const onLowerRow = Math.abs(footY - obj.y) < 42;
+          obj.walking = false;
           if (onLowerRow && distX > 26 && distX < 240) {
             const minLim = obj.minX ?? (obj.startX - 110);
+            obj.walking = obj.x > minLim;
             obj.x = Math.max(minLim, obj.x - 54 * dt);
           }
           // YOL GÖSTER! 👉 basılmadan çarpılırsa can yakmadan tatlı bir tempo yavaşlaması & "bi dur ya!" tepkisi!
@@ -2936,31 +3049,16 @@ export class GameEngine {
           if (obj.fadeTimer <= 0) obj.gone = true;
         }
       } else if (obj.type === 'fake_irem_npc') {
-        // Bankta arkası dönük örgü ören kız ("İrem sandım!" komik anlık sahnesi!)
-        if (!obj.triggered && pCenter >= obj.x - 86) {
+        if (!obj.triggered && pCenter >= obj.x - 74 && pCenter <= obj.x + 86) {
           obj.triggered = true;
-          obj.phase = 'zelda_hello';
-          obj.timer = 1.6;
+          obj.phase = 'done';
+          this.iremTime = 5.1;
+          this.canvas.parentElement.classList.add('october-focus');
+          this.bubble = this.queuedBubble = null;
+          this.input.reset();
           this.player.vx = 0;
-          this.queuedBubble = null;
-          this.showBubble('ben de örgü örmek istiyorum!', 1.5);
-        } else if (obj.phase === 'zelda_hello') {
-          obj.timer -= dt;
-          if (obj.timer <= 0) {
-            obj.phase = 'stranger_turn';
-            obj.timer = 1.55;
-            this.bubble = null;
-            sound.playStealthAlert(false);
-            this.player.setExpression('saskin', 1.7, 'exclaim');
-          }
-        } else if (obj.phase === 'stranger_turn') {
-          obj.timer -= dt;
-          if (obj.timer <= 0) {
-            obj.phase = 'done';
-            this.player.setExpression('saskin', 1.6, 'sweat');
-            this.player.vx = Math.max(this.player.vx, 225);
-            this.showBubble('tanımadığım kızı irem sandım ya, inş bi daha görmem!', 2.6);
-          }
+          this.actionBtnEl?.classList.add('hidden');
+          return;
         }
       } else if (obj.type === 'beci_okey_table' && !obj.triggered && !obj.completed) {
         if (pCenter >= obj.x - 96) {
@@ -2987,30 +3085,6 @@ export class GameEngine {
             hurtDuration: 2.35,
           });
         }
-      } else if (obj.type === 'bus_stop_bag') {
-        // 3. Etap: Kalabalık otobüs durağında uyarıyla savrulan sırt çantası!
-        const period = obj.period || 3.1;
-        const t = (this.elapsed + (obj.phase || 0)) % period;
-        const prevState = obj.state;
-        if (t < period * 0.47) obj.state = 'idle';
-        else if (t < period * 0.68) obj.state = 'warn';
-        else obj.state = 'swing';
-
-        if (obj.state === 'swing' && prevState !== 'swing' && Math.abs(pCenter - obj.x) < 260) {
-          sound.playWindGust();
-        }
-        if (obj.state === 'swing' && this.player.invincibleTimer <= 0) {
-          const bagBox = { x: obj.x - 56, y: obj.y - 48, w: 34, h: 30 };
-          const pBox = { x: this.player.x + 8, y: this.player.y + 10, w: this.player.w - 16, h: this.player.h - 14 };
-          if (aabbOverlap(pBox, bagBox)) {
-            this._handleHurt({
-              x: obj.x - 32,
-              w: 34,
-              hurtMessage: obj.hurtMessage || 'binerken çantasını yüzüme geçirdi ya!',
-              hurtDuration: 2.25,
-            });
-          }
-        }
       }
     }
   }
@@ -3032,6 +3106,7 @@ export class GameEngine {
     const touchEl = document.getElementById('touch-controls');
     if (touchEl) touchEl.classList.add('hidden');
 
+    this.canvas.parentElement.classList.add('october-focus');
     this.beciIntro = {
       active: true,
       tableObj,
@@ -3069,6 +3144,7 @@ export class GameEngine {
       this.beciIntro.active = false;
       this.beciIntro = null;
 
+      this.canvas.parentElement.classList.remove('october-focus');
       this.okeyMinigame.open(
         () => {
           // 101 Okey başarıyla bitti -> 1. Özel Anı Objesi ("101 Okey Istakası") otomatik toplanır!
@@ -3125,8 +3201,8 @@ export class GameEngine {
     this._emitHud();
   }
 
-  collectBouquetMemory(fx, fy) {
-    const item = this.collectibles.find((c) => c.type === 'memory' && c.autoOnBouquet && !c.collected);
+  collectFinalMemory(key, fx, fy) {
+    const item = this.collectibles.find((c) => c.type === 'memory' && c.assetKey === key && !c.collected);
     if (!item) return;
     item.collected = true;
     this.starsCollected = Math.min(3, this.starsCollected + 1);
@@ -3134,7 +3210,7 @@ export class GameEngine {
     sound.playStar();
     this.spawnBurst(fx, fy, '#f9a8d4', 22);
     this.spawnBurst(fx, fy, '#ffd55a', 14);
-    this.addFloatingText('Kasımpatı Buketi! 💐⭐', fx, fy - 42, '#fbcfe8', 17);
+    // Yakın planda nesnenin kendisi gösterilir.
     if (this.callbacks.onMemoryCollected) {
       this.callbacks.onMemoryCollected({
         assetKey: item.assetKey || null,
@@ -3184,6 +3260,7 @@ export class GameEngine {
 
   _respawnFromCheckpoint() {
     this.lives = this.maxLives;
+    if (this.birthday) this.birthday.mudTime = 0;
     this.zeldaDm = null;
     this.enesDm = null;
     this.kudurmaMeter = 0;
@@ -3211,13 +3288,19 @@ export class GameEngine {
       this.player.shoeColorOverride = this.level?.defaultShoeColor || null;
     }
     this.player.respawnAt(this.spawnPoint.x, this.spawnPoint.y);
-    // 6. Bölüm: Beçi Kafesi 101 masasından önce doğulduysa masayı tekrar hazır tut
+    // 6. Bölüm: Biscuit 101 masasından önce doğulduysa masayı tekrar hazır tut
     for (const obj of this.interactives) {
       if (obj.type === 'beci_okey_table' && !obj.completed && this.spawnPoint.x < obj.x - 40) {
         obj.triggered = false;
       }
     }
     // 4. Bölüm: başa dönerse bisikleti tekrar alınabilir yap
+    if (this.level.kayakZone) {
+      this.player.boardingTime = 0;
+      this.player.accessory = this.spawnPoint.x >= this.level.sunglassesEndX ? null : this.level.characterAccessory;
+      const dock = this.interactives.find(obj => obj.type === 'kayak_dock');
+      if (dock) dock.activated = this.spawnPoint.x > this.level.kayakZone.endX;
+    }
     if (this.spawnPoint.x < 600) {
       for (const obj of this.interactives) {
         if (obj.type === 'bike_pickup') obj.activated = false;
@@ -3225,13 +3308,9 @@ export class GameEngine {
     }
     this.camera.snapTo(this.player.x, this.viewW, this.level.width);
 
-    // Mackbear sonrası yeniden doğulduysa Zelda Yoldaş hemen Enes'in yanında kalsın!
-    if (this.mackbearCutscene && this.mackbearCutscene.played && this.zeldaFollower) {
-      this.zeldaFollower.activate(this.spawnPoint.x - 42, this.spawnPoint.y, 1);
-    }
-
     // Eğer doğulan checkpoint sigortadan önceyse sigortayı tekrar hazır hale getir ve ışığı aç
     for (const obj of this.interactives) {
+      if (obj.type === 'power_switch' && this.spawnPoint.x < obj.x - 20) obj.activated = false;
       if (obj.type === 'breaker' && this.spawnPoint.x < obj.x - 20) {
         obj.triggered = false;
         this.blackoutActive = false;
@@ -3272,10 +3351,17 @@ export class GameEngine {
     const ctx = this.ctx;
     const scaleX = this.canvas.width / this.viewW;
     const scaleY = this.canvas.height / this.viewH;
+    if (this.chapter) {
+      ctx.save();
+      ctx.scale(scaleX,scaleY);
+      this.chapter.render(ctx);
+      ctx.restore();
+      return;
+    }
 
     const playerCenterX = this.player ? this.player.x + this.player.w / 2 : this.camera.x + this.viewW / 2;
     const atmo = sampleAtmosphere(this.level, playerCenterX);
-    const effectiveDarkness = Math.max(atmo.darkness || 0, this.blackoutAmount * 0.94);
+    const effectiveDarkness = Math.max(atmo.darkness || 0, this.blackoutAmount * (this.birthday ? 0.76 : 0.94));
 
     // Hafif ekran titremesi ofseti
     let shakeX = 0;
@@ -3291,6 +3377,16 @@ export class GameEngine {
     ctx.scale(scaleX, scaleY);
     ctx.translate(shakeX, shakeY);
 
+    if (this.iremTime > 0 || this.beciIntro?.active || this.waffleFinale?.isActive) {
+      if (this.iremTime > 0) drawIremMoment(ctx,this.viewW,5.1-this.iremTime);
+      else if (this.beciIntro?.active) {
+        drawBiscuit(ctx,this.viewW,this.elapsed,this.beciIntro.index);
+        drawBeciIntroCard(ctx,this.viewW,this.viewH,this.beciIntro);
+      } else this.waffleFinale.renderOverlay(ctx,this.viewW,this.viewH);
+      ctx.restore();
+      return;
+    }
+
     // Aktif paralel otobüs yarışı sahnesi!
     if (this.busRace && this.busRace.isActive) {
       this.busRace.render(ctx, this.viewW, this.viewH, this.elapsed, this.player);
@@ -3302,13 +3398,43 @@ export class GameEngine {
       return;
     }
 
-    // 1. 3 Katmanlı Parallax Arka Plan (+ SkyView Uçak + 4. Bölüm Turkuaz Kano Dalgaları)
-    drawBackground(ctx, this.viewW, this.viewH, this.camera.x, this.elapsed, atmo);
-    if (this.level?.kayakZone) {
-      drawKayakTurquoiseSea(ctx, this.viewW, this.viewH, this.camera.x, this.elapsed, this.level.kayakZone, 1);
+    if(this.swingFinale?.isActive && this.swingFinale.phase!=='walk'){
+      this.swingFinale.renderOverlay(ctx,this.viewW,this.viewH,this.elapsed);
+      ctx.restore();
+      return;
     }
-    if (this.skyPlane && this.skyPlane.active) {
-      drawSkyPlaneEasterEgg(ctx, this.viewW, this.skyPlane, this.elapsed);
+    if (this.phoneFinale?.isActive && this.phoneFinale.phase !== 'walk_to_seat') {
+      this.phoneFinale.drawCoast(ctx, this.viewW, this.viewH, this.elapsed);
+      ctx.restore();
+      return;
+    }
+    if (this.june?.active) {
+      this.june.draw(ctx,this.viewW);
+      ctx.restore();
+      return;
+    }
+    if (this.birthday?.phase && this.birthday.phase !== 'messages') {
+      this.birthday.draw(ctx, this.viewW, this.elapsed);
+      ctx.restore();
+      return;
+    }
+    const cafe = this.mackbearCutscene;
+    if (cafe?.phase === 'return' && cafe.timer >= 0.35) {
+      cafe.renderOverlay(ctx, this.viewW, this.viewH);
+      ctx.restore();
+      return;
+    }
+    ctx.save();
+    if (cafe?.isActive) {
+      const zoom = 1 + 0.11 * Math.min(1, cafe.sceneTime / 0.85);
+      ctx.translate(this.viewW * 0.5 * (1 - zoom), 274 * (1 - zoom));
+      ctx.scale(zoom, zoom);
+    }
+    if (this.birthday) drawMayWorld(ctx, this, atmo);
+    else drawBackground(ctx, this.viewW, this.viewH, this.camera.x, this.elapsed, atmo);
+    if (this.level?.kayakZone) {
+      coast(ctx, this, atmo);
+      drawKayakTurquoiseSea(ctx, this.viewW, this.viewH, this.camera.x, this.elapsed, this.level.kayakZone, 1);
     }
 
     // 2. Dünya objeleri
@@ -3325,14 +3451,21 @@ export class GameEngine {
       swingOccupied: Boolean(this.swingFinale && this.swingFinale.isActive && this.swingFinale.phase !== 'walk'),
       dormLightOff: this.dormLightOff,
       zeldaAtOkey,
-      waffleFinaleActive: Boolean(this.waffleFinale && this.waffleFinale.isActive),
     });
+    if (this.level.kayakZone) waterLife(ctx, this);
+    if (this.june) festivalWorld(ctx,this);
+    if (this.level.id===5) augustWorld(ctx,this);
     drawWorldProps(ctx, this.level?.props, this.elapsed, this.blackoutActive, camX, viewW);
 
     const drawPlats = this.busRace && this.busRace.getWorldBusPlatform()
       ? [...this.platforms, this.busRace.getWorldBusPlatform()]
       : this.platforms;
     drawPlatforms(ctx, drawPlats, atmo, this.elapsed, camX, viewW);
+    if (this.level.id===6) {
+      const bridge=this.level.landmarks.find(l=>l.type==='park_bridge_arch');
+      if(bridge && bridge.x<camX+viewW && bridge.x+bridge.w>camX)
+        bridgeWater(ctx,bridge.x,bridge.y,bridge.w,this.elapsed);
+    }
 
     if (this.busRace && this.busRace.isWaiting) {
       const bp = this.busRace.getWorldBusPlatform();
@@ -3378,26 +3511,59 @@ export class GameEngine {
       suppressDayiBubble: Boolean(this.bubble),
     });
     drawCheckpoints(ctx, this.checkpoints, this.elapsed, camX, viewW);
-    drawBirthdayFinale(ctx, this.level?.finale, this.elapsed, this.levelFinished, playerCenterX);
+    if (this.level.kayakZone) {
+      ctx.save();
+      ctx.fillStyle='#9f553f';
+      for (const step of this.sandSteps) {
+        ctx.globalAlpha=Math.max(0,.54-.27*(this.elapsed-step.time));
+        ctx.beginPath();
+        ctx.ellipse(step.x,375,6,2,step.dir*.14,0,Math.PI*2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (this.birthday) drawMayDetails(ctx, this);
+    drawBirthdayFinale(ctx, this.level?.finale, this.elapsed, this.levelFinished, playerCenterX, this.player.displayScale);
     drawCollectibles(ctx, this.collectibles, this.elapsed, camX, viewW);
     drawHazards(ctx, this.hazards, this.elapsed, camX, viewW);
-    if (this.zeldaFollower && this.zeldaFollower.active) {
-      this.zeldaFollower.draw(ctx, this.elapsed);
-    }
     const hideStandingPlayerForPhone =
       this.phoneFinale && this.phoneFinale.isActive && this.phoneFinale.phase !== 'walk_to_seat';
     const hideStandingPlayerForSwing =
       this.swingFinale && this.swingFinale.isActive && this.swingFinale.phase !== 'walk';
-    const hideStandingPlayerForWaffle =
-      this.waffleFinale && this.waffleFinale.isActive && this.waffleFinale.phase !== 'walk';
     if (
       this.player &&
       !hideStandingPlayerForPhone &&
       !hideStandingPlayerForSwing &&
-      !hideStandingPlayerForWaffle &&
       !zeldaAtOkey
     ) {
-      this.player.draw(ctx, this.elapsed);
+      const rim = this.player.vehicle === 'kayak' ? '#91fff2' :
+        atmo.rainAlpha > .25 || atmo.rainyCityAlpha > .25 ? '#9adfff' :
+        atmo.starsAlpha > .3 || atmo.moonYakamozAlpha > .35 ? '#b7caff' :
+        atmo.warmGlow > .23 ? '#ffd19a' : '#ffffffa6';
+      this.player.draw(ctx, this.elapsed, rim);
+      if (this.bagSnag) {
+        const { x, y, left } = this.bagSnag;
+        const px = this.player.x + this.player.w / 2;
+        const py = this.player.y + 40;
+        const pull = Math.min(1, left * 3);
+        const bx = px + (x - px) * pull;
+        const by = py + (y - py) * pull + 9 * Math.sin(pull * Math.PI);
+        ctx.save();
+        ctx.strokeStyle = '#593729';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(px, py - 9);
+        ctx.quadraticCurveTo(bx, by - 18, bx, by);
+        ctx.stroke();
+        ctx.fillStyle = '#ba7847';
+        ctx.beginPath();
+        ctx.roundRect(bx - 10, by - 4, 20, 16, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fff0b4';
+        ctx.fillRect(bx - 2, by + 1, 4, 4);
+        ctx.restore();
+      }
     }
     if (this.mackbearCutscene && this.mackbearCutscene.isActive) {
       this.mackbearCutscene.renderWorld(ctx, this.elapsed);
@@ -3405,12 +3571,8 @@ export class GameEngine {
     if (this.phoneFinale && this.phoneFinale.isActive) {
       this.phoneFinale.renderWorld(ctx, this.elapsed);
     }
-    if (this.swingFinale && this.swingFinale.isActive) {
-      this.swingFinale.renderWorld(ctx, this.elapsed);
-    }
-    if (this.waffleFinale && this.waffleFinale.isActive) {
-      this.waffleFinale.renderWorld(ctx, this.elapsed);
-    }
+
+
     if (this.repelWave) {
       drawRepelWaveEffect(ctx, this.repelWave);
     }
@@ -3482,7 +3644,8 @@ export class GameEngine {
         !this.levelFinished
     );
     const windBannerActive = Boolean(this.windState && this.windState.inZone && this.windState.phase !== 'calm');
-    const minBubbleTopY =
+    const augustTop = this.level.id===5 ? Math.max(80, Math.ceil(54*this.viewH/Math.max(1,this.canvas.clientHeight))) : 0;
+    const minBubbleTopY = this.level.id===5 && (this.zeldaDm || inKumaHud || this.stealthState.active) ? augustTop+56 :
       this.zeldaDm || this.enesDm || inKumaHud || this.stealthState.active || windBannerActive ? 114 : 58;
     if (this.npcBubble) {
       ctx.save();
@@ -3490,20 +3653,14 @@ export class GameEngine {
       drawSpeechBubble(ctx, this.npcBubble, this.npcBubble.x, this.npcBubble.y, this.camera.x, this.viewW, 'default', minBubbleTopY);
       ctx.restore();
     }
-    if (this.zeldaFollower && this.zeldaFollower.active) {
-      ctx.save();
-      ctx.translate(-Math.round(this.camera.x), 0);
-      this.zeldaFollower.drawBubble(ctx, this.camera.x, this.viewW, minBubbleTopY);
-      ctx.restore();
-    }
-    if (this.player && this.bubble) {
+    if (this.player && this.bubble && (!(this.birthday || this.june || this.phoneFinale) || this.player.y >= 125)) {
       ctx.save();
       ctx.translate(-Math.round(this.camera.x), 0);
       drawSpeechBubble(
         ctx,
         this.bubble,
         this.player.x + this.player.w / 2,
-        this.player.y - 28,
+        this.player.y - 28 - 106*(this.player.displayScale-1),
         this.camera.x,
         this.viewW,
         'default',
@@ -3511,45 +3668,50 @@ export class GameEngine {
       );
       ctx.restore();
     }
-
+    ctx.restore(); // Mackbear yakınlaştırması HUD'a uygulanmaz.
     // 7. 1. Bölüm özel ekran üstü efektleri (Kamera flaşı, Zelda DM/Story kartı, Ortak Yön / 80 Bin Adım sayacı)
     if (this.cameraFlashAlpha > 0.01) {
-      drawCameraFlash(ctx, this.viewW, this.viewH, this.cameraFlashAlpha);
+      drawCameraFlash(ctx, this.viewW, this.viewH, this.cameraFlashAlpha,
+        this.level.id === 1 ? playerCenterX - this.camera.x : undefined);
     }
     if (this.mackbearCutscene && this.mackbearCutscene.isActive) {
       this.mackbearCutscene.renderOverlay(ctx, this.viewW, this.viewH);
     } else if (this.phoneFinale && this.phoneFinale.isActive) {
       this.phoneFinale.renderOverlay(ctx, this.viewW, this.viewH, this.elapsed);
-    } else if (this.swingFinale && this.swingFinale.isActive) {
-      this.swingFinale.renderOverlay(ctx, this.viewW, this.viewH, this.elapsed);
-    } else if (this.waffleFinale && this.waffleFinale.isActive) {
-      this.waffleFinale.renderOverlay(ctx, this.viewW, this.viewH);
+
     } else if (this.level && this.level.id === 1 && !this.levelFinished) {
-      const stepProgress = (playerCenterX - 1920) / (4115 - 1920);
-      drawLevel1CornerPill(ctx, playerCenterX, this.commonTraitsFound, this.commonTraitsTotal, stepProgress, this.elapsed);
+      drawLevel1CornerPill(ctx, playerCenterX, this.commonTraitsFound, this.commonTraitsTotal,
+        this.istanbulProgress, this.elapsed, this.stepsCelebration, this.viewW);
     }
     if (inKumaHud && !this.zeldaDm) {
-      drawKudurmaBar(ctx, this.viewW, this.kudurmaMeter, this.elapsed);
+      drawKudurmaBar(ctx, this.viewW, this.kudurmaMeter, this.elapsed, augustTop);
     }
     if (this.stealthState.active && !this.stealthState.completed) {
-      drawStealthBanner(ctx, this.viewW, this.stealthState.phase, this.elapsed);
+      drawStealthBanner(ctx, this.viewW, this.stealthState.phase, this.elapsed, augustTop);
     }
-    if (this.windState && this.windState.inZone && this.windState.phase !== 'calm' && !this.enesDm && !this.zeldaDm) {
-      drawHeadwindOverlay(ctx, this.viewW, this.viewH, this.windState, this.elapsed);
+    if (this.windState && this.windState.inZone && this.windState.phase !== 'calm') {
+      drawHeadwindOverlay(ctx, this.viewW, this.viewH, this.windState, this.elapsed, !!this.enesDm);
     }
     if (this.emirhanConfrontation && this.emirhanConfrontation.active) {
       drawEmirhanConfrontationCard(ctx, this.viewW, this.viewH, this.emirhanConfrontation);
     }
-    if (this.beciIntro && this.beciIntro.active) {
-      drawBeciIntroCard(ctx, this.viewW, this.viewH, this.beciIntro);
-    }
-    if (this.zeldaDm) {
-      drawZeldaDmNotification(ctx, this.zeldaDm, this.viewW, this.elapsed);
+    if (this.zeldaDm && !this.stealthState.active) {
+      drawZeldaDmNotification(ctx, this.zeldaDm, this.viewW, this.elapsed, this.level.id === 5 ? augustTop+9 : this.level.id === 1 ? 74 : 58);
     }
     if (this.enesDm) {
       drawEnesMessageNotification(ctx, this.enesDm, this.viewW, this.elapsed);
     }
 
+    if(this.autumnDate>0 && !this.enesDm){
+      ctx.save();
+      ctx.globalAlpha=Math.min(1,this.autumnDate*2,(2.4-this.autumnDate)*3);
+      ctx.fillStyle='#35213bd9';
+      ctx.beginPath();ctx.roundRect(this.viewW/2-170,85,340,42,21);ctx.fill();
+      ctx.fillStyle='#ffe6ac'; ctx.font='900 20px Nunito,sans-serif';ctx.textAlign='center';
+      ctx.fillText('21 Ekim 2026   •   6. ayımız 💚',this.viewW/2,113);
+      ctx.restore();
+    }
+    if (this.birthday?.phase === 'messages') this.birthday.draw(ctx, this.viewW, this.elapsed);
     ctx.restore();
   }
 }

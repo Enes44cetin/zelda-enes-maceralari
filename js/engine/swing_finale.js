@@ -1,3 +1,5 @@
+import { walnutNight } from './august.js';
+import { label, glow } from './may_art.js';
 import { drawCharacterHead } from '../assets.js';
 import { sound } from '../audio.js';
 
@@ -54,6 +56,7 @@ export class SwingFinaleController {
     this.stardust = [];
 
     this.engine.input.reset();
+    this.engine.callbacks.onBirthdayScene?.(true);
     this.engine.bubble = null;
     this.engine.npcBubble = null;
     this.engine.queuedBubble = null;
@@ -73,7 +76,7 @@ export class SwingFinaleController {
   }
 
   onUserTapOrNext() {
-    if (!this.active || this.advanceCooldown > 0) return;
+    if (this.engine.paused || !this.active || this.advanceCooldown > 0) return;
     if (this.phase !== 'chat') return;
 
     this.advanceCooldown = 0.28;
@@ -88,7 +91,7 @@ export class SwingFinaleController {
     this.phase = 'giant_meteor';
     this.timer = 0;
     this.giantMeteor = { progress: 0 };
-    sound.playMeteorWish();
+    this.lineIndex = this.lines.length-1;
   }
 
   update(dt, player, input) {
@@ -134,6 +137,7 @@ export class SwingFinaleController {
       if (s.life <= 0) this.stardust.splice(i, 1);
     }
 
+    if(this.phase==='chat')this.timer+=dt;
     if (this.phase === 'walk') {
       const targetLeft = this.swingX + 32 - player.w / 2;
       const dx = targetLeft - player.x;
@@ -141,10 +145,12 @@ export class SwingFinaleController {
         player.x += Math.sign(dx) * Math.min(Math.abs(dx), 145 * dt);
         player.y = this.groundY - player.h;
         player.facing = 1;
+        player.vx=145;
         player.walkCycle += dt * 8.5;
       } else {
         player.x = targetLeft;
         player.y = this.groundY - player.h;
+        player.vx=0;
         this.phase = 'chat';
         this.timer = 0;
         this.advanceCooldown = 0.35;
@@ -155,7 +161,8 @@ export class SwingFinaleController {
       }
     } else if (this.phase === 'giant_meteor') {
       this.timer += dt;
-      if (this.giantMeteor) {
+      if (this.timer >= .65 && this.giantMeteor) {
+        if(!this.giantMeteor.progress)sound.playMeteorWish();
         this.giantMeteor.progress = Math.min(1.2, this.giantMeteor.progress + dt * 0.72);
         if (this.giantMeteor.progress < 1.0 && Math.random() < 0.75) {
           const mx = this.giantMeteor.progress * this.engine.viewW;
@@ -172,9 +179,10 @@ export class SwingFinaleController {
           });
         }
       }
-      if (this.timer >= 2.2) {
+      if (this.timer >= 4.4) {
         this.active = false;
         this.done = true;
+        this.engine.callbacks.onBirthdayScene?.(false);
         this.engine.levelFinished = true;
         const touchEl = document.getElementById('touch-controls');
         if (touchEl) touchEl.classList.remove('hidden');
@@ -190,129 +198,13 @@ export class SwingFinaleController {
     }
   }
 
-  /**
-   * Ceviz ağacı salıncağında hafifçe sallanan Enes çizimi!
-   */
-  renderWorld(ctx, time) {
-    if (!this.active || this.phase === 'walk') return;
-
-    const pivotX = this.swingX + 34;
-    const pivotY = this.groundY - 164;
-    const angle = Math.sin(time * 1.95) * 0.2;
-    const expr = this.lineIndex >= 2 || this.phase === 'giant_meteor' ? 'mutlu' : 'normal';
-
-    ctx.save();
-    ctx.translate(pivotX, pivotY);
-    ctx.rotate(angle);
-
-    // Salıncak halatları (oturma tahtası chat kartının üstünde net görünür!)
-    ctx.strokeStyle = '#d6b27c';
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(-15, 0);
-    ctx.lineTo(-15, 106);
-    ctx.moveTo(15, 0);
-    ctx.lineTo(15, 106);
-    ctx.stroke();
-
-    // Ahşap salıncak tahtası
-    ctx.fillStyle = '#9a633c';
-    ctx.strokeStyle = '#5c3720';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.roundRect(-24, 102, 48, 9, 4);
-    ctx.fill();
-    ctx.stroke();
-
-    // Salıncakta doğal dizden bükülmüş & aşağı sarkan bacaklarla sallanan Enes!
-    const kneeLag = Math.sin(time * 1.95 - 0.55) * 5.2;
-    ctx.strokeStyle = '#171922';
-    ctx.lineWidth = 7.4;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    // Sol bacak (oturak -> diz -> sarkan ayak)
-    ctx.beginPath();
-    ctx.moveTo(-7, 102);
-    ctx.lineTo(-2, 108);
-    ctx.lineTo(-4 + kneeLag, 124);
-    // Sağ bacak
-    ctx.moveTo(7, 102);
-    ctx.lineTo(12, 108);
-    ctx.lineTo(10 + kneeLag, 124);
-    ctx.stroke();
-
-    // Beyaz tabanlı şık spor ayakkabılar (doğal sallanır)
-    for (const [sx, sy] of [[-2 + kneeLag, 126], [12 + kneeLag, 126]]) {
-      ctx.fillStyle = '#f7f9fc';
-      ctx.beginPath();
-      ctx.ellipse(sx, sy + 1, 6.8, 2.8, kneeLag * 0.03, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#252936';
-      ctx.beginPath();
-      ctx.ellipse(sx, sy - 0.8, 6.4, 3, kneeLag * 0.03, Math.PI, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Siyah kapüşonlu sweatshirt gövde + bağcıklar
-    ctx.fillStyle = '#1f222b';
-    ctx.strokeStyle = 'rgba(210, 225, 248, 0.4)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect(-14, 74, 28, 29, 8);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(-3.5, 76);
-    ctx.lineTo(-4.2, 85);
-    ctx.moveTo(3.5, 76);
-    ctx.lineTo(4.2, 85);
-    ctx.stroke();
-
-    // Halat tutan sol el & telefon tutan sağ el
-    ctx.strokeStyle = '#1f222b';
-    ctx.lineWidth = 5.6;
-    ctx.beginPath();
-    ctx.moveTo(-12, 82);
-    ctx.lineTo(-15, 88);
-    ctx.moveTo(12, 82);
-    ctx.lineTo(18, 88);
-    ctx.stroke();
-    ctx.fillStyle = '#f9d8be';
-    ctx.beginPath();
-    ctx.arc(-15, 88, 3.2, 0, Math.PI * 2);
-    ctx.arc(18, 88, 3.2, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Elinde parlayan WhatsApp telefonu
-    ctx.fillStyle = 'rgba(134, 239, 172, 0.35)';
-    ctx.beginPath();
-    ctx.arc(22, 85, 8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(19, 80, 6, 10);
-    ctx.fillStyle = '#dcfce7';
-    ctx.fillRect(20, 81, 4, 8);
-
-    // Enes gerçek sticker kafası
-    drawCharacterHead(ctx, 'enes', expr, 0, 53, 24.5, 1, {
-      showDecor: false,
-      headTilt: angle * 0.45,
-    });
-
-    ctx.restore();
-  }
-
-  /**
-   * Ekran üstü Ağustos Meteor Yağmuru, Dev Kayan Yıldız & 4. Ay WhatsApp Yazışması!
-   */
   renderOverlay(ctx, viewW, viewH, time) {
     if (!this.active) return;
 
     ctx.save();
 
+    const end = this.phase==='giant_meteor';
+    walnutNight(ctx,viewW,time,end?10:this.timer,end?this.timer:0,this.lineIndex>=2);
     // 1. Ağustos meteor yağmuru (kayan yıldızlar)
     for (const m of this.meteors) {
       const alpha = Math.sin(Math.min(1, m.progress) * Math.PI);
@@ -338,10 +230,11 @@ export class SwingFinaleController {
     }
 
     // 2. Finaldeki DEV parlak kayan yıldız!
-    if (this.giantMeteor && this.giantMeteor.progress < 1.15) {
+    if (this.giantMeteor?.progress > 0 && this.giantMeteor.progress < 1.15) {
       const p = this.giantMeteor.progress;
       const gx = p * (viewW + 60) - 30;
       const gy = 44 + p * 120;
+      glow(ctx,gx,gy,44,'#ffdf83d9');
       const grad = ctx.createLinearGradient(gx - 200, gy - 68, gx, gy);
       grad.addColorStop(0, 'rgba(254, 240, 138, 0)');
       grad.addColorStop(0.65, 'rgba(254, 240, 138, 0.65)');
@@ -370,8 +263,13 @@ export class SwingFinaleController {
     ctx.globalAlpha = 1;
 
     // 3. 4. Ay WhatsApp Yazışma Kartı (chat fazında)
-    if (this.phase === 'chat') {
+    if (!end || this.timer<.48) {
+      ctx.globalAlpha=end?1-this.timer/.48:Math.min(1,this.timer*4);
       this._drawWhatsappChatCard(ctx, viewW, viewH, time);
+    } else if(this.timer>1.75) {
+      ctx.globalAlpha=Math.min(1,(this.timer-1.75)*2);
+      label(ctx,'21 Ağustos 2026',viewW/2,370,27,'#ffe39b');
+      label(ctx,'4. Ayımız ❤️',viewW/2,409,21,'#fff6ee');
     }
 
     ctx.restore();
@@ -382,25 +280,8 @@ export class SwingFinaleController {
     if (!line) return;
     const isEnes = line.speaker === 'enes';
 
-    // Üst zarif "21 Ağustos • 4. Ayımız ❤️" rozeti
-    const pillW = 216;
-    ctx.fillStyle = 'rgba(13, 25, 48, 0.85)';
-    ctx.strokeStyle = 'rgba(134, 239, 172, 0.72)';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.roundRect((viewW - pillW) / 2, 50, pillW, 28, 14);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#dcfce7';
-    ctx.font = '900 11.5px "Nunito", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('💬 21 Ağustos • 4. Ayımız ❤️', viewW / 2, 64.5);
-
-    // Alt kompakt WhatsApp mesaj kartı
     const cardW = Math.min(viewW - 28, 620);
-    const cardH = 104;
+    const cardH = 114;
     const cardX = (viewW - cardW) / 2;
     const cardY = viewH - cardH - 14;
 
@@ -426,11 +307,11 @@ export class SwingFinaleController {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = isEnes ? '#15803d' : '#be185d';
-    ctx.font = '900 12px "Nunito", sans-serif';
+    ctx.font = '900 14px "Nunito", sans-serif';
     ctx.fillText(isEnes ? 'Enes  •  WhatsApp ✓✓' : 'Zelda  •  WhatsApp ❤️', cardX + 80, cardY + 21);
 
     ctx.fillStyle = '#1e293b';
-    ctx.font = '800 13.8px "Nunito", "Segoe UI", "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+    ctx.font = '800 16px "Nunito", "Segoe UI", "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
     const rows = this._wrapText(ctx, line.text, cardW - 102);
     rows.slice(0, 3).forEach((row, idx) => {
       ctx.fillText(row, cardX + 80, cardY + 43 + idx * 18);
@@ -442,7 +323,7 @@ export class SwingFinaleController {
     const btnW = ctx.measureText(btnLabel).width + 22;
     const btnH = 26;
     const btnX = cardX + cardW - btnW - 14;
-    const btnY = cardY + cardH - btnH - 10;
+    const btnY = cardY + cardH - btnH - 5;
 
     ctx.fillStyle = isEnes ? '#22c55e' : '#ec4899';
     ctx.beginPath();

@@ -1133,6 +1133,23 @@ button:active {
   flex-shrink: 0;
 }
 
+.memory-banner.april-note {
+  left: auto;
+  right: max(10px, env(safe-area-inset-right));
+  max-width: min(27vw, 245px);
+  padding: 6px 8px;
+  gap: 5px;
+  transform: none;
+  animation-name: aprilNote;
+}
+.april-note .memory-banner-icon { font-size: 1rem; }
+.april-note .memory-banner-title { font-size: 0.66rem; }
+.april-note .memory-banner-note { font-size: clamp(11px, 1.55vw, 13px); }
+@keyframes aprilNote {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .memory-banner-title {
   font-size: 0.78rem;
   font-weight: 900;
@@ -1162,6 +1179,12 @@ button:active {
 /* =========================================================
    MOBİL DOKUNMATİK KONTROLLER
    ========================================================= */
+.birthday-scene .touch-controls,
+.birthday-scene .hud-left,
+.birthday-scene .hud-center {
+  visibility: hidden;
+}
+
 .touch-controls {
   position: absolute;
   left: max(14px, env(safe-area-inset-left));
@@ -2358,4 +2381,37 @@ button:active {
   .green-card-btn {
     min-height: 40px;
   }
+}
+
+/* Göynük */
+.touch-action.wedding-action {
+  min-width: 96px;
+  height: clamp(44px, 7vw, 54px);
+  padding: 0 9px;
+  font-size: clamp(10px, 1.45vw, 13px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lock-sticky-note { animation: paper-drop .34s ease-out; }
+  .sticky-text span { animation: write-note .06s both; }
+  @keyframes paper-drop {
+    from { opacity:0; transform: translateY(-28px) rotate(8deg) scale(.75); }
+  }
+  @keyframes write-note { from { opacity:0; } to { opacity:1; } }
+}
+.lock-phone { overflow-y:auto; }
+@media (max-height: 370px) {
+  .lock-phone-notch { display:none; }
+  .lock-actions, .lock-pin-group { gap:3px; }
+  .lock-pin-group { padding:3px 5px; }
+  .lock-status { padding:3px 7px; font-size:12px; }
+  .lock-phone-time { font-size:1rem; }
+  .lock-side { padding:7px 9px; }
+}
+@media (max-height: 300px) {
+  .lock-phone-head, .lock-pin-title { display:none; }
+  .lock-phone { padding:5px 8px; gap:3px; }
+  .lock-actions { display:grid; grid-template-columns:1fr 1fr; align-content:center; }
+  .lock-actions .lock-btn { font-size:11px; padding:3px; }
+  .lock-pin-group, .lock-planb-btn { grid-column:1 / -1; }
+  .lock-sticky-note { padding:5px; gap:3px; }
 }

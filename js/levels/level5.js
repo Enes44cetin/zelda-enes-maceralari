@@ -1,7 +1,7 @@
 // 5. Bölüm: "Göynük & Kuma Savaşları" — Ağustos 2026!
 // Oynanabilir karakter: Enes (3 fok balığı 🦭 can simgesi)
 // 4 Etaplı Zenginleştirilmiş Akış (3 checkpoint, 6 özel engel mekaniği):
-//  1) Sabah 08:30: Göynük Tarlası — 3 ritim (Saman balyaları -> Çürük kiremit çatılar -> Pike yapan gövemler)
+//  1) Sabah 08:30: Göynük Tarlası — 3 ritim (Saman balyaları -> Çürük kiremit çatılar -> Pike yapan sinekler)
 //  2) Akşam: Göynük Düğün Meydanı (DJ Mikseri, Bolulu Dayı, yürüyen 3 kız & uçan bahşiş paraları 💵)
 //     + 3 Aşamalı Uzatılmış Göynük Fitness Salonu (Ters koşu bandı -> Elektrikli makine ⚡ -> Bench press)
 //  3) Gece: Emirhan (fotolar/emirhan_kafa.png) & "Ajan Operasyonu" (Gıcırdayan parke + şarj kablosu + Telefon Kilidi)
@@ -178,7 +178,7 @@ export const level5 = {
     { x: 928, y: 288, w: 98, h: 22, oneWay: true, crumble: true, crumbleDelay: 0.52, respawnDelay: 2.6, style: 'rotten_roof' },
     { x: 1138, y: 306, w: 98, h: 22, oneWay: true, crumble: true, crumbleDelay: 0.52, respawnDelay: 2.6, style: 'rotten_roof' },
 
-    // 3. ritim: Düz tarla & pike yapan gövemden kaçış
+    // 3. ritim: Düz tarla & pike yapan sinekten kaçış
     { x: 1335, y: 372, w: 495, h: 110, style: 'goynuk_field' },
 
     // --- 2A. ETAP: Akşam Göynük Düğün Meydanı & DJ Kabini (kızlar arası ferah!) ---
@@ -332,7 +332,7 @@ export const level5 = {
     },
   ],
 
-  // 1. Etap Düşmanları: Yukarıda devriye gezip uyarıyla kavisli PİKE YAPAN dev gövemler!
+  // 1. Etap Düşmanları: Yukarıda devriye gezip uyarıyla kavisli PİKE YAPAN dev sinekler!
   hazards: [
     {
       type: 'giant_fly',

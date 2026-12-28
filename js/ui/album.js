@@ -1,3 +1,6 @@
+import {snowPhotos} from '../levels/level8.js';
+import {openLetter} from './new_year_letter.js';
+import { openOctoberCard } from './october_card.js';
 import { LEVELS_META, getAllMemoriesCatalog } from '../levels/index.js';
 import { getStoryObjectImage } from '../assets.js';
 import { sound } from '../audio.js';
@@ -19,6 +22,15 @@ export function createMemoryThumbHtml(item, collected) {
   return `<span class="mem-art-q" aria-hidden="true">?</span>`;
 }
 
+const photos = [
+  ...snowPhotos,
+  {levelId:7, title:'1 Aralık • Kalp yastık', src:'fotolar/kalp_kafe.png'},
+  {levelId:6, title:'21 Ekim • Yarım yıl', src:'fotolar/yarim_yil.png'},
+  {levelId:2, title:'The Muze', src:'fotolar/the_muze.png'},
+  {levelId:3, title:'14 Mayıs • DÜFEST', src:'fotolar/dufest.png'},
+  {levelId:3, title:'4 Haziran • Parkta', src:'fotolar/park.png'}
+];
+
 export class AlbumController {
   constructor() {
     this.overlay = document.getElementById('album-overlay');
@@ -32,8 +44,18 @@ export class AlbumController {
     this.detailMeta = document.getElementById('album-detail-meta');
     this.detailTitle = document.getElementById('album-detail-title');
     this.detailNote = document.getElementById('album-detail-note');
+    this.goBtn = document.getElementById('btn-locate');
     this.detailCloseBtn = document.getElementById('btn-album-detail-close');
 
+    let origin;
+    this.gridEl.addEventListener('touchstart', e => { origin = e.touches[0]; }, {passive:true});
+    this.gridEl.addEventListener('touchend', e => {
+      if (!origin || !this.gridEl.classList.contains('spread')) return;
+      const dx = e.changedTouches[0].clientX - origin.clientX;
+      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(e.changedTouches[0].clientY-origin.clientY)) return;
+      const tab = this.tabsEl.querySelector('.active');
+      (dx < 0 ? tab.nextElementSibling : tab.previousElementSibling)?.click();
+    }, {passive:true});
     this.activeFilter = 'all';
     this.save = null;
     this.active = false;
@@ -62,25 +84,21 @@ export class AlbumController {
       }
     });
 
-    window.addEventListener('keydown', (e) => {
-      if (!this.active) return;
-      if (e.code === 'Escape') {
-        if (!this.detailOverlay.classList.contains('hidden')) {
-          this.closeDetail();
-        } else {
-          this.close();
-        }
-      }
-    });
+
   }
 
   open(save, initialFilter = 'all') {
     this.save = save;
-    this.activeFilter = initialFilter;
+    this.activeFilter = String(initialFilter);
+    this.gridEl.scrollLeft = 0;
     this.active = true;
     this.closeDetail();
     this._render();
+    this.returnFocus = document.activeElement;
     this.overlay.classList.remove('hidden');
+    this.closeBtn.focus({preventScroll:true});
+    this.gridEl.scrollLeft = 0;
+    this.tabsEl.querySelector('.active')?.scrollIntoView({block:'nearest',inline:'nearest'});
     sound.playAlbumFlip();
   }
 
@@ -88,6 +106,8 @@ export class AlbumController {
     this.active = false;
     this.closeDetail();
     this.overlay.classList.add('hidden');
+    this.returnFocus?.focus({preventScroll:true});
+    this.returnFocus = null;
   }
 
   refresh(save) {
@@ -96,24 +116,46 @@ export class AlbumController {
     this._render();
   }
 
-  openDetail(item) {
-    this.detailArt.innerHTML = createMemoryThumbHtml(item, true);
+  openDetail(item, locked = false) {
+    const read = document.getElementById('btn-read-card');
+    const letter=item.assetKey==='yilbasi_mektubu';
+    read.hidden = locked || (!letter && item.assetKey !== 'yesil_ani_karti');
+    read.textContent=letter?'Notu Tekrar Oku 💌':'Kartı Tekrar Aç 💚';
+    read.onclick = () => letter?openLetter():openOctoberCard();
+    this.detailReturn = document.activeElement;
+    this.goBtn.hidden = !locked || !this.onLocate || Boolean(document.querySelector('#screen-game.active'));
+    this.goBtn.onclick = () => {
+      this.close();
+      this.onLocate(item.levelId);
+    };
+    this.detailOverlay.classList.toggle('photo-view', Boolean(item.src));
+    if (item.src) {
+      const image = new Image();
+      image.alt = item.title;
+      image.src = item.src;
+      this.detailArt.replaceChildren(image);
+    } else this.detailArt.innerHTML = createMemoryThumbHtml(item, !locked);
     this.detailMeta.textContent = `${item.levelId}. Bölüm • ${item.period} • ${item.levelTitle}`;
-    this.detailTitle.textContent = item.title;
-    this.detailNote.textContent = `“${item.note}”`;
+    if (item.src) this.detailMeta.textContent = item.levelId + '. Bölüm';
+    this.detailTitle.textContent = locked ? 'Gizli Anı' : item.title;
+    this.detailNote.textContent = item.note ? `“${item.note}”` : "";
+    if (locked) this.detailNote.textContent = 'Bu anıyı ' + item.levelId + '. bölümde bulabilirsin.';
     this.detailOverlay.classList.remove('hidden');
+    this.detailCloseBtn.focus({preventScroll:true});
     sound.playAlbumFlip();
   }
 
   closeDetail() {
     this.detailOverlay.classList.add('hidden');
+    this.detailReturn?.focus({preventScroll:true});
+    this.detailReturn = null;
   }
 
   _render() {
     const catalog = getAllMemoriesCatalog();
     const ownedMap = (this.save && this.save.collectedMemories) || {};
     const totalOwned = catalog.filter((m) => !m.upcoming && Boolean(ownedMap[m.assetKey])).length;
-    this.counterEl.textContent = `⭐ ${totalOwned} / ${catalog.length}`;
+    this.counterEl.textContent = `⭐ ${totalOwned} / ${catalog.filter(m => !m.upcoming).length}`;
 
     this._renderTabs(catalog, ownedMap);
     this._renderCards(catalog, ownedMap);
@@ -124,11 +166,12 @@ export class AlbumController {
 
     const tabs = [
       { id: 'all', label: 'Tümü' },
+      { id: 'photos', label: 'Fotoğraflar' },
       ...LEVELS_META.filter((l) => l.ready).map((l) => ({
         id: String(l.id),
         label: `${l.id}. ${l.shortMonth}`,
       })),
-      { id: 'upcoming', label: '4–8 Yakında' },
+      ...(LEVELS_META.some(l => !l.ready) ? [{id:'upcoming',label: LEVELS_META.filter(l => !l.ready).map(l => l.id).join('–') + ' Yakında'}] : []),
     ];
 
     for (const tab of tabs) {
@@ -142,7 +185,8 @@ export class AlbumController {
         sound.playUiTap();
         this._renderTabs(catalog, ownedMap);
         this._renderCards(catalog, ownedMap);
-        this.gridEl.scrollTo({ left: 0, behavior: 'smooth' });
+        this.gridEl.scrollLeft = 0;
+        this.tabsEl.querySelector('.active')?.scrollIntoView({block:'nearest', inline:'nearest'});
       });
       this.tabsEl.appendChild(btn);
     }
@@ -151,6 +195,29 @@ export class AlbumController {
   _renderCards(catalog, ownedMap) {
     this.gridEl.innerHTML = '';
 
+    this.gridEl.classList.toggle('spread', !['all','upcoming'].includes(this.activeFilter));
+    if (this.activeFilter === 'photos') {
+      for (const photo of photos) {
+        const card = document.createElement('button');
+        card.className = 'polaroid';
+        const caption = document.createElement('span');
+        card.disabled = photo.unlock ? !ownedMap[photo.unlock] : !this.save.completed[photo.levelId];
+        if (card.disabled) {
+          caption.textContent = photo.unlock ? "İlk durakta açılır" : photo.levelId + '. bölümü bitirince açılır';
+        } else {
+          const image = new Image();
+          image.loading = 'lazy';
+          image.alt = '';
+          image.src = photo.src;
+          card.append(image);
+          caption.textContent = photo.title;
+          card.onclick = () => this.openDetail(photo);
+        }
+        card.append(caption);
+        this.gridEl.append(card);
+      }
+      return;
+    }
     const filtered = catalog.filter((item) => {
       if (this.activeFilter === 'all') return true;
       if (this.activeFilter === 'upcoming') return item.upcoming;
@@ -163,7 +230,7 @@ export class AlbumController {
       card.type = 'button';
       card.className = `album-card ${collected ? 'collected' : 'locked'} ${item.upcoming ? 'upcoming' : ''}`;
 
-      const chapterBadge = `${item.levelId}. Bölüm • ${item.period.split(' ')[0]}`;
+      const chapterBadge = `${item.levelId}. Bölüm • ${item.period.replace(' 2026','')}`;
       const titleText = collected ? item.title : '???';
       const noteText = collected
         ? item.note
@@ -184,6 +251,8 @@ export class AlbumController {
       card.addEventListener('click', () => {
         if (collected) {
           this.openDetail(item);
+        } else if (!item.upcoming) {
+          this.openDetail(item,true);
         } else {
           sound.playUiTap();
           card.classList.remove('wiggle');

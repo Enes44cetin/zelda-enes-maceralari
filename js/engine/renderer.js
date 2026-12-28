@@ -54,7 +54,7 @@ import {
   drawYildizPalace,
   drawStorySpot,
   drawMackbearCafe,
-  drawGirlsDorm,
+  drawAprilPost,
   drawWhatsappPortal,
   drawIstanbulLamp,
   drawBosphorusFerry,
@@ -66,7 +66,6 @@ import {
   drawSinopMantisiFallback,
   drawMaviBileklikFallback,
   drawMaviCicekFallback,
-  drawSkyPlaneEasterEgg,
   drawCameraFlash,
   drawZeldaDmNotification,
   drawLevel1CornerPill,
@@ -180,12 +179,10 @@ import {
   drawBeciCafeInterior,
   drawDuzceBusStop,
   drawParkBridgeArch,
-  drawWaffleKitchenCafe,
   drawSlipperyLeaves,
   drawFreshmanStudent,
   drawFakeIremNpc,
   drawDeepPuddle,
-  drawBusStopBagNpc,
   drawFlyingUmbrellaHazard,
   drawPhoneWalkerHazard,
   drawHeadwindOverlay,
@@ -198,7 +195,6 @@ import {
 export {
   drawZeldaDmNotification,
   drawLevel1CornerPill,
-  drawSkyPlaneEasterEgg,
   drawCameraFlash,
   drawKayakTurquoiseSea,
   drawEnesMessageNotification,
@@ -662,7 +658,7 @@ export function drawWorldProps(ctx, props, time, blackoutActive, camX = -Infinit
     } else if (prop.type === 'istanbul_lamp') {
       drawIstanbulLamp(ctx, prop.x, prop.y, time);
     } else if (prop.type === 'april_tree') {
-      drawAprilTree(ctx, prop.x, prop.y);
+      drawAprilTree(ctx, prop.x, prop.y, time);
     } else if (prop.type === 'sinop_sign') {
       drawSinopSign(ctx, prop.x, prop.y, prop.lines || [prop.text || '']);
     } else if (prop.type === 'beach_palm') {
@@ -878,8 +874,8 @@ export function drawWorldLandmarks(ctx, landmarks, time, playerX = 0, camX = -In
       drawKumpirStall(ctx, lm.x, lm.y, time);
     } else if (lm.type === 'mackbear_cafe') {
       drawMackbearCafe(ctx, lm.x, lm.y, time);
-    } else if (lm.type === 'girls_dorm') {
-      drawGirlsDorm(ctx, lm.x, lm.y, time);
+    } else if (lm.type === 'april_post') {
+      drawAprilPost(ctx, lm.x, lm.y, time);
     } else if (lm.type === 'whatsapp_portal') {
       drawWhatsappPortal(ctx, lm.x, lm.y, time);
     } else if (lm.type === 'sinop_waffle_stand') {
@@ -905,15 +901,13 @@ export function drawWorldLandmarks(ctx, landmarks, time, playerX = 0, camX = -In
     } else if (lm.type === 'walnut_swing_spot') {
       drawWalnutSwingSpot(ctx, lm.x, lm.y, time, Boolean(extraState.swingOccupied));
     } else if (lm.type === 'kyk_girls_dorm') {
-      drawKykGirlsDorm(ctx, lm.x, lm.y, time, Boolean(extraState.dormLightOff));
+      drawKykGirlsDorm(ctx, lm.x, lm.y, time, Boolean(extraState.dormLightOff), lm.withDiningHall);
     } else if (lm.type === 'beci_cafe_interior') {
       drawBeciCafeInterior(ctx, lm.x, lm.y, lm.w || 660, time, Boolean(extraState.zeldaAtOkey));
     } else if (lm.type === 'duzce_bus_stop') {
       drawDuzceBusStop(ctx, lm.x, lm.y, lm.w || 156, time, lm.label || '🚌 DÜZCE DURAĞI');
     } else if (lm.type === 'park_bridge_arch') {
       drawParkBridgeArch(ctx, lm.x, lm.y, lm.w || 450, lm.peakY || 278, time);
-    } else if (lm.type === 'waffle_kitchen_cafe') {
-      drawWaffleKitchenCafe(ctx, lm.x, lm.y, lm.w || 450, time, Boolean(extraState.waffleFinaleActive));
     }
   }
 }
@@ -1003,7 +997,7 @@ function drawTheMuzeCafe(ctx, x, groundY, time, playerX) {
   const stripes = 11;
   const sw = (w - 16) / stripes;
   for (let i = 0; i < stripes; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#d96952' : '#fff5e5';
+    ctx.fillStyle = i % 2 === 0 ? '#963950' : '#fff5e5';
     ctx.beginPath();
     ctx.roundRect(x + 8 + i * sw, awningY, sw + 0.6, 22, [0, 0, 8, 8]);
     ctx.fill();
@@ -1084,10 +1078,10 @@ function drawTheMuzeCafe(ctx, x, groundY, time, playerX) {
   drawFlowerPot(ctx, x + w - 12, groundY, '#ffd166');
 
   // Mini Easter Egg fısıltı balonu: "Kaymakam mı o?!"
-  if (playerX > x - 420) {
+  if (playerX > x - 280 && playerX < x + 60) {
     const bob = Math.sin(time * 3) * 2;
     const bx = leftWin.x + leftWin.w / 2;
-    const by = leftWin.y - 12 + bob;
+    const by = topY - 21 + bob;
     ctx.font = 'italic 800 11px "Nunito", "Segoe UI", sans-serif';
     const label = 'Kaymakam mı o?!';
     const bw = ctx.measureText(label).width + 18;
@@ -1511,6 +1505,16 @@ function drawTransferMinibus(ctx, p, time) {
     ctx.fill();
   }
 
+  for (let i = 0; i < winCount; i++) {
+    const cx = x + 14 + (winW + winGap) * i + winW / 2;
+    ctx.fillStyle = '#705069';
+    ctx.beginPath();
+    ctx.arc(cx, roofY + 20, 4, 0, Math.PI * 2);
+    ctx.ellipse(cx, roofY + 28, 7, 5, 0, Math.PI, 2 * Math.PI);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff77';
+    ctx.fillRect(cx - 10, roofY + 13, 3, 12);
+  }
   // Ön far ışığı
   const frontX = dir > 0 ? x + w - 3 : x + 3;
   ctx.fillStyle = 'rgba(255, 240, 165, 0.35)';
@@ -1544,6 +1548,12 @@ function drawTransferMinibus(ctx, p, time) {
     ctx.beginPath();
     ctx.arc(wx, wy, 4.5, 0, Math.PI * 2);
     ctx.fill();
+    ctx.save();
+    ctx.translate(wx, wy);
+    ctx.rotate(x / 10);
+    ctx.fillStyle = '#627286';
+    ctx.fillRect(-4, -1, 8, 2);
+    ctx.restore();
   }
 
   ctx.restore();
@@ -1677,8 +1687,6 @@ export function drawInteractives(ctx, interactives, time, camX = -Infinity, view
       drawFakeIremNpc(ctx, obj, time);
     } else if (obj.type === 'deep_puddle') {
       drawDeepPuddle(ctx, obj, time);
-    } else if (obj.type === 'bus_stop_bag') {
-      drawBusStopBagNpc(ctx, obj, time);
     }
   }
 }
@@ -1809,6 +1817,12 @@ function drawBlanketTrampoline(ctx, obj, time) {
   ctx.fill();
   ctx.stroke();
 
+  ctx.fillStyle = '#ffe2c9aa';
+  for (let dx = -hw + 10; dx < hw - 5; dx += 11) {
+    ctx.fillRect(dx, -21, 3, 7);
+    ctx.fillRect(dx, -9, 6, 2);
+  }
+  ctx.fillRect(-hw + 6, -18, obj.w - 12, 2);
   // Yastık üzerinde küçük yaylanma oku parıltısı
   const arrowBob = Math.sin(time * 5) * 2.5;
   ctx.fillStyle = 'rgba(255, 224, 120, 0.9)';
@@ -1866,12 +1880,8 @@ export function drawCheckpoints(ctx, checkpoints, time, camX = -Infinity, viewW 
 /**
  * Bölüm Sonu Sahnesi: 20. Yaş Günü Pastası + Zelda yaklaşınca zıplayıp el sallayan & kalpli Enes!
  */
-export function drawBirthdayFinale(ctx, finale, time, celebrationActive, playerX = 0) {
+export function drawBirthdayFinale(ctx, finale, time, celebrationActive, playerX = 0, displayScale = 1) {
   if (!finale) return;
-
-  if (finale.cake) {
-    drawBirthdayCake(ctx, finale.cake.x, finale.cake.y, time);
-  }
 
   if (finale.npc) {
     const npc = finale.npc;
@@ -1888,6 +1898,7 @@ export function drawBirthdayFinale(ctx, finale, time, celebrationActive, playerX
       expression: celebrationActive ? 'mutlu' : (isNear ? 'mutlu' : (npc.expression || 'normal')),
       footX: npc.x,
       footY: npc.y - hop,
+      squashX: displayScale, squashY: displayScale,
       facing: npc.facing ?? -1,
       time,
       onGround: hop < 2,
@@ -1897,94 +1908,6 @@ export function drawBirthdayFinale(ctx, finale, time, celebrationActive, playerX
       showHeart: isNear || celebrationActive,
     });
   }
-}
-
-function drawBirthdayCake(ctx, cx, groundY, time) {
-  ctx.save();
-
-  // Kafe sehpası
-  ctx.fillStyle = '#7a4d34';
-  ctx.fillRect(cx - 4, groundY - 26, 8, 26);
-  ctx.fillRect(cx - 18, groundY - 4, 36, 4);
-  ctx.fillStyle = '#a0694a';
-  ctx.beginPath();
-  ctx.roundRect(cx - 34, groundY - 30, 68, 8, 4);
-  ctx.fill();
-
-  const plateY = groundY - 31;
-  const customCake = getStoryObjectImage('pasta_20');
-
-  if (customCake) {
-    // Kullanıcı objeler/pasta_20.png eklediyse onu şık şekilde çiz + mum ışığı parıltısı ekle
-    const size = 62;
-    ctx.drawImage(customCake, cx - size / 2, plateY - size + 6, size, size);
-    const glow = 0.25 + 0.12 * Math.sin(time * 12);
-    ctx.fillStyle = `rgba(255, 224, 130, ${glow.toFixed(2)})`;
-    ctx.beginPath();
-    ctx.arc(cx, plateY - size + 10, 18, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-    return;
-  }
-
-  // Yedek özenli 20. Yaş Günü Pastası çizimi
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.ellipse(cx, plateY, 27, 5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#fff5ea';
-  ctx.strokeStyle = '#f2b8c6';
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.roundRect(cx - 22, plateY - 20, 44, 20, 6);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#ff9bb3';
-  ctx.beginPath();
-  ctx.roundRect(cx - 22, plateY - 20, 44, 7, [6, 6, 3, 3]);
-  ctx.fill();
-
-  ctx.fillStyle = '#fff7ee';
-  ctx.beginPath();
-  ctx.roundRect(cx - 15, plateY - 35, 30, 16, 5);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#7ec8f2';
-  ctx.beginPath();
-  ctx.roundRect(cx - 15, plateY - 35, 30, 5.5, [5, 5, 2, 2]);
-  ctx.fill();
-
-  ctx.fillStyle = '#ffca4b';
-  ctx.font = '900 13px "Nunito", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('20', cx, plateY - 38);
-
-  // Organik titreşen mum alevleri
-  for (const offset of [-7, 7]) {
-    const mx = cx + offset;
-    const my = plateY - 51;
-    const flicker = Math.sin(time * 15 + offset) * 1.6 + Math.cos(time * 23 + offset) * 0.8;
-
-    ctx.fillStyle = 'rgba(255, 214, 110, 0.42)';
-    ctx.beginPath();
-    ctx.arc(mx, my - 2, 11 + flicker * 0.6, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#ff9838';
-    ctx.beginPath();
-    ctx.ellipse(mx + flicker * 0.35, my - 2, 3.3, 5.8 + flicker * 0.25, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#fff8b8';
-    ctx.beginPath();
-    ctx.ellipse(mx + flicker * 0.15, my - 1, 1.6, 3.1, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.restore();
 }
 
 /**
@@ -2025,6 +1948,24 @@ export function drawCollectibles(ctx, collectibles, time, camX = -Infinity, view
 
       // Hibrit sistem: objeler/<assetKey>.png varsa onu çiz, yoksa özenli yedek çizim
       const customImg = getStoryObjectImage(item.assetKey);
+      if (item.kind === 'manti') {
+        ctx.strokeStyle = '#fff3dcbb';
+        ctx.lineWidth = 1.5;
+        for (const dx of [-6, 1, 8]) {
+          ctx.beginPath();
+          ctx.moveTo(cx + dx, cy - 13);
+          ctx.quadraticCurveTo(cx + dx + 7 * Math.sin(time * 3 + dx), cy - 22, cx + dx, cy - 32);
+          ctx.stroke();
+        }
+      } else if (item.kind === 'bracelet' || item.kind === 'blue_flower') {
+        for (let i = 0; i < 4; i++) {
+          const a = time * 1.4 + i * Math.PI / 2;
+          ctx.fillStyle = i % 2 ? '#86dcff' : '#fff4ca';
+          ctx.beginPath();
+          ctx.ellipse(cx + Math.cos(a) * 26, cy + Math.sin(a) * 26, 1.8, 4, a, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+      }
       if (customImg) {
         const size = 44;
         ctx.drawImage(customImg, cx - size / 2, cy - size / 2, size, size);

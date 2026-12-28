@@ -1,7 +1,7 @@
 import { drawCharacterHead, getNpcPhoto } from '../assets.js';
 import { sound } from '../audio.js';
 
-// 6. Bölüm (v3) 2. Etap — Beçi Kafesi 4 Kişilik Eşli 101 Okey Masası Mini-Oyunu!
+// 6. Bölüm (v3) 2. Etap — Biscuit 4 Kişilik Eşli 101 Okey Masası Mini-Oyunu!
 // Masadakiler: Zelda, Enes, Duygu (fotolar/duygu_kafa.png) ve Salih (fotolar/salih_kafa.png)
 // 30–40 saniyelik, hafif gerilimli gerçek 3 turluk akış (süre dolarsa 1 yıldız can gider & tur tekrarlanır!):
 //  - 1. Tur: Çift Boşluklu Gerçek 101 Eli (10-11-? kırmızı seri + 7 kırmızı - 7 mavi - ? farklı renk per)
@@ -138,12 +138,12 @@ export class OkeyMinigame {
   }
 
   update(dt) {
-    if (!this.active || this.timerPaused) return;
+    if (!this.active || this.timerPaused || this.round === 2) return;
     this.timeLeft = Math.max(0, this.timeLeft - dt);
     this._syncTimerUi();
 
     if (this.timeLeft <= 0) {
-      this._handleRoundTimeout('⏳ Süre doldu! 1 yıldız gitti, bu turu baştan dizelim!');
+      this._handleRoundTimeout('⏳ Süre doldu! 1 can gitti, bu turu baştan dizelim!');
     }
   }
 
@@ -216,7 +216,10 @@ export class OkeyMinigame {
   _startRound(roundNum, overrideSpeech = null) {
     this.round = roundNum;
     this.timerPaused = false;
-    this.roundTotal = roundNum === 2 ? 18 : 22;
+    this.roundTotal = 22;
+    this.timerWrapEl.classList.toggle('hidden', roundNum === 2);
+    this.shellEl.dataset.round = roundNum;
+    this.shellEl.dataset.panic = 0;
     this.timeLeft = this.roundTotal;
     this._syncTimerUi();
 
@@ -383,6 +386,7 @@ export class OkeyMinigame {
       if (this.timerPaused) return;
       sound.playUiTap();
       this.r2PanicStep += 1;
+      this.shellEl.dataset.panic = this.r2PanicStep;
       const newPct = Math.min(100, Math.round((this.r2PanicStep / 3) * 100));
       this._setSpeaker('salih', `Salih ${this.r2PanicStep >= 2 ? '💧💧' : '💧'}`, cur.salihReply, {
         sweating: true,
@@ -446,15 +450,15 @@ export class OkeyMinigame {
       ? this._makeTileHtml('★', 'amber', 'joker tile-pop')
       : `<div class="okey-tile slot ${this.r3ThresholdPassed ? 'joker-ready' : 'locked'}">★</div>`;
 
-    // 10+11+12 (33) + 9+9+9 (27) + 13+13 (26) + (3 bonus) = 89 -> +13 = 102 / 101!
+    // 10+11+12 (33) + 10+10+10 (30) + 13+13 (26) = 89 -> +13 = 102 / 101!
     this.rackEl.innerHTML = [
       this._makeTileHtml('10', 'blue'),
       this._makeTileHtml('11', 'blue'),
       this._makeTileHtml('12', 'blue'),
       `<div class="okey-rack-divider"></div>`,
-      this._makeTileHtml('9', 'red'),
-      this._makeTileHtml('9', 'black'),
-      this._makeTileHtml('9', 'amber'),
+      this._makeTileHtml('10', 'red'),
+      this._makeTileHtml('10', 'black'),
+      this._makeTileHtml('10', 'amber'),
       `<div class="okey-rack-divider"></div>`,
       this._makeTileHtml('13', 'red'),
       this._makeTileHtml('13', 'blue'),
@@ -521,8 +525,8 @@ export class OkeyMinigame {
         if (opt.joker) {
           this.timerPaused = true;
           sound.playOkeyTile(true);
-          this._renderRound3Rack(126, true);
-          this._setSpeaker('zelda', 'Zelda & Enes • 126 Puan!', '101 AÇTIK! SLAYYY! 🎉', { expr: 'mutlu' });
+          this._renderRound3Rack(102, true);
+          this._setSpeaker('zelda', 'Zelda & Enes • 102 Puan!', '101 AÇTIK! SLAYYY! 🎉', { expr: 'mutlu' });
           this.choicesEl.innerHTML = '';
           const postBtn = document.createElement('button');
           postBtn.type = 'button';
@@ -550,7 +554,7 @@ export class OkeyMinigame {
   _showPostGameStep1() {
     this.roundBadgeEl.textContent = 'Oyun Sonu ⭐';
     this._setSpeaker('enes', 'Enes', 'ilk 101 oynayışıma kaç puan diyorsun askımm?', { expr: 'mutlu' });
-    this.promptEl.textContent = 'Beçi Kafesi 101 gecesi tamamlandı!';
+    this.promptEl.textContent = 'Biscuit 101 gecesi tamamlandı!';
     this.choicesEl.innerHTML = '';
 
     const btn = document.createElement('button');

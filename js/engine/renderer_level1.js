@@ -1,14 +1,15 @@
+import {wrapText as messageRows} from './story_card.js';
 import { drawCharacterHead } from '../assets.js';
 
 // 1. Bölüm ("İlk Buluşma") — Gelişmiş Bağımsız Oyun Görsel Motoru:
 // - Bölgeye özel 4 ayrı zemin dokusu: Düzce taş kaldırımı + çimen (april_road),
 //   Boğaz sahil rıhtımı + korkuluk (bosphorus_quay), Mackbear ahşap veranda (cafe_deck),
-//   huzurlu gece yurt yürüyüş yolu (dorm_night_path).
+//   30 Nisan gece yolu (dorm_night_path).
 // - Dinamik yaylanan & ✓✓ (görüldü) işaretli kayan Instagram DM platformları.
 // - Psikopat Kaz ("VAK!" kanat çırpan sinirli devriye), Ortaköy Kumpir Tezgahı & Esnafı,
 //   Boğaz Vapuru & baca buharı yükselme sütunu, Gerçek Marmaray Treni vagonu,
 //   Görkemli Yıldız Sarayı + süs havuzu + kamera flaşlı Story noktası,
-//   Zengin Mackbear Verandası, SkyView gece uçağı, Kız Yurdu girişi & 30 Nisan WhatsApp Geçidi!
+//   Mackbear verandası, dönüş otobüsü ve 30 Nisan WhatsApp geçidi.
 
 // =========================================================
 // 1. PARALLAX ARKA PLANLAR (DÜZCE, IŞIL IŞIL BOĞAZ & GECE)
@@ -59,6 +60,12 @@ export function drawDuzceDormsParallax(ctx, viewW, viewH, camX, time, alpha) {
     ctx.closePath();
     ctx.fill();
 
+    ctx.fillStyle = '#191c413d';
+    ctx.fillRect(x, baseLine - bh, bw, 6);
+    ctx.fillRect(x + bw - 8, baseLine - bh, 8, bh);
+    ctx.fillStyle = '#675786';
+    ctx.fillRect(x + 21, baseLine - bh - 24, 12, 15);
+    ctx.fillRect(x + 18, baseLine - bh - 25, 18, 4);
     const cols = Math.floor((bw - 20) / 22);
     const rows = Math.min(4, Math.floor((bh - 18) / 20));
     for (let r = 0; r < rows; r++) {
@@ -79,6 +86,11 @@ export function drawDuzceDormsParallax(ctx, viewW, viewH, camX, time, alpha) {
         ctx.beginPath();
         ctx.roundRect(wx, wy, 12, 13, 2);
         ctx.fill();
+        ctx.fillStyle = '#2c224878';
+        ctx.fillRect(wx + 5, wy, 1, 13);
+        if (hash % 3 === 0) ctx.fillRect(wx, wy, 4, 13);
+        ctx.fillStyle = '#827198';
+        ctx.fillRect(wx - 2, wy + 13, 16, 1.6);
       }
     }
 
@@ -318,6 +330,13 @@ export function drawBosphorusSea(ctx, viewW, viewH, camX, time, alpha) {
   ctx.lineTo(viewW, viewH);
   ctx.closePath();
   ctx.fill();
+
+  // Gün ışığı suyun yüzeyinde küçük, kesik çizgiler halinde kırılır.
+  for (let i = 0; i < 16; i++) {
+    const sx = viewW * 0.74 + Math.sin(i * 37 + time) * (18 + i * 3);
+    ctx.fillStyle = i % 2 ? '#ffd59893' : '#ffaea688';
+    ctx.fillRect(sx - 22, waterTop + 6 + i * 3.6, 30 + 14 * Math.cos(i + time * 2), 1.6);
+  }
 
   // Suda parlayan sıcak gün batımı ve köprü ışık yansımaları (yakamozlar!)
   for (let i = 0; i < 22; i++) {
@@ -791,40 +810,54 @@ export function drawKumpirAwningPlatform(ctx, p, time) {
 // 3. LANDMARKLAR & ÇEVRE SÜSLERİ
 // =========================================================
 
-export function drawAprilTree(ctx, x, groundY) {
+export function drawAprilTree(ctx, x, groundY, time) {
   ctx.save();
-  // Gövde
-  ctx.fillStyle = '#4e3830';
-  ctx.fillRect(x - 6, groundY - 56, 12, 56);
-  ctx.strokeStyle = '#3a2822';
-  ctx.lineWidth = 2.4;
+  ctx.translate(x, groundY);
+  const variant = Math.floor(x / 110) % 5;
+  const spring = variant === 1 || variant === 3;
+  const tall = variant === 2 || variant === 4;
+  ctx.scale(tall ? 0.86 : 1, tall ? 1.22 : spring ? 1.06 : 0.95);
+  ctx.fillStyle = '#1c163951';
   ctx.beginPath();
-  ctx.moveTo(x, groundY - 38);
-  ctx.lineTo(x - 14, groundY - 52);
-  ctx.moveTo(x, groundY - 42);
-  ctx.lineTo(x + 13, groundY - 56);
+  ctx.ellipse(1, 0, 39, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#493046';
+  ctx.lineWidth = 11;
+  ctx.beginPath();
+  ctx.moveTo(0, -5);
+  ctx.quadraticCurveTo(-5, -37, 4, -88);
   ctx.stroke();
-
-  // Katmanlı akşam bahar yaprak kümeleri
-  ctx.fillStyle = '#265c4f';
-  ctx.beginPath();
-  ctx.arc(x - 18, groundY - 62, 22, 0, Math.PI * 2);
-  ctx.arc(x + 18, groundY - 62, 22, 0, Math.PI * 2);
-  ctx.arc(x, groundY - 82, 26, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#357a67';
-  ctx.beginPath();
-  ctx.arc(x - 12, groundY - 68, 17, 0, Math.PI * 2);
-  ctx.arc(x + 12, groundY - 68, 17, 0, Math.PI * 2);
-  ctx.arc(x, groundY - 86, 20, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Nisan bahar çiçekleri (minik pembe dokunuş)
-  ctx.fillStyle = 'rgba(249, 168, 212, 0.72)';
-  for (const [bx, by] of [[-14, -70], [8, -90], [16, -64], [-4, -76]]) {
+  ctx.strokeStyle = '#805056';
+  ctx.lineWidth = 3;
+  for (const side of [-1, 1]) {
     ctx.beginPath();
-    ctx.arc(x + bx, groundY + by, 2.8, 0, Math.PI * 2);
+    ctx.moveTo(1, -34);
+    ctx.quadraticCurveTo(18 * side, -50, 25 * side, -70);
+    ctx.stroke();
+  }
+  ctx.translate(Math.sin(time * 1.3 + x) * 1.6, 0);
+  const tones = spring ? ['#773f69', '#b96386', '#e08da3'] : ['#1c414b', '#25605f', '#45927c'];
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.4;
+    const bx = Math.cos(a) * 28;
+    const by = -82 + Math.sin(a) * 24;
+    const r = 17 + (i * 7 + x) % 8;
+    for (let j = 0; j < 3; j++) {
+      ctx.fillStyle = tones[j];
+      ctx.beginPath();
+      ctx.ellipse(bx - j * 2, by - j * 4, r - j * 3, r - j * 4, a, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = spring ? '#ffd3c9' : '#b4c986';
+    ctx.fillRect(bx - 6, by - 8, 4, 2);
+    ctx.fillRect(bx - 2, by - 13, 2, 3);
+  }
+  for (let i = 0; i < 4; i++) {
+    const p = (time * 0.25 + i * 0.27 + x) % 1;
+    ctx.fillStyle = spring ? '#ffbecc' : '#a1ca8c';
+    ctx.beginPath();
+    ctx.ellipse(i * 19 - 34 + Math.sin(p * 9) * 11, -78 + p * 75, 3, 1.5, p * 6, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -902,7 +935,17 @@ export function drawKumpirStall(ctx, x, groundY, time) {
     ctx.ellipse(x + 22.5 + i * 21, groundY - 52, 7, 3.2, 0, Math.PI, Math.PI * 2);
     ctx.fill();
   });
-
+  ctx.fillStyle = '#ccf6ff30';
+  ctx.fillRect(x + 12, groundY - 65, w - 24, 19);
+  ctx.strokeStyle = '#fff4d5ab';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x + 12, groundY - 65, w - 24, 19);
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = i % 2 ? '#bc7745' : '#da9f56';
+    ctx.beginPath();
+    ctx.ellipse(x + 19 + i * 18, groundY - 10, 8, 5, i * 0.33, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // Yükselen kumpir buharı
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
   ctx.lineWidth = 1.4;
@@ -1106,6 +1149,16 @@ export function drawYildizPalace(ctx, x, groundY, time) {
   ctx.quadraticCurveTo(poolX + 10, groundY - 12 - jetH, poolX + 18, groundY - 12);
   ctx.stroke();
 
+  for (const edge of [x + 14, x + w - 70]) {
+    ctx.fillStyle = '#386451';
+    ctx.beginPath();
+    ctx.roundRect(edge, groundY - 17, 56, 17, [12, 12, 0, 0]);
+    ctx.fill();
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = i % 2 ? '#ffafab' : '#ffdf94';
+      ctx.fillRect(edge + 5 + 6 * i, groundY - 10 + Math.sin(i * 4) * 4, 4, 4);
+    }
+  }
   ctx.restore();
 }
 
@@ -1171,6 +1224,10 @@ export function drawMackbearCafe(ctx, x, groundY, time) {
   ctx.fill();
   ctx.stroke();
 
+  ctx.fillStyle = '#bf886943';
+  for (let i = 54; i < 165; i += 10) ctx.fillRect(x + 2, topY + i, w - 4, 1.5);
+  ctx.fillStyle = '#61382461';
+  ctx.fillRect(x, topY + 49, w, 7);
   // Koyu espresso üst alınlık
   ctx.fillStyle = '#2d1c16';
   ctx.beginPath();
@@ -1213,11 +1270,35 @@ export function drawMackbearCafe(ctx, x, groundY, time) {
     { wx: x + w - 130, wy: topY + 64, ww: 112, wh: 82 },
   ];
   for (const win of windows) {
-    ctx.fillStyle = `rgba(255, 214, 132, ${winGlow.toFixed(2)})`;
+    const interior = ctx.createLinearGradient(0, win.wy, 0, win.wy + win.wh);
+    interior.addColorStop(0, '#995137');
+    interior.addColorStop(0.4, '#ffc374');
+    interior.addColorStop(1, '#8b4837');
+    ctx.fillStyle = interior;
     ctx.beginPath();
     ctx.roundRect(win.wx, win.wy, win.ww, win.wh, 8);
     ctx.fill();
-
+    ctx.save();
+    ctx.translate(win.wx, win.wy);
+    ctx.fillStyle = '#743f32';
+    ctx.fillRect(4, 53, 104, 4);
+    ctx.fillRect(0, 69, 112, 13);
+    for (let i = 0; i < 7; i++) {
+      ctx.fillStyle = ['#965039', '#ffe0a4', '#af703e'][i % 3];
+      ctx.fillRect(10 + 14 * i, 43 - (i % 3) * 2, 9, 10 + (i % 3) * 2);
+      ctx.fillStyle = '#65362b';
+      ctx.fillRect(9 + 14 * i, 42 - (i % 3) * 2, 11, 2);
+    }
+    ctx.fillStyle = '#523236';
+    ctx.fillRect(53, 0, 5, 82);
+    ctx.fillStyle = '#fff9d52e';
+    ctx.beginPath();
+    ctx.moveTo(71, 0);
+    ctx.lineTo(96, 0);
+    ctx.lineTo(64, 82);
+    ctx.lineTo(39, 82);
+    ctx.fill();
+    ctx.restore();
     for (const lx of [win.wx + 32, win.wx + win.ww - 32]) {
       ctx.strokeStyle = '#472c21';
       ctx.lineWidth = 1.6;
@@ -1225,6 +1306,15 @@ export function drawMackbearCafe(ctx, x, groundY, time) {
       ctx.moveTo(lx, win.wy);
       ctx.lineTo(lx, win.wy + 18);
       ctx.stroke();
+      const lamp = ctx.createRadialGradient(lx, win.wy + 23, 2, lx, win.wy + 23, 24);
+      lamp.addColorStop(0, 'rgba(255,245,164,' + winGlow + ')');
+      lamp.addColorStop(1, '#ffda7800');
+      ctx.fillStyle = lamp;
+      ctx.fillRect(lx - 24, win.wy, 48, 48);
+      ctx.fillStyle = '#633934';
+      ctx.beginPath();
+      ctx.ellipse(lx, win.wy + 19, 11, 7, 0, Math.PI, 2 * Math.PI);
+      ctx.fill();
       ctx.fillStyle = '#fff9d6';
       ctx.beginPath();
       ctx.arc(lx, win.wy + 21, 5.5, 0, Math.PI * 2);
@@ -1250,7 +1340,10 @@ export function drawMackbearCafe(ctx, x, groundY, time) {
   // Alt ahşap lambri
   ctx.fillStyle = '#6f4533';
   ctx.fillRect(x + 2, groundY - 40, w - 4, 40);
-
+  ctx.fillStyle = '#42251f77';
+  for (let i = 8; i < w; i += 14) ctx.fillRect(x + i, groundY - 40, 2, 40);
+  ctx.fillStyle = '#ffc779';
+  ctx.fillRect(doorX + 37, groundY - 61, 3, 13);
   // Veranda masaları: ortada ana buluşma masası + solda ek küçük kafe masası + 3 saksı çiçek!
   const drawMiniTable = (tx) => {
     ctx.fillStyle = '#5a3625';
@@ -1267,6 +1360,16 @@ export function drawMackbearCafe(ctx, x, groundY, time) {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(tx - 12, groundY - 36, 6.5, 7);
     ctx.fillRect(tx + 6, groundY - 36, 6.5, 7);
+    for (const offset of [-10, 9]) {
+      ctx.strokeStyle = '#fff6df99';
+      ctx.lineWidth = 1.4;
+      const steamX = tx + offset;
+      ctx.beginPath();
+      ctx.moveTo(steamX, groundY - 37);
+      ctx.bezierCurveTo(steamX - 7, groundY - 42, steamX + 6, groundY - 46,
+        steamX + 3 * Math.sin(time * 3 + offset), groundY - 51);
+      ctx.stroke();
+    }
   };
 
   drawMiniTable(x + 62);
@@ -1301,84 +1404,34 @@ export function drawMackbearCafe(ctx, x, groundY, time) {
   ctx.restore();
 }
 
-/**
- * 3. Bölge Sonu: Şık, sıcak ışıklı "KIZ YURDU" giriş kapısı (Zelda'nın vedalaştığı nokta!).
- */
-export function drawGirlsDorm(ctx, x, groundY, time) {
+// Son mesaj platformları ile geçit arasında, 30 Nisan gecesi.
+export function drawAprilPost(ctx, x, y, time) {
   ctx.save();
-  const w = 166;
-  const h = 176;
-  const topY = groundY - h;
-  const cx = x + w / 2;
-
-  // Sıcak gece giriş halesi
-  const aura = ctx.createRadialGradient(cx, groundY - 68, 16, cx, groundY - 68, 130);
-  aura.addColorStop(0, 'rgba(255, 214, 152, 0.32)');
-  aura.addColorStop(1, 'rgba(255, 190, 120, 0)');
-  ctx.fillStyle = aura;
-  ctx.fillRect(x - 50, topY - 40, w + 100, h + 60);
-
-  // Yurt binası cephesi (sıcak pastel krem-gül)
-  ctx.fillStyle = '#f2e3df';
-  ctx.strokeStyle = '#6c5163';
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  ctx.roundRect(x, topY, w, h, [10, 10, 0, 0]);
-  ctx.fill();
-  ctx.stroke();
-
-  // Çatı saçak
-  ctx.fillStyle = '#5c4158';
-  ctx.beginPath();
-  ctx.roundRect(x - 6, topY - 5, w + 12, 12, 5);
-  ctx.fill();
-
-  // Üst kat sıcak ışıklı yurt pencereleri
-  const glow = 0.85 + 0.1 * Math.sin(time * 2.2);
-  for (const wx of [x + 20, x + 68, x + 116]) {
-    ctx.fillStyle = `rgba(255, 224, 152, ${glow.toFixed(2)})`;
-    ctx.beginPath();
-    ctx.roundRect(wx, topY + 20, 30, 32, 5);
-    ctx.fill();
-    ctx.strokeStyle = '#6c5163';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
-
-  // Okunaklı ışıklı "KIZ YURDU" tabelası
-  ctx.fillStyle = '#3d2846';
-  ctx.strokeStyle = '#f9a8d4';
+  ctx.translate(x, y);
+  ctx.fillStyle = '#302342';
+  ctx.fillRect(-5, -110, 10, 110);
+  ctx.fillStyle = '#3b4163';
+  ctx.strokeStyle = '#f9c291';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(cx - 56, topY + 64, 112, 24, 9);
+  ctx.roundRect(-51, -126, 102, 36, 8);
   ctx.fill();
   ctx.stroke();
-
-  ctx.fillStyle = '#fff5fb';
-  ctx.font = '900 11px "Nunito", "Segoe UI", sans-serif';
+  ctx.font = 'bold 14px "Segoe UI", sans-serif';
+  ctx.fillStyle = '#ffefd6';
   ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('KIZ YURDU', cx, topY + 76.5);
-
-  // Kemerli sıcak cam giriş kapısı + giriş feneri
-  ctx.fillStyle = '#52384c';
-  ctx.beginPath();
-  ctx.roundRect(cx - 28, groundY - 76, 56, 76, [12, 12, 0, 0]);
-  ctx.fill();
-  ctx.fillStyle = `rgba(255, 232, 168, ${(glow * 0.92).toFixed(2)})`;
-  ctx.beginPath();
-  ctx.roundRect(cx - 21, groundY - 68, 42, 66, [8, 8, 0, 0]);
-  ctx.fill();
-
-  // Kapı önü minik bahçe çalıları
-  ctx.fillStyle = '#39735d';
-  ctx.beginPath();
-  ctx.arc(x + 14, groundY - 12, 14, 0, Math.PI * 2);
-  ctx.arc(x + w - 14, groundY - 12, 14, 0, Math.PI * 2);
-  ctx.fill();
-
+  ctx.fillText('30 Nisan  →', 0, -103);
+  for (let i = 0; i < 12; i++) {
+    ctx.fillStyle = i % 2 ? '#427373' : '#365367';
+    ctx.beginPath();
+    ctx.ellipse(i * 7 - 38, -8, 9, 11 + 4 * Math.sin(i), 0.4, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.fillStyle = '#ffc0cd';
+    ctx.fillRect(i * 7 - 37, -16 + 4 * Math.sin(i + time), 3, 3);
+  }
   ctx.restore();
 }
+
 
 export function drawWhatsappPortal(ctx, x, groundY, time) {
   ctx.save();
@@ -1422,6 +1475,11 @@ export function drawWhatsappPortal(ctx, x, groundY, time) {
     const py = groundY - 12 - cycle * (archH - 42);
     const px = cx + Math.sin(time * 2.5 + i * 2) * 20;
     ctx.globalAlpha = Math.sin(cycle * Math.PI) * 0.9;
+    ctx.fillStyle = '#c3ffdf55';
+    ctx.beginPath();
+    ctx.roundRect(px - 16, py - 13, 32, 17, [8, 8, 8, 1]);
+    ctx.fill();
+    ctx.fillStyle = '#eafff8';
     ctx.fillText(i % 2 === 0 ? '✓✓' : '✦', px, py);
   }
   ctx.globalAlpha = 1;
@@ -1656,6 +1714,26 @@ export function drawBosphorusFerry(ctx, obj, time) {
   ctx.ellipse(chimneyX, deckY + 54, w * 0.48, 5, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  ctx.strokeStyle = '#f8fcff';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  for (const edge of [x + 8, x + w - 60]) {
+    ctx.moveTo(edge, deckY - 13);
+    ctx.lineTo(edge + 52, deckY - 13);
+    for (let i = 0; i <= 52; i += 13) {
+      ctx.moveTo(edge + i, deckY - 13);
+      ctx.lineTo(edge + i, deckY);
+    }
+  }
+  ctx.moveTo(x + 45, deckY);
+  ctx.lineTo(x + 45, deckY - 50);
+  ctx.stroke();
+  ctx.fillStyle = '#e3414e';
+  ctx.beginPath();
+  ctx.moveTo(x + 44, deckY - 50);
+  ctx.lineTo(x + 17, deckY - 47 + Math.sin(time * 6) * 3);
+  ctx.lineTo(x + 44, deckY - 36);
+  ctx.fill();
   ctx.restore();
   ctx.restore();
 }
@@ -1700,7 +1778,11 @@ export function drawMarmarayTrain(ctx, obj, time) {
   ctx.fillText('MARMARAY', doorX + doorW / 2, trainTopY - 34.5);
 
   // 2. Gerçek Marmaray tren vagonu gövdesi (gümüş-beyaz + karakteristik mavi & kırmızı şeritler!)
-  ctx.fillStyle = '#f1f5f9';
+  const metal = ctx.createLinearGradient(0, trainTopY, 0, groundY);
+  metal.addColorStop(0, '#bbc8d8');
+  metal.addColorStop(0.35, '#fffdf8');
+  metal.addColorStop(1, '#a3b6cc');
+  ctx.fillStyle = metal;
   ctx.strokeStyle = '#475569';
   ctx.lineWidth = 2.4;
   ctx.beginPath();
@@ -1726,6 +1808,15 @@ export function drawMarmarayTrain(ctx, obj, time) {
     ctx.beginPath();
     ctx.roundRect(wx + 3, trainTopY + 31, 48, 30, 5);
     ctx.fill();
+    ctx.fillStyle = '#584764ab';
+    for (const offset of [15, 34]) {
+      ctx.beginPath();
+      ctx.arc(wx + offset, trainTopY + 45, 5, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(wx + offset - 8, trainTopY + 50, 16, 11, [6, 6, 0, 0]);
+      ctx.fill();
+    }
     // Cam içi yansıma
     ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
     ctx.beginPath();
@@ -1828,7 +1919,15 @@ export function drawPsychoGooseHazard(ctx, h, time) {
 
   ctx.save();
   ctx.scale(dir, 1);
-
+  if (aggro) {
+    for (let i = 0; i < 4; i++) {
+      const p = (time * 2.6 + i / 4) % 1;
+      ctx.fillStyle = 'rgba(255,240,215,' + (0.62 * (1 - p)) + ')';
+      ctx.beginPath();
+      ctx.ellipse(-10 - p * 29, -p * (8 + i * 4), 5, 2.5, p, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+  }
   // Turuncu paytak perdeli ayaklar
   ctx.strokeStyle = '#f97316';
   ctx.fillStyle = '#f97316';
@@ -2223,79 +2322,40 @@ export function drawMaviCicekFallback(ctx, cx, cy, time) {
 }
 
 // =========================================================
-// 6. OVERLAYLER: DM / STORY KARTI, FLAŞ, SKYVIEW UÇAĞI & SAYAÇ
+// 6. DM, Story ve ilerleme sayaçları
 // =========================================================
-
-/**
- * SkyView Gece Gökyüzü Sürprizi: Yıldız kayması sanılan minik ışıklı uçak silüeti!
- */
-export function drawSkyPlaneEasterEgg(ctx, viewW, plane, time) {
-  if (!plane || !plane.active) return;
-  ctx.save();
-  const px = plane.progress * (viewW + 120) - 60;
-  const py = 74 + plane.progress * 38;
-
-  // Parlak yıldız kayması izi (ilk bakışta yıldız kaydı sanılır!)
-  const trailGrad = ctx.createLinearGradient(px - 105, py - 10, px, py);
-  trailGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-  trailGrad.addColorStop(0.7, 'rgba(210, 236, 255, 0.42)');
-  trailGrad.addColorStop(1, 'rgba(255, 255, 255, 0.85)');
-  ctx.strokeStyle = trailGrad;
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  ctx.moveTo(px - 105, py - 10);
-  ctx.lineTo(px, py);
-  ctx.stroke();
-
-  // Minik sevimli uçak silüeti
-  ctx.translate(px, py);
-  ctx.rotate(0.08);
-  ctx.fillStyle = '#f8fafc';
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 12, 3.2, 0, 0, Math.PI * 2);
-  ctx.fill();
-  // Kanatlar & kuyruk
-  ctx.beginPath();
-  ctx.moveTo(-2, -1);
-  ctx.lineTo(-7, -10);
-  ctx.lineTo(2, -1);
-  ctx.moveTo(-2, 1);
-  ctx.lineTo(-7, 10);
-  ctx.lineTo(2, 1);
-  ctx.moveTo(-10, 0);
-  ctx.lineTo(-14, -5);
-  ctx.lineTo(-8, 0);
-  ctx.fill();
-
-  // Yanıp sönen kırmızı & beyaz uçak kanat ışıkları!
-  const blink = Math.floor(time * 9) % 2 === 0;
-  ctx.fillStyle = blink ? '#ef4444' : '#ffffff';
-  ctx.beginPath();
-  ctx.arc(-5, -8, 2.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = blink ? '#ffffff' : '#4ade80';
-  ctx.beginPath();
-  ctx.arc(-5, 8, 2.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.restore();
-}
 
 /**
  * Yıldız Sarayı ilk story anlık yumuşak kamera flaşı (gözü yormaz).
  */
-export function drawCameraFlash(ctx, viewW, viewH, alpha) {
+export function drawCameraFlash(ctx, viewW, viewH, alpha, subjectX) {
   if (!alpha || alpha <= 0.01) return;
   ctx.save();
   ctx.fillStyle = `rgba(255, 252, 245, ${Math.min(0.68, alpha).toFixed(3)})`;
   ctx.fillRect(0, 0, viewW, viewH);
+  if (Number.isFinite(subjectX)) {
+    ctx.strokeStyle = '#fff8dd';
+    ctx.globalAlpha = Math.min(1, alpha * 5);
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (const side of [-1, 1]) {
+      for (const top of [-1, 1]) {
+        const x = subjectX + side * (110 + 34 * alpha);
+        const y = 286 + top * 100;
+        ctx.moveTo(x - side * 20, y);
+        ctx.lineTo(x, y);
+        ctx.lineTo(x, y - top * 20);
+      }
+    }
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
 /**
  * Zelda DM veya Yıldız Sarayı "İlk Story" yanıt kartı (ekran üst ortada, HUD altında).
  */
-export function drawZeldaDmNotification(ctx, notif, viewW, time) {
+export function drawZeldaDmNotification(ctx, notif, viewW, time, top = 58) {
   if (!notif || notif.timer <= 0) return;
   ctx.save();
 
@@ -2310,16 +2370,17 @@ export function drawZeldaDmNotification(ctx, notif, viewW, time) {
   const text = notif.text || '';
 
   ctx.font = '800 13px "Nunito", "Segoe UI", sans-serif';
-  const textW = ctx.measureText(text).width;
+  const rows=messageRows(ctx,text,viewW-116);
+  const textW=Math.max(0,...rows.map(row=>ctx.measureText(row).width));
   ctx.font = '900 10px "Nunito", "Segoe UI", sans-serif';
   const senderW = ctx.measureText(sender).width;
 
   const extraRight = isStory ? 46 : 20;
   const cardW = Math.max(180, Math.min(viewW - 36, Math.max(textW, senderW) + 56 + extraRight));
-  const cardH = isStory ? 50 : 46;
+  const cardH = (isStory ? 50 : 46) + Math.max(0,rows.length-1)*16;
   const cx = viewW / 2;
   const bx = cx - cardW / 2;
-  const by = 58 + slideY;
+  const by = top + slideY;
 
   ctx.fillStyle = 'rgba(30, 20, 48, 0.24)';
   ctx.beginPath();
@@ -2365,7 +2426,7 @@ export function drawZeldaDmNotification(ctx, notif, viewW, time) {
 
   ctx.fillStyle = '#2d2240';
   ctx.font = '800 13px "Nunito", "Segoe UI", sans-serif';
-  ctx.fillText(text, bx + 52, by + 33);
+  rows.forEach((row,i)=>ctx.fillText(row,bx+52,by+33+16*i));
 
   // Story modunda sağda minik hikaye kartı önizlemesi + atan ❤️
   if (isStory) {
@@ -2398,8 +2459,19 @@ export function drawZeldaDmNotification(ctx, notif, viewW, time) {
   ctx.restore();
 }
 
-export function drawLevel1CornerPill(ctx, playerX, commonFound, commonTotal, stepProgress, time) {
+export function drawLevel1CornerPill(ctx, playerX, commonFound, commonTotal, stepProgress, time, celebration, viewW) {
   ctx.save();
+  if (time < 2.65 && playerX < 1910) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, time * 3, (2.65 - time) * 2);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff0d3';
+    ctx.font = 'bold 19px Georgia, serif';
+    ctx.fillText('21 Nisan 2026', viewW * 0.5, 146);
+    ctx.font = '600 13px "Segoe UI", sans-serif';
+    ctx.fillText('Düzce  ·  İlk mesaj', viewW * 0.5, 166);
+    ctx.restore();
+  }
   let label = '';
   let border = '#d8b4fe';
   let textCol = '#4c1d95';
@@ -2411,10 +2483,10 @@ export function drawLevel1CornerPill(ctx, playerX, commonFound, commonTotal, ste
       : `✨ Ortak Yön: ${commonFound} / ${commonTotal}`;
     border = commonFound >= commonTotal ? '#f59e0b' : '#e879f9';
     textCol = commonFound >= commonTotal ? '#92400e' : '#581c87';
-  } else if (playerX >= 1910 && playerX < 4110) {
+  } else if (playerX < 4115 || celebration > 0) {
     const steps = Math.round(Math.max(0, Math.min(1, stepProgress)) * 80000);
     const formatted = steps.toLocaleString('tr-TR');
-    label = `👟 ${formatted} / 80.000 adım`;
+    label = stepProgress >= 1 ? '✓ 80.000 adım tamam!' : '👟 ' + formatted + ' / 80.000 adım';
     border = '#fb923c';
     textCol = '#7c2d12';
     bgCol = 'rgba(255, 248, 238, 0.92)';
@@ -2427,7 +2499,7 @@ export function drawLevel1CornerPill(ctx, playerX, commonFound, commonTotal, ste
   const pw = ctx.measureText(label).width + 22;
   const ph = 24;
   const px = 14;
-  const py = 64 + Math.sin(time * 2.2) * 0.8;
+  const py = 76 + Math.sin(time * 2.2) * 0.8;
 
   ctx.fillStyle = bgCol;
   ctx.strokeStyle = border;

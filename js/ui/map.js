@@ -1,4 +1,3 @@
-import { getTotalStars, getCollectedMemoriesCount } from '../storage.js';
 import { getLevelMemories } from '../levels/index.js';
 import { createMemoryThumbHtml } from './album.js';
 import { sound } from '../audio.js';
@@ -129,7 +128,7 @@ export class MapController {
       if (!this.dragging || e.pointerId !== this.dragPointerId) return;
       this.dragging = false;
       this.dragPointerId = null;
-      if (this.dragTotalDist < 12) {
+      if (e.type === "pointerup" && this.dragTotalDist < 12) {
         this.velX = 0;
         this._handleTap(e.clientX, e.clientY);
       }
@@ -154,12 +153,16 @@ export class MapController {
 
   render(levelsMeta, save, focusLevelId = null) {
     this.levelsMeta = levelsMeta;
-    this.save = save;
-
-    const totalStars = getTotalStars(save);
-    const totalMemories = getCollectedMemoriesCount(save);
-    const displayCount = Math.max(totalStars, totalMemories);
-    this.totalStarsEl.textContent = `⭐ ${displayCount} / ${levelsMeta.length * 3}`;
+    const stars = {};
+    let total = 0, count = 0;
+    for (const level of levelsMeta.filter(l => l.ready)) {
+      const items = getLevelMemories(level);
+      stars[level.id] = items.filter(item => save.collectedMemories[item.assetKey]).length;
+      count += stars[level.id];
+      total += items.length;
+    }
+    this.save = { ...save, stars };
+    this.totalStarsEl.textContent = '⭐ ' + count + ' / ' + total;
 
     if (focusLevelId) {
       this.selectedId = focusLevelId;
@@ -315,7 +318,7 @@ export class MapController {
     if (!lvl) return;
 
     const isUnlocked = lvl.id <= this.save.unlockedLevel || Boolean(lvl.forceUnlocked);
-    if (!isUnlocked && !lvl.ready) {
+    if (!lvl.ready) {
       // Kilitli gelecek bölümlerde de önizleme kartıyla "Yakında" bilgisini nazikçe göster
       sound.playNodeSelect();
       this.targetCamX = this._focusCamForNode(hitIdx, true);

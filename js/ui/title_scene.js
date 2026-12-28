@@ -1,3 +1,5 @@
+import { box, oval, fade, label } from '../engine/may_art.js';
+import { drawAprilTree } from '../engine/renderer_level1.js';
 import { drawCharacterSprite } from '../engine/player.js';
 
 // Tam ekran, 60 FPS yaşayan Açılış Ekranı illüstrasyonu (mobil yatay 360-430px öncelikli):
@@ -10,6 +12,20 @@ import { drawCharacterSprite } from '../engine/player.js';
 export class TitleSceneController {
   constructor(canvas) {
     this.canvas = canvas;
+    this.replyUntil = 0;
+    this.replies = [0, 0];
+    canvas.parentElement.addEventListener('click', e => {
+      if (!this.pair || e.target.closest('button')) return;
+      const bounds = canvas.getBoundingClientRect();
+      const {centerX, footY, charScale} = this.pair;
+      const dx = (e.clientX - bounds.left - centerX) / charScale;
+      const dy = (footY - e.clientY + bounds.top) / charScale;
+      if (Math.abs(dx) > 76 || dy < 0 || dy > 116) return;
+      this.speaker = dx < 0 ? 0 : 1;
+      const lines = [['askımm hadi başlaaa 💛','heeee ne varrr 😝'], ['olm ben napıyom burda 😂','eşek ederimm ⭐']];
+      this.reply = lines[this.speaker][this.replies[this.speaker]++ % 2];
+      this.replyUntil = this.elapsed + 2.2;
+    });
     this.ctx = canvas.getContext('2d');
     this.rafId = null;
     this.running = false;
@@ -93,6 +109,7 @@ export class TitleSceneController {
     if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
       this.canvas.width = targetW;
       this.canvas.height = targetH;
+      if (targetW > 0 && targetH > 0) this._render();
     }
   }
 
@@ -208,8 +225,8 @@ export class TitleSceneController {
     ctx.fillRect(0, 0, w, h);
 
     // Ufukta yumuşak parlayan gün batımı güneşi
-    const sunX = w * 0.5 - this.px * 12;
-    const sunY = h * 0.72 - this.py * 6;
+    const sunX = w * 0.56 - this.px * 12;
+    const sunY = h * 0.49 - this.py * 6;
     const sunR = Math.max(w, h) * 0.34;
     const sunGlow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, sunR);
     sunGlow.addColorStop(0, 'rgba(255, 245, 206, 0.78)');
@@ -248,109 +265,64 @@ export class TitleSceneController {
       this._drawFloatingHeartBalloon(ctx, bx, by, b.size * (h < 420 ? 0.86 : 1));
     }
 
-    // 6. Katmanlı uzak tepeler ve gün batımı sahil suyu
-    const offFar = -this.px * 14;
-    ctx.fillStyle = 'rgba(72, 54, 102, 0.55)';
-    ctx.beginPath();
-    ctx.moveTo(0, h);
-    for (let x = 0; x <= w + 32; x += 32) {
-      const y = h * 0.75 - Math.sin((x + offFar) * 0.005) * (h * 0.06) - Math.cos((x + offFar) * 0.011) * (h * 0.025);
-      ctx.lineTo(x, y);
-    }
-    ctx.lineTo(w, h);
-    ctx.closePath();
-    ctx.fill();
-
-    // Sakin sahil denizi & gün batımı yakamoz yansıması
-    const seaY = h * 0.79;
-    const seaGrad = ctx.createLinearGradient(0, seaY, 0, h);
-    seaGrad.addColorStop(0, 'rgba(62, 82, 134, 0.65)');
-    seaGrad.addColorStop(1, 'rgba(32, 48, 86, 0.82)');
-    ctx.fillStyle = seaGrad;
-    ctx.fillRect(0, seaY, w, h - seaY);
-
-    ctx.fillStyle = 'rgba(255, 224, 168, 0.42)';
-    for (let i = 0; i < 8; i++) {
-      const rw = 26 + (7 - i) * 14 + Math.sin(t * 2.4 + i) * 8;
+    const shore = h * .61;
+    const unit = h / 320;
+    oval(ctx,sunX,sunY,h*.088,h*.088,'#fff4c5');
+    for (let layer=0;layer<3;layer++) {
       ctx.beginPath();
-      ctx.roundRect(sunX - rw / 2, seaY + 5 + i * 7, rw, 2.2, 2);
+      ctx.moveTo(0,shore+1);
+      for (let i=0;i<=100;i++) {
+        const x=i/100;
+        const ridge=Math.sin(x*17+layer+this.px*.18)+.36*Math.sin(x*39+layer);
+        ctx.lineTo(w*x, shore-h*(.08-layer*.035+Math.abs(.56-x)*.28+.031*ridge));
+      }
+      ctx.lineTo(w,shore+1);
+      ctx.fillStyle=['#d68aa1','#a07399','#665782'][layer];
       ctx.fill();
     }
-
-    // 7. Ön katman: Yumuşak sahil tepesi (Zelda & Enes'in durduğu manzara noktası!)
-    const hillPeakY = h * 0.865;
-    const offNear = -this.px * 24;
-    ctx.fillStyle = '#2d335c';
-    ctx.beginPath();
-    ctx.moveTo(0, h);
-    for (let x = 0; x <= w + 24; x += 24) {
-      const norm = (x - w * 0.5) / (w * 0.5);
-      const mound = Math.cos(norm * Math.PI * 0.65) * (h * 0.055);
-      const ripple = Math.sin((x + offNear) * 0.012) * 3;
-      ctx.lineTo(x, hillPeakY - Math.max(0, mound) + ripple);
+    for (let i=0;i<42;i++) {
+      const x=w*(i/42), y=shore-(6+4*Math.sin(i*7)+i%4)*unit;
+      if (Math.abs(x-sunX)<w*.08) continue;
+      box(ctx,x,y,10*unit,shore-y,'#57466b');
+      oval(ctx,x+4*unit,y+2*unit,unit,unit,'#ffdc85');
     }
-    ctx.lineTo(w, h);
-    ctx.closePath();
-    ctx.fill();
-
-    // Tepe üstü yumuşak gün batımı çim parıltısı
-    ctx.strokeStyle = 'rgba(255, 206, 152, 0.34)';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    for (let x = 0; x <= w + 24; x += 24) {
-      const norm = (x - w * 0.5) / (w * 0.5);
-      const mound = Math.cos(norm * Math.PI * 0.65) * (h * 0.055);
-      const ripple = Math.sin((x + offNear) * 0.012) * 3;
-      const py = hillPeakY - Math.max(0, mound) + ripple;
-      if (x === 0) ctx.moveTo(x, py);
-      else ctx.lineTo(x, py);
+    box(ctx,0,shore,w,h-shore,fade(ctx,shore,h*.28,'#ffb49c','#7179ac'));
+    for(let i=0;i<44;i++){
+      const x=sunX+unit*(Math.sin(i*7.1)*i*2+Math.cos(t+i)*6);
+      box(ctx,x-10*unit,shore+(i*13%67)*unit,(17+10*Math.cos(i+t))*unit,1.5*unit,'#fff3b5ac',unit);
     }
-    ctx.stroke();
-
-    // 8. Sahnede İkimiz: Zelda & Enes yan yana manzarayı izler, arada birbirine dönüp gülümser!
-    const charScale = Math.max(0.66, Math.min(1.04, h / 460));
-    const centerX = w * 0.5 + offNear * 0.45;
-    const footY = Math.min(h - 14, hillPeakY - h * 0.018);
-    const pairGap = 34 * charScale;
-
-    const smileCycle = t % 5.4;
-    const smiling = smileCycle > 2.2 && smileCycle < 4.5;
-    const zeldaExpr = smiling ? 'mutlu' : 'normal';
-    const enesExpr = smiling ? 'mutlu' : 'normal';
-
-    ctx.save();
-    ctx.translate(centerX - pairGap, footY);
-    ctx.scale(charScale, charScale);
-    drawCharacterSprite(ctx, {
-      charId: 'zelda',
-      expression: zeldaExpr,
-      footX: 0,
-      footY: 0,
-      facing: 1,
-      time: t,
-      onGround: true,
-      isMoving: false,
-      waving: false,
-      showHeart: false,
-    });
-    ctx.restore();
-
-    ctx.save();
-    ctx.translate(centerX + pairGap, footY);
-    ctx.scale(charScale, charScale);
-    drawCharacterSprite(ctx, {
-      charId: 'enes',
-      expression: enesExpr,
-      footX: 0,
-      footY: 0,
-      facing: -1,
-      time: t + 0.7,
-      onGround: true,
-      isMoving: false,
-      waving: false,
-      showHeart: false,
-    });
-    ctx.restore();
+    const centerX=w*.741, footY=h*.867, charScale=Math.min(h/239,w/410);
+    this.pair={centerX,footY,charScale};
+    oval(ctx,w*.79,h*1.18,w*.82,h*.44,fade(ctx,h*.74,h*.26,'#a7c86b','#326963'));
+    for (const [x,y,scale] of [[.022,.96,1.38],[.997,.83,1.22],[.93,.81,.53]]) {
+      ctx.save();
+      ctx.translate(w*x,h*y);
+      ctx.scale(unit*scale,unit*scale);
+      ctx.translate(-110,0);
+      drawAprilTree(ctx,110,0,t);
+      ctx.restore();
+    }
+    for(let i=0;i<100;i++){
+      const x=w*((i*37)%101)/101, y=h*(.79+.23*Math.abs(x/w-.8)**2+(i*17%23)*.01);
+      if (Math.abs(x-centerX)<70*charScale && y<footY+10*unit) continue;
+      oval(ctx,x,y,unit*1.5,unit*4,'#42765a',Math.sin(i+t*.5));
+      if(i%3===0) oval(ctx,x,y-4*unit,unit*3,unit*2,['#fff3cf','#ff9eae','#ffcf5a'][i%5%3]);
+    }
+    for (const [i,charId] of ['zelda','enes'].entries()){
+      const talking=t<this.replyUntil && this.speaker===i;
+      ctx.save();
+      ctx.translate(centerX+(i?36:-36)*charScale,footY);
+      ctx.scale(charScale,charScale);
+      drawCharacterSprite(ctx,{charId,expression:talking || t%5.4>2.2?'mutlu':'normal',
+        footX:0,footY:0,facing:i?-1:1,time:t+i*.7,onGround:true,waving:talking,showHeart:talking});
+      ctx.restore();
+    }
+    if(t<this.replyUntil){
+      const x=centerX+(this.speaker?1:-1)*charScale*20, y=footY-134*charScale;
+      const width=Math.min(w*.33,162*charScale);
+      box(ctx,x-width/2,y-13*charScale,width,26*charScale,'#fff8e9',13*charScale);
+      label(ctx,this.reply,x,y,11*charScale,'#533450',width-12);
+    }
 
     // Aralarından süzülen minik pastel kalpler
     for (const ch of this.coupleHearts) {

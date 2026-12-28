@@ -1025,6 +1025,16 @@ export function drawWeddingDjBooth(ctx, x, y, time) {
   ctx.ellipse(x + w - 48, y - h - 10, 14, 4, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  for(const deck of [x+48,x+w-48]){
+    ctx.fillStyle='#312953';
+    ctx.beginPath();ctx.ellipse(deck,y-h-10,12,3,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fbcb6e';
+    ctx.fillRect(deck+8*Math.cos(time*6),y-h-10+Math.sin(time*6)*2,2,1.6);
+  }
+  for(let j=0;j<5;j++){
+    ctx.fillStyle=eqColors[j];
+    ctx.fillRect(x+68+j*5,y-h-7,3,3);
+  }
   // Üst neon DJ ENES tabelası
   ctx.fillStyle = '#1b1645';
   ctx.strokeStyle = '#f472b6';
@@ -1808,17 +1818,17 @@ export function drawWalnutSwingSpot(ctx, x, y, time, occupiedByEnes = false) {
     ctx.strokeStyle = '#d6b27c';
     ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.moveTo(-15, 0);
-    ctx.lineTo(-15, 108);
-    ctx.moveTo(15, 0);
-    ctx.lineTo(15, 108);
+    ctx.moveTo(-46, 0);
+    ctx.lineTo(-61, 108);
+    ctx.moveTo(46, 0);
+    ctx.lineTo(61, 108);
     ctx.stroke();
 
     ctx.fillStyle = '#9a633c';
     ctx.strokeStyle = '#5c3720';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.roundRect(-23, 104, 46, 9, 4);
+    ctx.roundRect(-69, 104, 138, 9, 4);
     ctx.fill();
     ctx.stroke();
     ctx.restore();
@@ -2160,6 +2170,14 @@ export function drawKumaGirl(ctx, obj, time) {
   ctx.fill();
   ctx.stroke();
 
+  ctx.strokeStyle='#fff3de66';
+  ctx.lineWidth=1.4;
+  for(let i=-2;i<=2;i++){
+    ctx.beginPath();
+    ctx.moveTo(x+4*i,y-24-bob);
+    ctx.lineTo(x+6*i+stepShift*.25,y-7-bob);
+    ctx.stroke();
+  }
   // Parıltılı bel kuşağı
   ctx.fillStyle = st.sash;
   ctx.fillRect(x - 11, y - 28 - bob, 22, 3.2);
@@ -2229,6 +2247,12 @@ export function drawKumaGirl(ctx, obj, time) {
   ctx.arc(x + 5, hy + 2.5, 2.4, 0, Math.PI * 2);
   ctx.fill();
 
+  ctx.fillStyle=st.hair;
+  ctx.beginPath();
+  ctx.ellipse(x+4,hy-10,10,5,.42+.09*Math.sin(time*6),0,2*Math.PI);
+  ctx.fill();
+  ctx.fillStyle='#a64247';
+  ctx.beginPath();ctx.ellipse(x-1,hy+5,2.5,obj.repelled?2.7:1,0,0,Math.PI*2);ctx.fill();
   const label = obj.repelled ? 'Pardon yaa! 😳' : (obj.line || 'aşkım şu şarkıyı açsana 💸');
   ctx.font = '800 10.6px "Nunito", sans-serif';
   const tw = ctx.measureText(label).width + 16;
@@ -2361,6 +2385,10 @@ export function drawGiantFlyHazard(ctx, h, time) {
 
   // Pike öncesi kırmızı/sarı ünlem uyarısı (oyuncu dalışı netçe okusun!)
   if (isWarn) {
+    const target=(h.diveOriginX+h.diveEndX+h.w)/2;
+    ctx.beginPath();
+    ctx.ellipse(target,h.diveTargetY+h.h,16,4,0,0,Math.PI*2);
+    ctx.fillStyle='#bd32299a';ctx.fill();
     const pulse = 0.85 + 0.15 * Math.sin(time * 28);
     ctx.fillStyle = 'rgba(254, 240, 138, 0.96)';
     ctx.strokeStyle = '#ef4444';
@@ -2819,12 +2847,12 @@ export function drawEmirhanConfrontationCard(ctx, viewW, viewH, state) {
 // 6. ZELDA KUDURMA BARI, ŞOK DALGASI, ŞİMŞEK & GİZLİLİK BANNER'I
 // =========================================================
 
-export function drawKudurmaBar(ctx, viewW, meter, time) {
+export function drawKudurmaBar(ctx, viewW, meter, time, top=80) {
   ctx.save();
   const barW = Math.min(220, viewW - 240);
   const barH = 14;
   const bx = (viewW - barW) / 2;
-  const by = 54;
+  const by = top+14;
   const pct = Math.max(0, Math.min(1, meter / 100));
   const shake = pct > 0.65 ? Math.sin(time * 36) * 1.8 : 0;
 
@@ -2838,7 +2866,7 @@ export function drawKudurmaBar(ctx, viewW, meter, time) {
   ctx.fill();
   ctx.stroke();
 
-  drawCharacterHead(ctx, 'zelda', pct > 0.55 ? 'saskin' : 'normal', bx - 14, by + 4, 14, 1, {
+  drawCharacterHead(ctx, 'zelda', pct >= 0.5 ? 'saskin' : 'normal', bx - 14, by + 4, 14, 1, {
     showDecor: false,
     framed: true,
     noShadow: true,
@@ -2849,6 +2877,7 @@ export function drawKudurmaBar(ctx, viewW, meter, time) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText('⚡ ZELDA KUDURMA BARI', bx + 6, by - 5);
+  if(pct>.25)ctx.fillText(pct>.75?'!!!':'!',bx+barW-20,by-5);
 
   ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
   ctx.beginPath();
@@ -2886,6 +2915,14 @@ export function drawRepelWaveEffect(ctx, wave) {
   ctx.beginPath();
   ctx.arc(wave.x, wave.y, r * 0.78, 0, Math.PI * 2);
   ctx.stroke();
+  if(!wave.hearts){ctx.restore();return;}
+  ctx.fillStyle='#ff76a3';
+  ctx.font='900 20px sans-serif';
+  ctx.textAlign='center';
+  for(let i=0;i<10;i++){
+    const a=i*Math.PI/5+p*.34;
+    ctx.fillText('♥',wave.x+Math.cos(a)*r,wave.y+Math.sin(a)*r);
+  }
   ctx.restore();
 }
 
@@ -2912,7 +2949,7 @@ export function drawZeldaLightningStrike(ctx, strike) {
   ctx.restore();
 }
 
-export function drawStealthBanner(ctx, viewW, phase, time) {
+export function drawStealthBanner(ctx, viewW, phase, time, top=80) {
   ctx.save();
   const isSleep = phase === 'sleeping';
   const isWarn = phase === 'warning';
@@ -2928,7 +2965,7 @@ export function drawStealthBanner(ctx, viewW, phase, time) {
   const pw = ctx.measureText(label).width + 28;
   const ph = 30;
   const bx = (viewW - pw) / 2;
-  const by = 52;
+  const by = top;
   const pulse = !isSleep ? Math.sin(time * 20) * 1.5 : 0;
 
   ctx.fillStyle = 'rgba(13, 18, 38, 0.9)';

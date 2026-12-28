@@ -8,7 +8,7 @@ const NPC_HEAD_KEYS = ['aydin', 'salih', 'emirhan', 'duygu'];
 
 // Tüm 6 yüz ifadesi artık şeffaf arka planlı ince beyaz konturlu sticker PNG!
 const PREFERRED_EXTENSIONS = {
-  zelda_normal: ['png', 'webp', 'jpg', 'jpeg'],
+  zelda_gulus: ['png', 'webp', 'jpg', 'jpeg'],
   zelda_saskin: ['png', 'webp', 'jpg', 'jpeg'],
   zelda_mutlu: ['png', 'webp', 'jpg', 'jpeg'],
   enes_normal: ['png', 'webp', 'jpg', 'jpeg'],
@@ -18,13 +18,14 @@ const PREFERRED_EXTENSIONS = {
 
 // Özel hikaye objeleri (yeni bölüm eklendikçe buraya anahtar adı eklenir)
 const STORY_OBJECT_KEYS = [
+  'zelda_ajanda', 'kirmizi_canta', 'yilbasi_mektubu',
+  'vize_notlari', 'camurlu_kask', 'kalp_yastik',
   'sinop_mantisi',
   'mavi_bileklik',
   'mavi_cicek',
   'deniz_kabugu',
   'stitch_anahtarlik',
   'hidirellez_dilek',
-  'pasta_20',
   'hatmi_cayi',
   'kalpli_balon',
   'fok_baligi',
@@ -42,13 +43,13 @@ const STORY_OBJECT_KEYS = [
 export const CHARACTER_META = {
   zelda: {
     name: 'Zelda',
-    topColor: '#3a84cc',       // Şık mavi ceket
+    topColor: '#2564cc',       // Şık mavi ceket
     topLight: '#66b2f0',       // Ceket parlama tonu
     topDark: '#265c96',        // Ceket gölge tonu
     innerShirt: '#fffdf9',     // Beyaz iç tişört
     bottomColor: '#1d2d4f',    // Koyu lacivert pantolon
     bottomDark: '#121d36',
-    shoeColor: '#2c548a',
+    shoeColor: '#f8fafc',
     shoeSole: '#f6f9ff',
     skin: '#ffe1cc',
     ring: '#5fb4f2',
@@ -88,7 +89,9 @@ function loadSingleImage(src) {
 }
 
 async function loadCharacterExpr(charId, expr) {
-  const key = `${charId}_${expr}`;
+  const key = charId === 'zelda' && expr === 'normal' ? 'zelda_mutlu'
+    : charId === 'zelda' && expr === 'mutlu' ? 'zelda_gulus'
+    : `${charId}_${expr}`;
   const exts = PREFERRED_EXTENSIONS[key] || ['png', 'webp', 'jpg', 'jpeg'];
   for (const ext of exts) {
     const img = await loadSingleImage(`fotolar/${key}.${ext}`);
@@ -173,6 +176,10 @@ export function drawCharacterHead(ctx, charId, expression, cx, cy, radius, facin
   ctx.save();
   ctx.translate(cx, cy);
   if (headTilt) ctx.rotate(headTilt);
+  if (!framed) {
+    ctx.translate(0,radius*.05);
+    ctx.scale(.95,.95);
+  }
 
   if (framed) {
     // Diyalog, DM bildirimi & yarış göstergesi için yumuşak pastel yuvarlak arka plan halesi
@@ -195,21 +202,49 @@ export function drawCharacterHead(ctx, charId, expression, cx, cy, radius, facin
   if (photo) {
     // Sticker 320x320 çene-tabanlı hizalanmıştır; gövdeye oranlı temiz çizim
     const size = framed ? radius * 2.12 : radius * 2.48;
-    const drawY = framed ? -size * 0.53 : -size * 0.57;
+    const align = charId === 'zelda' && expression === 'mutlu' ? .55 :
+      charId === 'enes' && expression === 'mutlu' ? .556 : .57;
+    const drawY = framed ? -size * .53 : -size * align;
 
     ctx.save();
     if (facing < 0 && options.mirrorWithFacing) {
       ctx.scale(-1, 1);
     }
-    ctx.drawImage(photo, -size / 2, drawY, size, size);
+    // Keep the photographed collar inside the neckline of the drawn outfit.
+    if (!framed && charId==='enes' && expression!=='saskin') {
+      ctx.translate(-size/2,drawY);
+      ctx.scale(size/320,size/320);
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.lineTo(320,0);
+      ctx.lineTo(320,226);
+      ctx.lineTo(230,232);
+      ctx.quadraticCurveTo(220,281,188,314);
+      ctx.lineTo(130,314);
+      ctx.quadraticCurveTo(106,288,96,244);
+      ctx.lineTo(0,244);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(photo,0,0,320,320);
+    } else {
+      ctx.drawImage(photo, -size / 2, drawY, size, size);
+    }
     ctx.restore();
   } else {
     drawPlaceholderFace(ctx, charId, expression, 0, 0, radius, facing, meta);
   }
 
   // Bölüme özel esnek baş aksesuarı (4. Bölüm güneş gözlüğü / 8. Bölüm kışlık bere)
-  if (accessory === 'sunglasses') {
+  if (accessory === 'sunglasses' || options.removingGlasses > 0) {
+    ctx.save();
+    if (options.removingGlasses > 0) {
+      const u = 1 - options.removingGlasses / .45;
+      ctx.translate(radius*u, -radius*Math.sin(u*Math.PI)*.55);
+      ctx.rotate(.55*u);
+      ctx.globalAlpha *= 1-u*u;
+    }
     drawHeadSunglasses(ctx, radius);
+    ctx.restore();
   } else if (accessory === 'winter') {
     drawHeadWinterBeanie(ctx, radius, charId);
   }

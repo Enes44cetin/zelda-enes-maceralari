@@ -1,3 +1,4 @@
+import { shirt, arm, sneaker as drawShoe, tinySeal } from './wardrobe.js';
 import { PHYSICS, moveAndCollide } from './physics.js';
 import { CHARACTER_META, drawCharacterHead } from '../assets.js';
 import { drawCoastalBikeFrame, drawKayakHull } from './renderer_level4.js';
@@ -24,7 +25,7 @@ export function drawGoldStarfishNecklace(ctx, cx, neckY, time = 0, scale = 1, sw
   // 1. Çok ince V şeklinde altın zincir (sol & sağ yakadan küçük halkaya)
   ctx.lineCap = 'round';
   ctx.strokeStyle = 'rgba(176, 126, 36, 0.72)';
-  ctx.lineWidth = 1.45;
+  ctx.lineWidth = 1.12;
   ctx.beginPath();
   ctx.moveTo(-6.2, -1.2);
   ctx.quadraticCurveTo(-3.2 + ringX * 0.35, 3.6, ringX - 0.55, ringY - 1.3);
@@ -55,15 +56,15 @@ export function drawGoldStarfishNecklace(ctx, cx, neckY, time = 0, scale = 1, sw
 
   // 2. Küçük yuvarlak altın halka (jump ring)
   ctx.strokeStyle = '#b48024';
-  ctx.lineWidth = 1.55;
+  ctx.lineWidth = 1.18;
   ctx.beginPath();
-  ctx.arc(ringX, ringY, 1.85, 0, Math.PI * 2);
+  ctx.arc(ringX, ringY, 1.48, 0, Math.PI * 2);
   ctx.stroke();
 
   ctx.strokeStyle = '#fae194';
   ctx.lineWidth = 0.85;
   ctx.beginPath();
-  ctx.arc(ringX, ringY, 1.85, 0, Math.PI * 2);
+  ctx.arc(ringX, ringY, 1.48, 0, Math.PI * 2);
   ctx.stroke();
 
   // 3. Organik, ince, zarifçe kıvrılan 5 kollu gerçek altın deniz yıldızı
@@ -89,10 +90,10 @@ export function drawGoldStarfishNecklace(ctx, cx, neckY, time = 0, scale = 1, sw
   // Referans fotoğraftaki 5 ince organik kıvrımlı kol (kontrol noktası + sivrilen uç)
   const arms = [
     { cx: 0.75, cy: -2.4, tx: 0.15, ty: -5.2 },   // Üst kol (halkaya zarifçe uzanan)
-    { cx: -2.8, cy: -1.85, tx: -5.6, ty: -0.95 }, // Sol üst kol (hafif aşağı kıvrılan)
+    { cx: -2.8, cy: -2.15, tx: -5.6, ty: -1.45 }, // Sol üst kol (hafif aşağı kıvrılan)
     { cx: 2.9, cy: -0.45, tx: 5.5, ty: -1.55 },   // Sağ üst kol (zarifçe yukarı kalkan)
     { cx: -2.45, cy: 1.9, tx: -3.55, ty: 4.95 },  // Sol alt kol
-    { cx: 1.85, cy: 2.55, tx: 3.7, ty: 4.85 },    // Sağ alt kol
+    { cx: 1.1, cy: 2.65, tx: 3.7, ty: 4.85 },    // Sağ alt kol
   ];
 
   // Alt katman: sıcak bronz-altın derinlik gölgesi (beyaz tişört üstünde net okunurluk)
@@ -157,7 +158,7 @@ function drawOrganicStarfishBody(ctx, arms, fillStyle, widthMult = 1) {
   ctx.fillStyle = fillStyle;
   // Yumuşak organik orta gövde
   ctx.beginPath();
-  ctx.arc(0, 0, 1.75 * widthMult, 0, Math.PI * 2);
+  ctx.arc(0, 0, 1.4 * widthMult, 0, Math.PI * 2);
   ctx.fill();
 
   const steps = 6;
@@ -179,7 +180,7 @@ function drawOrganicStarfishBody(ctx, arms, fillStyle, widthMult = 1) {
       const ny = dtx / len;
 
       // Kökte dolgun (~1.42px), uca doğru zarifçe incelen (~0.26px) organik kalınlık
-      const halfW = (1.42 * Math.pow(1 - t, 0.88) + 0.24) * widthMult;
+      const halfW = (1.02 * Math.pow(1 - t, 0.92) + 0.19) * widthMult;
       leftPts.push([px + nx * halfW, py + ny * halfW]);
       rightPts.push([px - nx * halfW, py - ny * halfW]);
     }
@@ -239,31 +240,38 @@ export function drawCharacterSprite(
     emotionCue = null,
     accessory = null,
     sneaking = false,
+    removingGlasses = 0,
+    rolledCuffs = false,
     shoeColorOverride = null,
+    campusBag = false, seatedAtTable = false, outfit = null, dj = false, repel = false, vehicle = null, rim = outfit ? '#ffdc9b' : '#fff5dfb0',
   }
 ) {
   const meta = CHARACTER_META[charId] || CHARACTER_META.zelda;
   const f = facing >= 0 ? 1 : -1;
 
   // Özel bekleme (idle) modu: 3.3 saniye hareketsiz kalınca canlanır!
-  const canSpecialIdle = onGround && !isMoving && !waving && !isSkidding && idleTime >= 3.2;
+  const canSpecialIdle = !repel && !sneaking && !vehicle && onGround && !isMoving && !waving && !isSkidding && idleTime >= 3.2;
   const idlePhaseTime = canSpecialIdle ? (idleTime - 3.2) % 7.2 : 0;
-  const enesPhoneIdle = charId === 'enes' && canSpecialIdle && idlePhaseTime < 4.6;
-  const zeldaWaveIdle = charId === 'zelda' && canSpecialIdle && idlePhaseTime < 2.9;
-  const zeldaNecklaceIdle = charId === 'zelda' && canSpecialIdle && idlePhaseTime >= 3.3 && idlePhaseTime < 6.4;
+  const alternate = Math.floor((idleTime-3.2)/7.2)%2===1;
+  const sealIdle = charId==='enes' && alternate && canSpecialIdle && idlePhaseTime<4.6;
+  const phoneIdle = canSpecialIdle && idlePhaseTime<4.6 &&
+    (charId==='enes' ? !alternate : alternate);
+  const zeldaWaveIdle = charId==='zelda' && !alternate && canSpecialIdle && idlePhaseTime<2.9;
+  const zeldaNecklaceIdle = charId==='zelda' && !alternate && canSpecialIdle &&
+    idlePhaseTime>=3.3 && idlePhaseTime<6.4;
 
   // İdle gülümsemesi (şaşkın değilse)
   let effectiveExpr = expression;
-  if (effectiveExpr === 'normal' && (enesPhoneIdle || zeldaWaveIdle || zeldaNecklaceIdle)) {
+  if (effectiveExpr === 'normal' && (sealIdle || phoneIdle || zeldaWaveIdle || zeldaNecklaceIdle)) {
     effectiveExpr = 'mutlu';
   }
 
   const swing = isMoving ? Math.sin(walkCycle) : 0;
-  const strideCos = isMoving ? Math.cos(walkCycle) : 0;
+
   const breath = Math.sin(time * 2.9);
   const idleSway = !isMoving && onGround ? Math.sin(time * 1.9) * 0.018 : 0;
-  const bob = isMoving
-    ? Math.abs(Math.sin(walkCycle)) * 3.4
+  const bob = vehicle ? 0 : isMoving
+    ? Math.abs(Math.cos(walkCycle)) * 2.1
     : onGround
       ? breath * 1.5
       : 0;
@@ -285,7 +293,7 @@ export function drawCharacterSprite(
   ctx.scale(squashX * breathScaleX * sneakCrouchX, squashY * breathScaleY * sneakCrouchY);
 
   // 1. Ayak altı yumuşak gölge
-  if (onGround) {
+  if (onGround && !vehicle) {
     ctx.fillStyle = 'rgba(15, 22, 42, 0.28)';
     ctx.beginPath();
     ctx.ellipse(0, 0, isSkidding ? 21 : 19, 5.0, 0, 0, Math.PI * 2);
@@ -293,8 +301,10 @@ export function drawCharacterSprite(
   }
 
   // 2. Dizden Kırılan Doğal Bacaklar & Spor Ayakkabılar
-  const hipY = -21 - bob;
-  const pantsColor = meta.bottomColor;
+  const zelda = charId === 'zelda';
+  const extra = vehicle ? 0 : zelda ? 1 : 10;
+  const hipY = -21 - bob - extra*.6;
+  const pantsColor = outfit==='fest' && !zelda ? '#496d99' : meta.bottomColor;
   const pantsHighlight = charId === 'zelda' ? 'rgba(130, 178, 240, 0.22)' : 'rgba(255, 255, 255, 0.14)';
 
   let leftHipX = -5.5;
@@ -351,15 +361,15 @@ export function drawCharacterSprite(
     const lLift = Math.max(0, Math.cos(lPhase)) * 5.8;
     const rLift = Math.max(0, Math.cos(rPhase)) * 5.8;
 
-    leftFootX = -5.5 + lSwing * 8.4;
+    leftFootX = -7 + f*lSwing * 4.2;
     leftFootY = -3 - lLift;
-    leftKneeX = -5.5 + lSwing * 4.5 + f * (2.6 + lLift * 0.35);
+    leftKneeX = -5.5 + f*lSwing * 3.5 + f * (2.6 + lLift * 0.35);
     leftKneeY = -12 - bob * 0.6 - lLift * 0.48;
     leftShoeRot = -lSwing * 0.16;
 
-    rightFootX = 5.5 + rSwing * 8.4;
+    rightFootX = 7 + f*rSwing * 4.2;
     rightFootY = -3 - rLift;
-    rightKneeX = 5.5 + rSwing * 4.5 + f * (2.6 + rLift * 0.35);
+    rightKneeX = 5.5 + f*rSwing * 3.5 + f * (2.6 + rLift * 0.35);
     rightKneeY = -12 - bob * 0.6 - rLift * 0.48;
     rightShoeRot = -rSwing * 0.16;
   } else {
@@ -368,18 +378,47 @@ export function drawCharacterSprite(
     rightKneeX = 6; rightKneeY = -12 - bob * 0.5; rightFootX = 6.5; rightFootY = -3;
   }
 
+  leftKneeY -= extra*.32;
+  rightKneeY -= extra*.32;
+  if(vehicle==='bike') {
+    const dx=f*6.8*Math.cos(walkCycle), dy=6.8*Math.sin(walkCycle);
+    leftFootX=-3*f-dx; rightFootX=-3*f+dx;
+    leftFootY=-5-dy; rightFootY=-5+dy;
+    leftKneeX=3*f-dx*.5; rightKneeX=6*f+dx*.5;
+    leftKneeY=-15-dy*.6; rightKneeY=-15+dy*.6;
+    leftShoeRot=rightShoeRot=0;
+  }
   // Arka bacak önce, ön bacak sonra çizilir (temiz derinlik!)
   const activeShoeColor = shoeColorOverride || meta.shoeColor;
+  const winterBoot=outfit==='december'&&zelda;
+  const boot=(kx,ky,x,y,angle)=>{
+    ctx.save();ctx.lineCap='round';ctx.strokeStyle='#171522';ctx.lineWidth=10;
+    ctx.beginPath();ctx.moveTo(kx,ky-1);ctx.lineTo(x,y-2);ctx.stroke();
+    ctx.strokeStyle='#635663';ctx.lineWidth=1.4;ctx.stroke();
+    drawShoe(ctx,x+f*2,y,'#201d28','#100f17',angle,f);ctx.restore();
+  };
   const drawLeftLeg = () => {
-    drawArticulatedLeg(ctx, leftHipX, hipY, leftKneeX, leftKneeY, leftFootX, leftFootY - 1.5, pantsColor, pantsHighlight, 7.8);
+    drawArticulatedLeg(ctx, leftHipX, hipY, leftKneeX, leftKneeY, leftFootX, leftFootY - 1.5, pantsColor, pantsHighlight, zelda ? 8.5 : 9.6);
+    if (rolledCuffs) {
+      ctx.fillStyle = "#53688b";
+      ctx.fillRect(leftFootX - 4.5, leftFootY - 7, 9, 4);
+    }
+    if(winterBoot)return boot(leftKneeX,leftKneeY,leftFootX,leftFootY,leftShoeRot);
     drawShoe(ctx, leftFootX + f * 1.8, leftFootY, activeShoeColor, meta.shoeSole, leftShoeRot, f);
   };
   const drawRightLeg = () => {
-    drawArticulatedLeg(ctx, rightHipX, hipY, rightKneeX, rightKneeY, rightFootX, rightFootY - 1.5, pantsColor, pantsHighlight, 7.8);
+    drawArticulatedLeg(ctx, rightHipX, hipY, rightKneeX, rightKneeY, rightFootX, rightFootY - 1.5, pantsColor, pantsHighlight, zelda ? 8.5 : 9.6);
+    if (rolledCuffs) {
+      ctx.fillStyle = "#53688b";
+      ctx.fillRect(rightFootX - 4.5, rightFootY - 7, 9, 4);
+    }
+    if(winterBoot)return boot(rightKneeX,rightKneeY,rightFootX,rightFootY,rightShoeRot);
     drawShoe(ctx, rightFootX + f * 1.8, rightFootY, activeShoeColor, meta.shoeSole, rightShoeRot, f);
   };
 
-  if (f > 0) {
+  if (vehicle === 'kayak') {
+    // Hull covers the seated legs.
+  } else if (f > 0) {
     drawLeftLeg();
     drawRightLeg();
   } else {
@@ -388,205 +427,56 @@ export function drawCharacterSprite(
   }
 
   // 3. Gövde, Kıyafetler ve Kollar (Bacaklara zıt ritimde salınan kollar!)
-  const torsoTopY = -44.5 - bob;
-  const armOpposite = onGround ? -swing * 0.68 : 0;
-
-  if (charId === 'zelda') {
-    // --- ZELDA: Mavi açık ceket + Beyaz iç tişört + Koyu pantolon + İmza altın kolye ---
-
-    // Bel/kalça geçişi (koyu pantolon üstü)
-    ctx.fillStyle = meta.bottomColor;
-    ctx.beginPath();
-    ctx.roundRect(-11.5, -24.5 - bob, 23, 6.5, 3);
-    ctx.fill();
-
-    // Temiz beyaz iç tişört (altın kolye bunun üstünde ışıl ışıl görünür!)
-    ctx.fillStyle = meta.innerShirt || '#fffdf9';
-    ctx.beginPath();
-    ctx.roundRect(-10.5, torsoTopY + 1, 21, 22.5, 6);
-    ctx.fill();
-
-    // Beyaz tişört hafif alt gölge vurgusu
-    ctx.fillStyle = 'rgba(180, 200, 225, 0.25)';
-    ctx.fillRect(-8.5, torsoTopY + 18.5, 17, 4.5);
-
-    // Mavi açık ceket — koşarken/zıplarken rüzgarla arkaya dalgalanan etek uçları!
-    const tailWaveL = flow * 6.5 + Math.sin(time * 8.5) * (isMoving ? 1.5 : 0.4) - airFlutter * 2.5;
-    const tailWaveR = flow * 6.5 + Math.cos(time * 8.5) * (isMoving ? 1.5 : 0.4) - airFlutter * 2.5;
-    const hemLift = (!onGround ? Math.min(3.8, Math.abs(vy) / 140) : 0) + (isMoving ? 1.4 : 0);
-
-    // Sol ceket kanadı
-    ctx.fillStyle = meta.topColor;
-    ctx.strokeStyle = '#dff1ff';
-    ctx.lineWidth = 1.45;
-    ctx.beginPath();
-    ctx.moveTo(-6.2, torsoTopY + 1);
-    ctx.lineTo(-13.8, torsoTopY + 2.5);
-    ctx.quadraticCurveTo(-15.5, torsoTopY + 13, -15.2 + tailWaveL, torsoTopY + 25.5 - hemLift);
-    ctx.quadraticCurveTo(-10.5 + tailWaveL * 0.7, torsoTopY + 27 - hemLift, -6.4 + tailWaveL * 0.35, torsoTopY + 23.5 - hemLift * 0.5);
-    ctx.lineTo(-6.2, torsoTopY + 1);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Sağ ceket kanadı
-    ctx.beginPath();
-    ctx.moveTo(6.2, torsoTopY + 1);
-    ctx.lineTo(13.8, torsoTopY + 2.5);
-    ctx.quadraticCurveTo(15.5, torsoTopY + 13, 15.2 + tailWaveR, torsoTopY + 25.5 - hemLift);
-    ctx.quadraticCurveTo(10.5 + tailWaveR * 0.7, torsoTopY + 27 - hemLift, 6.4 + tailWaveR * 0.35, torsoTopY + 23.5 - hemLift * 0.5);
-    ctx.lineTo(6.2, torsoTopY + 1);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Ceket yaka (lapel) açık mavi parlama şeritleri & minik cep dikişi
-    ctx.fillStyle = meta.topLight;
-    ctx.beginPath();
-    ctx.moveTo(-6.6, torsoTopY + 2.5);
-    ctx.lineTo(-10.4, torsoTopY + 4);
-    ctx.lineTo(-8.2, torsoTopY + 13);
-    ctx.lineTo(-6.6, torsoTopY + 11.5);
-    ctx.closePath();
-    ctx.moveTo(6.6, torsoTopY + 2.5);
-    ctx.lineTo(10.4, torsoTopY + 4);
-    ctx.lineTo(8.2, torsoTopY + 13);
-    ctx.lineTo(6.6, torsoTopY + 11.5);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = meta.topDark;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(-12.5 + tailWaveL * 0.3, torsoTopY + 17.5);
-    ctx.lineTo(-8.6 + tailWaveL * 0.25, torsoTopY + 18.2);
-    ctx.moveTo(12.5 + tailWaveR * 0.3, torsoTopY + 17.5);
-    ctx.lineTo(8.6 + tailWaveR * 0.25, torsoTopY + 18.2);
-    ctx.stroke();
-
-    // Kışlık atkı aksesuarı (8. bölüm için esnek altyapı — kolyenin ALTINDA kalır!)
-    if (accessory === 'winter') {
-      drawWinterScarf(ctx, 0, torsoTopY + 2.5, flow, '#e66c8a', '#ffd5e0');
-    }
-
-    // Zelda'nın kolları (koşuda zıt salınım, düşüşte denge, beklemede el sallama veya kolye düzeltme!)
-    drawCharacterArms(ctx, {
-      charId: 'zelda',
-      torsoTopY,
-      f,
-      time,
-      onGround,
-      isMoving,
-      isSkidding,
-      vy,
-      armOpposite,
-      waving: waving || zeldaWaveIdle,
-      zeldaNecklaceIdle,
-      enesPhoneIdle: false,
-      sleeveColor: meta.topColor,
-      cuffColor: '#dff1ff',
-      skinColor: meta.skin,
-    });
-
-    // Zelda'nın hiç çıkarmadığı imza altın deniz yıldızı kolyesi (HER ZAMAN ÜSTTE & GÖRÜNÜR!)
-    const extraGlintTime = zeldaNecklaceIdle ? time * 1.8 : time;
-    const effectivePendantSwing =
-      pendantSwing !== 0
-        ? pendantSwing
-        : isMoving
-          ? -f * 0.8 + Math.sin(walkCycle) * 0.45
-          : !onGround
-            ? -f * 0.65
-            : Math.sin(time * 2.1) * 0.15;
-    drawGoldStarfishNecklace(ctx, 0, torsoTopY + 2.6, extraGlintTime, 1.0, effectivePendantSwing);
+  const torsoTopY = -44.5 - bob - extra;
+  ctx.save();
+  ctx.translate(0,torsoTopY);
+  ctx.scale(1,1+extra*.4/26);
+  if(campusBag){
+    ctx.save();ctx.scale(f,1);ctx.translate(-14,3);ctx.rotate(flow*.21+Math.sin(walkCycle)*.09);
+    const pocket=(x,y,w,h,r,color)=>{
+      ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+    };
+    pocket(-11,0,18,24,6,'#64303b');
+    pocket(-10,1,16,20,5,'#c56038');
+    pocket(-11,10,14,11,3,'#e69254');
+    pocket(-10,11,12,2,1,'#743943');
+    pocket(-8,12,2,4,1,'#ffda81');
+    ctx.restore();
+  }
+  const cloth = shirt(ctx,0,charId,outfit,flow,airFlutter,time,isMoving,rim);
+  ctx.restore();
+  if(campusBag){
+    ctx.save();ctx.translate(0,torsoTopY);ctx.scale(f,1);
+    ctx.lineCap='round';ctx.strokeStyle='#783938';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(-13,2);ctx.quadraticCurveTo(-7,7,-12,17);ctx.stroke();
+    ctx.lineWidth=1;ctx.strokeStyle='#f4ac63';ctx.stroke();ctx.restore();
+  }
+  if(accessory==='winter')drawWinterScarf(ctx,0,torsoTopY+2.5,flow,
+    zelda?'#e66c8a':'#355078',zelda?'#ffd5e0':'#93c5fd');
+  const wave = waving || zeldaWaveIdle;
+  const armAt = (x,y,u,v)=>arm(ctx,x,y,u,v,cloth.sleeve,cloth.edge,meta.skin,cloth.tee);
+  if(seatedAtTable){
+    for(const d of [-1,1])armAt(d*13,torsoTopY+6,d*14,torsoTopY+24);
+  } else if(vehicle==='bike') {
+    for(const d of [-1,1]) armAt(d*12,torsoTopY+6,10*f+d*2,-30);
+  } else if(vehicle==='kayak') {
+    const a = Math.atan2(10,26)+(Math.abs(vx)>14 ? Math.sin(time*7.2)*.48 : 0);
+    for(const d of [-1,1]) armAt(d*f*12,torsoTopY+6,
+      f*1.24*(2+d*12*Math.cos(a)),-14+1.12*(-20+d*12*Math.sin(a)));
+  } else if(repel) {
+    for(const d of [-1,1])armAt(d*12,torsoTopY+6,d*23,torsoTopY+3);
+  } else if(sealIdle) {
+    for(const d of [-1,1])armAt(d*13,torsoTopY+6,d*6,torsoTopY+18);
+    tinySeal(ctx,0,torsoTopY+14,time);
   } else {
-    // --- ENES: Siyah kapüşonlu sweatshirt + hareketli bağcıklar + ön cep + siyah pantolon ---
-
-    // Arka kapüşon kıvrımı (omuzların arkasında belirgin kapüşon detayı)
-    ctx.fillStyle = meta.topLight;
-    ctx.strokeStyle = 'rgba(215, 228, 248, 0.38)';
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.ellipse(0, torsoTopY + 2.2, 13.5, 5.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Siyah sweatshirt ana gövde
-    ctx.fillStyle = meta.topColor;
-    ctx.strokeStyle = 'rgba(210, 225, 248, 0.42)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.roundRect(-14.8, torsoTopY + 0.5, 29.6, 25.5, 8.5);
-    ctx.fill();
-    ctx.stroke();
-
-    // Gövde üst gölge/parlama geçişi (düz siyah kutu hissini kırar)
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.065)';
-    ctx.beginPath();
-    ctx.roundRect(-12.2, torsoTopY + 2.2, 11, 18, 5);
-    ctx.fill();
-
-    // Alt ribana (lastik etek bandı)
-    ctx.fillStyle = meta.topDark;
-    ctx.beginPath();
-    ctx.roundRect(-14.2, torsoTopY + 21.8, 28.4, 4.2, 2.5);
-    ctx.fill();
-
-    // Belirgin ön kanguru cep
-    ctx.fillStyle = meta.topLight;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(-8.8, torsoTopY + 13.8);
-    ctx.lineTo(8.8, torsoTopY + 13.8);
-    ctx.lineTo(10.6, torsoTopY + 21.4);
-    ctx.lineTo(-10.6, torsoTopY + 21.4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Kışlık atkı aksesuarı (ilerideki 8. bölüm için)
-    if (accessory === 'winter') {
-      drawWinterScarf(ctx, 0, torsoTopY + 2.5, flow, '#355078', '#93c5fd');
-    }
-
-    // Hareketli kapüşon bağcıkları (koşarken & zıplarken arkaya savrulur!)
-    const cordSway = flow * 6.2 + Math.sin(time * 9.2) * (isMoving ? 1.4 : 0.35);
-    const cordLift = !onGround ? Math.max(-2.5, Math.min(3.5, -airFlutter * 3.2)) : 0;
-    ctx.strokeStyle = '#e2e9f5';
-    ctx.lineWidth = 1.65;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-4.0, torsoTopY + 3.2);
-    ctx.quadraticCurveTo(-4.3 + cordSway * 0.45, torsoTopY + 8.5, -4.6 + cordSway, torsoTopY + 12.6 - cordLift);
-    ctx.moveTo(4.0, torsoTopY + 3.2);
-    ctx.quadraticCurveTo(3.7 + cordSway * 0.45, torsoTopY + 8.5, 3.4 + cordSway, torsoTopY + 12.6 - cordLift);
-    ctx.stroke();
-    // Minik metal bağcık uçları
-    ctx.fillStyle = '#cbd5e1';
-    ctx.beginPath();
-    ctx.arc(-4.6 + cordSway, torsoTopY + 12.9 - cordLift, 1.1, 0, Math.PI * 2);
-    ctx.arc(3.4 + cordSway, torsoTopY + 12.9 - cordLift, 1.1, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Enes'in kolları (beklemede minik telefonuna bakıp gülümser!)
-    drawCharacterArms(ctx, {
-      charId: 'enes',
-      torsoTopY,
-      f,
-      time,
-      onGround,
-      isMoving,
-      isSkidding,
-      vy,
-      armOpposite,
-      waving,
-      zeldaNecklaceIdle: false,
-      enesPhoneIdle,
-      sleeveColor: meta.topColor,
-      cuffColor: 'rgba(215, 228, 248, 0.3)',
-      skinColor: meta.skin,
-    });
+    drawCharacterArms(ctx,{torsoTopY,f,time,onGround,isMoving,isSkidding,vy,
+      armOpposite:onGround?-swing*.8:0,waving:wave,zeldaNecklaceIdle,phoneIdle,
+      sleeveColor:cloth.sleeve,cuffColor:cloth.edge,skinColor:meta.skin,tee:cloth.tee});
+  }
+  if(zelda) {
+    const sway=pendantSwing || (isMoving ? -f*.8+swing*.45 : Math.sin(time*2.1)*.15);
+    const lift=zeldaNecklaceIdle ? Math.sin((idlePhaseTime-3.3)*Math.PI/3.1) : 0;
+    drawGoldStarfishNecklace(ctx,0,torsoTopY+2.6,time,1-lift*.12,sway+lift*1.7);
   }
 
   // 4. Boyun / Omuz Bağlantısı (sticker kafa ile tek parça uyumu)
@@ -600,12 +490,12 @@ export function drawCharacterSprite(
   ctx.fill();
 
   // 5. Hareketli Şeffaf Sticker Kafa (Koşarken öne eğilir, zıplarken yukarı bakar, hasarda sarsılır!)
-  const idlePhoneTilt = enesPhoneIdle ? f * 0.1 : 0;
+  const idlePhoneTilt = phoneIdle ? f * 0.1 : 0;
   const idleNecklaceTilt = zeldaNecklaceIdle ? 0.06 : 0;
   const idleWaveTilt = zeldaWaveIdle ? Math.sin(time * 5.2) * 0.065 : 0;
   const totalHeadTilt = headTilt + idlePhoneTilt + idleNecklaceTilt + idleWaveTilt + hurtShake * 0.018;
   const headX = headOffsetX + hurtShake;
-  const headY = -68.2 - bob + headBounceY;
+  const headY = torsoTopY - 22.5 + headBounceY;
   const headRadius = 26;
 
   drawCharacterHead(ctx, charId, effectiveExpr, headX, headY, headRadius, f, {
@@ -614,9 +504,38 @@ export function drawCharacterSprite(
     headTilt: totalHeadTilt,
     emotionCue,
     accessory,
-    showSparkle: emotionCue === 'sparkle' || zeldaWaveIdle || enesPhoneIdle,
+    removingGlasses,
+    showSparkle: emotionCue === 'sparkle' || zeldaWaveIdle || phoneIdle,
   });
 
+  if(outfit==='december'&&zelda){
+    ctx.save();ctx.translate(0,torsoTopY);
+    // The knitted tail sits above the sleeve, clear of the pendant.
+    const wave=2*Math.sin(time*3)+flow*2;
+    ctx.rotate(.08);
+    for(let i=0;i<4;i++){
+      const u=-15+wave*i/4;
+      ctx.fillStyle=['#9e2145','#fff2de','#b4abb0','#a71f43'][i];
+      ctx.fillRect(u,3+5*i,7,5.5);
+      ctx.fillStyle='#ffffff49';ctx.fillRect(u+1,3+5*i,1,5);
+    }
+    ctx.restore();
+  }
+  if(dj) {
+    ctx.strokeStyle='#0a1429';ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(0,torsoTopY,11,0,Math.PI);ctx.stroke();
+    for(const d of [-1,1]){
+      ctx.fillStyle='#211836';ctx.beginPath();ctx.roundRect(d*12-4,torsoTopY,8,11,3);ctx.fill();
+      ctx.fillStyle='#ee85ed';ctx.fillRect(d*12-2,torsoTopY+3,4,5);
+    }
+  }
+  if (!onGround && vy < -35 && !vehicle) {
+    armAt(f*13,torsoTopY+6,f*24,torsoTopY-5);
+  }
+  if(wave) {
+    const phase=Math.sin(time*9);
+    armAt(f*13,torsoTopY+6,f*(29+phase*3),torsoTopY-8+phase*2);
+  }
   // 6. Tepede süzülen minik kalp (final sahnesi / yaklaşma anı)
   if (showHeart) {
     const heartY = headY - headRadius - 18 - Math.sin(time * 4.5) * 4;
@@ -654,66 +573,23 @@ function drawArticulatedLeg(ctx, hipX, hipY, kneeX, kneeY, footX, footY, color, 
   ctx.lineTo(footX, footY);
   ctx.stroke();
 
+  ctx.strokeStyle='rgba(9,14,30,.45)';
+  ctx.lineWidth=1.6;
+  ctx.beginPath();
+  ctx.moveTo(kneeX-2.7,kneeY+1);
+  ctx.lineTo(kneeX+2.5,kneeY-.4);
+  ctx.moveTo(footX-3,footY-2);
+  ctx.lineTo(footX+3,footY-2);
+  ctx.stroke();
+
   // Hafif kumaş parlama çizgisi
   ctx.strokeStyle = highlight;
   ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.moveTo(hipX, hipY + 0.5);
-  ctx.lineTo(kneeX, kneeY);
-  ctx.lineTo(footX, footY - 1);
+  ctx.moveTo(hipX-2.5, hipY + 0.5);
+  ctx.lineTo(kneeX-2.5, kneeY);
+  ctx.lineTo(footX-2.5, footY - 1);
   ctx.stroke();
-}
-
-function drawShoe(ctx, x, y, upperColor, soleColor, rot = 0, facing = 1) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(rot);
-
-  const isRedShoe = upperColor === '#dc2626' || upperColor === '#ef4444';
-  const isLightShoe = upperColor === '#f8fafc' || upperColor === '#ffffff';
-
-  // Beyaz kauçuk taban
-  ctx.fillStyle = soleColor;
-  ctx.beginPath();
-  ctx.ellipse(0, 1.4, isRedShoe ? 8.6 : 8.0, 3.3, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Üst spor ayakkabı gövdesi
-  ctx.fillStyle = upperColor;
-  ctx.beginPath();
-  ctx.ellipse(0, -0.8, isRedShoe ? 8.2 : 7.5, isRedShoe ? 4.2 : 3.6, 0, Math.PI, Math.PI * 2);
-  ctx.closePath();
-  ctx.fill();
-
-  if (isRedShoe) {
-    // Parlak kırmızı sneaker vurgusu & belirgin beyaz burun/bağcık kontrastı!
-    ctx.strokeStyle = '#991b1b';
-    ctx.lineWidth = 0.9;
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(254, 202, 202, 0.55)';
-    ctx.beginPath();
-    ctx.ellipse(-facing * 1.4, -2.5, 3.0, 1.1, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(facing * 5.8, -0.9, 1.9, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (isLightShoe) {
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.ellipse(0, -0.7, 7.5, 3.6, 0, Math.PI, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  ctx.strokeStyle = isLightShoe ? '#2563eb' : 'rgba(255, 255, 255, 0.88)';
-  ctx.lineWidth = isRedShoe ? 1.4 : 1.15;
-  ctx.beginPath();
-  ctx.moveTo(facing * 0.8, -2.8);
-  ctx.lineTo(facing * 3.8, -1.7);
-  ctx.stroke();
-
-  ctx.restore();
 }
 
 function drawCharacterArms(
@@ -729,25 +605,18 @@ function drawCharacterArms(
     armOpposite,
     waving,
     zeldaNecklaceIdle,
-    enesPhoneIdle,
+    phoneIdle,
     sleeveColor,
     cuffColor,
-    skinColor,
+    skinColor, tee,
   }
 ) {
+  const drawArm=(c,x,y,u,v,color,cuff,skin)=>arm(c,x,y,u,v,color,cuff,skin,tee);
   const shoulderY = torsoTopY + 5.2;
 
   if (waving) {
     // Neşeli el sallama (Zelda idle veya finalde el sallayan karakter)
-    const waveSwing = Math.sin(time * 10.5) * 5.2;
-    const waveSide = f < 0 ? -1 : 1;
-    if (waveSide < 0) {
-      drawArm(ctx, -12.5, shoulderY, -22.5 + waveSwing * 0.55, shoulderY - 14.5 + Math.abs(waveSwing) * 0.3, sleeveColor, cuffColor, skinColor);
-      drawArm(ctx, 12.5, shoulderY, 17, shoulderY + 14, sleeveColor, cuffColor, skinColor);
-    } else {
-      drawArm(ctx, -12.5, shoulderY, -17, shoulderY + 14, sleeveColor, cuffColor, skinColor);
-      drawArm(ctx, 12.5, shoulderY, 22.5 + waveSwing * 0.55, shoulderY - 14.5 + Math.abs(waveSwing) * 0.3, sleeveColor, cuffColor, skinColor);
-    }
+    drawArm(ctx,-f*12.5,shoulderY,-f*17,shoulderY+14,sleeveColor,cuffColor,skinColor);
     return;
   }
 
@@ -759,10 +628,10 @@ function drawCharacterArms(
     return;
   }
 
-  if (enesPhoneIdle) {
+  if (phoneIdle) {
     // Enes beklemede cebinden minik parlayan telefonunu çıkarıp ekrana bakıp gülümser!
-    const phoneX = f * 12.5;
-    const phoneY = shoulderY + 9.2 + Math.sin(time * 3.4) * 0.8;
+    const phoneX = f * 14;
+    const phoneY = shoulderY + 10.2 + Math.sin(time * 3.4) * 0.8;
     drawArm(ctx, -12.5, shoulderY, phoneX - 3, phoneY + 1.5, sleeveColor, cuffColor, skinColor);
     drawArm(ctx, 12.5, shoulderY, phoneX + 3, phoneY + 1.5, sleeveColor, cuffColor, skinColor);
 
@@ -799,9 +668,7 @@ function drawCharacterArms(
       // Enerjik yukarı zıplama kol pozu (ön kol havada, arka kol geride)
       if (f > 0) {
         drawArm(ctx, -12.5, shoulderY, -19, shoulderY + 9, sleeveColor, cuffColor, skinColor);
-        drawArm(ctx, 12.5, shoulderY, 20, shoulderY - 9, sleeveColor, cuffColor, skinColor);
       } else {
-        drawArm(ctx, -12.5, shoulderY, -20, shoulderY - 9, sleeveColor, cuffColor, skinColor);
         drawArm(ctx, 12.5, shoulderY, 19, shoulderY + 9, sleeveColor, cuffColor, skinColor);
       }
     } else {
@@ -821,35 +688,10 @@ function drawCharacterArms(
   }
 
   // Koşu (bacaklarla zıt ritimde salınan kollar) veya sakin duruş
-  const swingX = isMoving ? Math.sin(armOpposite) * 8.5 : 0;
+  const swingX = isMoving ? f*Math.sin(armOpposite) * 8.5 : 0;
   const swingLift = isMoving ? Math.abs(Math.sin(armOpposite)) * 4.2 : 0;
   drawArm(ctx, -12.5, shoulderY, -17.5 + swingX, shoulderY + 14 - swingLift, sleeveColor, cuffColor, skinColor);
   drawArm(ctx, 12.5, shoulderY, 17.5 - swingX, shoulderY + 14 - swingLift, sleeveColor, cuffColor, skinColor);
-}
-
-function drawArm(ctx, x1, y1, x2, y2, sleeveColor, cuffColor, skinColor) {
-  ctx.strokeStyle = sleeveColor;
-  ctx.lineWidth = 6.2;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
-
-  // İnce manşet vurgusu
-  const cx = x1 + (x2 - x1) * 0.84;
-  const cy = y1 + (y2 - y1) * 0.84;
-  ctx.strokeStyle = cuffColor;
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // El
-  ctx.fillStyle = skinColor;
-  ctx.beginPath();
-  ctx.arc(x2, y2, 3.6, 0, Math.PI * 2);
-  ctx.fill();
 }
 
 function drawWinterScarf(ctx, cx, y, flow, mainColor, stripeColor) {
@@ -990,6 +832,7 @@ export class Player {
   }
 
   respawnAt(x, y) {
+    this.autoBounce = false;
     this.x = x;
     this.y = y - this.h;
     this.vx = 0;
@@ -1104,7 +947,7 @@ export class Player {
             : this.vehicle === 'kayak'
               ? 1.12
               : 1;
-    const maxSpeed = PHYSICS.MAX_SPEED * speedMult;
+    const maxSpeed = PHYSICS.MAX_SPEED * speedMult * (this.deepSnow && this.onGround ? .78 : 1);
 
     const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
     const accel = (this.onGround ? PHYSICS.MOVE_ACCEL : PHYSICS.AIR_ACCEL) * (this.inMud ? 0.65 : 1);
@@ -1208,7 +1051,9 @@ export class Player {
       if (onJump) onJump(this.x + this.w / 2, this.y + this.h, jumpStyle, this.sneaking);
     }
 
-    if (!input.jumpHeld && this.vy < -180) {
+    if (this.boardingTime > 0) this.boardingTime = Math.max(0, this.boardingTime - dt);
+    if (this.vy >= 0) this.autoBounce = false;
+    if (!this.autoBounce && !input.jumpHeld && this.vy < -180) {
       this.vy *= Math.pow(PHYSICS.JUMP_CUT_MULTIPLIER, dt * 12);
     }
 
@@ -1296,7 +1141,7 @@ export class Player {
     }
 
     if (this.onGround && Math.abs(this.vx) > 16 && !this.isSkidding) {
-      this.walkCycle += dt * (Math.abs(this.vx) / 24);
+      this.walkCycle += dt * (Math.abs(this.vx) / (this.charId === "zelda" ? 19 : 22));
     } else {
       this.walkCycle = 0;
     }
@@ -1314,7 +1159,15 @@ export class Player {
     this.pendantSwing = Math.max(-2.2, Math.min(2.2, this.pendantSwing));
   }
 
-  draw(ctx, time) {
+  draw(ctx, time, rim) {
+    // Ayağı platformda tutarken yalnızca görseli büyüt.
+    if(this.displayScale){
+      const x=this.x+this.w/2,y=this.y+this.h;
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(this.displayScale,this.displayScale);
+      ctx.translate(-x,-y);
+    }
     const hurtShake =
       this.hurtShakeTimer > 0
         ? Math.sin(this.hurtShakeTimer * 56) * (this.hurtShakeTimer / 0.36) * 5.2
@@ -1330,7 +1183,7 @@ export class Player {
         const speedFast = Math.abs(this.vx) > 95;
         ctx.save();
         ctx.translate(footX, footY);
-        ctx.rotate(this.bikeAirPitch);
+        ctx.rotate(this.bikeAirPitch + Math.sin(this.bikeWheelAngle * 1.5) * 0.028);
 
         // Rüzgarda arkaya savrulan ince saç tutamları (bisiklet hızıyla hareketli!)
         if (speedFast || !this.onGround) {
@@ -1347,10 +1200,11 @@ export class Player {
         }
 
         drawCharacterSprite(ctx, {
-          charId: this.charId,
+          charId: this.charId, rim, vehicle: this.vehicle,
           expression: this.expression,
           footX: -this.facing * 3,
           footY: -12 + susp,
+          shoeColorOverride: this.shoeColorOverride,
           facing: this.facing,
           time,
           onGround: true,
@@ -1358,7 +1212,7 @@ export class Player {
           walkCycle: this.bikeWheelAngle * 1.4,
           squashX: this.squashX,
           squashY: this.squashY,
-          lean: this.lean + this.facing * 0.06,
+          lean: this.facing * 0.035,
           vx: this.vx,
           vy: this.vy,
           isSkidding: this.isSkidding,
@@ -1390,12 +1244,14 @@ export class Player {
         // 4. Bölüm Turkuaz Kano: Zelda kanonun içinde oturup dalga eğimine göre sallanır!
         ctx.save();
         ctx.translate(footX, footY);
-        ctx.rotate(this.kayakTilt);
+        const boarding = (this.boardingTime || 0) / .4;
+        ctx.translate(0, Math.sin(boarding * Math.PI) * 6);
+        ctx.rotate(this.kayakTilt + Math.sin(boarding * Math.PI * 2) * .09);
         ctx.scale(this.squashX, this.squashY);
 
         // Üst gövde + kolye + gözlük (kano kokpitinden netçe görünür)
         drawCharacterSprite(ctx, {
-          charId: this.charId,
+          charId: this.charId, rim, vehicle: this.vehicle,
           expression: this.expression,
           footX: 0,
           footY: 10,
@@ -1406,7 +1262,7 @@ export class Player {
           walkCycle: 0,
           squashX: 1,
           squashY: 1,
-          lean: this.lean * 0.5,
+          lean: 0,
           vx: this.vx,
           vy: this.vy,
           idleTime: 0,
@@ -1421,16 +1277,17 @@ export class Player {
         });
 
         // Turkuaz-mercan kano gövdesi & hareketli çift kürek (bacakları örter, üst gövde/kolye açık!)
-        drawKayakHull(ctx, 0, -4, this.facing, 0, time, Math.abs(this.vx) > 14 || !this.onGround);
+        drawKayakHull(ctx, 0, -4, this.facing, 0, time, Math.abs(this.vx) > 14, true);
         ctx.restore();
         return;
       }
 
       drawCharacterSprite(ctx, {
-        charId: this.charId,
+        charId: this.charId, rim, vehicle: this.vehicle,
         expression: this.expression,
         footX,
         footY,
+        outfit:this.outfit, dj:this.dj, repel:this.repel,
         facing: this.facing,
         time,
         onGround: this.onGround,
@@ -1438,7 +1295,9 @@ export class Player {
         walkCycle: this.walkCycle,
         squashX: this.squashX,
         squashY: this.squashY,
-        lean: this.lean,
+        lean: this.slipping ? -.2*this.facing : this.lean,
+        campusBag: this.campusBag,
+        waving: this.guideWave || this.slipping,
         vx: this.vx,
         vy: this.vy,
         isSkidding: this.isSkidding,
@@ -1452,6 +1311,8 @@ export class Player {
         emotionCue: this.emotionCue,
         accessory: this.accessory,
         sneaking: this.sneaking,
+        removingGlasses: this.removingGlasses,
+        rolledCuffs: this.rolledCuffs,
         shoeColorOverride: this.shoeColorOverride,
       });
     };
@@ -1461,8 +1322,7 @@ export class Player {
       ctx.globalAlpha = 0.52;
       drawIt();
       ctx.restore();
-      return;
-    }
-    drawIt();
+    } else drawIt();
+    if(this.displayScale)ctx.restore();
   }
 }

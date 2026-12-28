@@ -174,6 +174,7 @@ const BGM_TRACKS = {
   },
 
   summer: {
+    oceanWaves: true,
     stepMs: 225,
     leadType: 'triangle',
     leadVol: 0.034,
@@ -199,7 +200,7 @@ const BGM_TRACKS = {
   sinop_night: {
     stepMs: 365,
     leadType: 'sine',
-    leadVol: 0.026,
+    leadVol: 0.021,
     leadDur: 0.5,
     bassType: 'triangle',
     bassVol: 0.017,
@@ -772,7 +773,7 @@ class SoundManager {
     this.playTone(987.77, { duration: 0.24, type: 'sine', volume: 0.085, slideTo: 659.25, delay: 0.26 });
   }
 
-  // Dev gövem sineği vızıltısı
+  // Dev sinek vızıltısı
   playFlyBuzz() {
     this.playTone(175, { duration: 0.14, type: 'sawtooth', volume: 0.055, slideTo: 215 });
     this.playTone(210, { duration: 0.12, type: 'sawtooth', volume: 0.05, slideTo: 165, delay: 0.1 });
@@ -973,7 +974,7 @@ class SoundManager {
     if (track.oceanWaves) {
       this._playGentleOceanWave();
       this.waveTimer = window.setInterval(() => {
-        if (this.enabled && this.bgmPlaying && this.bgmMode === 'sinop_night') {
+        if (this.enabled && this.bgmPlaying && BGM_TRACKS[this.bgmMode]?.oceanWaves) {
           this._playGentleOceanWave();
         }
       }, 4600);

@@ -1,4 +1,6 @@
+import { seatedShirt, arm } from './wardrobe.js';
 import { drawCharacterHead } from '../assets.js';
+import { moonCove } from './turkeli.js';
 import { drawGoldStarfishNecklace } from './player.js';
 import { sound } from '../audio.js';
 
@@ -38,7 +40,7 @@ export class PhoneFinaleController {
   checkTrigger(player) {
     if (this.active || this.done) return false;
     const triggerX = this.cfg.triggerX || 6135;
-    if (player.x + player.w >= triggerX) {
+    if (player.onGround && player.x + player.w >= triggerX) {
       this.start(player);
       return true;
     }
@@ -47,6 +49,7 @@ export class PhoneFinaleController {
 
   start(player) {
     this.active = true;
+    this.engine.callbacks.onBirthdayScene?.(true);
     this.phase = 'walk_to_seat';
     this.timer = 0;
     this.ringRepeatDone = false;
@@ -86,7 +89,7 @@ export class PhoneFinaleController {
   }
 
   onUserTapOrNext() {
-    if (!this.active || this.advanceCooldown > 0) return;
+    if (this.engine.paused || !this.active || this.advanceCooldown > 0) return;
 
     if (this.phase === 'ringing') {
       this._answerCall();
@@ -187,15 +190,13 @@ export class PhoneFinaleController {
         this.ringRepeatDone = true;
         sound.playPhoneRing();
       }
-      // Oyuncu dokunmazsa ~2.5 sn sonra huzurla otomatik açılır
-      if (this.timer >= 2.55) {
-        this._answerCall();
-      }
+
     } else if (this.phase === 'call') {
       this.callSeconds += dt;
     } else if (this.phase === 'outro') {
       this.timer += dt;
       if (this.timer >= 1.75) {
+        this.engine.callbacks.onBirthdayScene?.(false);
         this.active = false;
         this.done = true;
         this.engine.levelFinished = true;
@@ -216,6 +217,18 @@ export class PhoneFinaleController {
   /**
    * Zelda oturma kayasında denize karşı oturup telefonla konuşurken çizilir!
    */
+  drawCoast(ctx, w, h, time) {
+    moonCove(ctx,w,time);
+    ctx.save();
+    ctx.translate(w*.30,296);
+    const zoom = 1.72 - (this.phase === 'outro' ? .09*this.timer : 0);
+    ctx.scale(zoom,zoom);
+    ctx.translate(-this.seatX,22-this.groundY);
+    this.renderWorld(ctx,time);
+    ctx.restore();
+    this.renderOverlay(ctx,w,h,time);
+  }
+
   renderWorld(ctx, time) {
     if (!this.active) return;
 
@@ -273,7 +286,7 @@ export class PhoneFinaleController {
       ctx.beginPath();
       ctx.ellipse(sx, sy + 1, 7.2, 3, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#2c548a';
+      ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.ellipse(sx, sy - 0.8, 6.8, 3.2, 0, Math.PI, Math.PI * 2);
       ctx.fill();
@@ -281,46 +294,32 @@ export class PhoneFinaleController {
 
     // Beyaz iç tişört + mavi açık ceket (otururken hafif arkaya dökülen)
     const torsoTopY = -28 - breath;
-    ctx.fillStyle = '#fffdf9';
-    ctx.beginPath();
-    ctx.roundRect(-10, torsoTopY + 1, 20, 23, 6);
-    ctx.fill();
-
-    ctx.fillStyle = '#3a84cc';
-    ctx.strokeStyle = '#dff1ff';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.roundRect(-14, torsoTopY + 1, 8, 25, 4);
-    ctx.roundRect(6, torsoTopY + 1, 8, 25, 4);
-    ctx.fill();
-    ctx.stroke();
+    seatedShirt(ctx,0,torsoTopY,'zelda',time);
 
     // Zelda'nın hiç çıkarmadığı imza altın deniz yıldızı kolyesi (ay ışığında parlar!)
     drawGoldStarfishNecklace(ctx, 0, torsoTopY + 2.6, time, 1.0, Math.sin(time * 1.9) * 0.25);
 
     // Telefon tutan kol (kulağına yakın sesli arama pozu!)
     const holdingPhone = this.phase === 'call' || this.phase === 'ringing';
-    ctx.strokeStyle = '#3a84cc';
-    ctx.lineWidth = 6.2;
-    ctx.beginPath();
-    if (holdingPhone) {
-      ctx.moveTo(10, torsoTopY + 6);
-      ctx.lineTo(17, torsoTopY - 4);
-      ctx.moveTo(-10, torsoTopY + 6);
-      ctx.lineTo(-14, torsoTopY + 20);
-    } else {
-      ctx.moveTo(10, torsoTopY + 6);
-      ctx.lineTo(15, torsoTopY + 20);
-      ctx.moveTo(-10, torsoTopY + 6);
-      ctx.lineTo(-14, torsoTopY + 20);
-    }
-    ctx.stroke();
+    arm(ctx,-11,torsoTopY+6,-15,torsoTopY+20,'#2564cc','#a9ddff','#ffe1cc');
+    arm(ctx,11,torsoTopY+6,holdingPhone?19:15,torsoTopY+(holdingPhone?-4:20),'#2564cc','#a9ddff','#ffe1cc');
 
+    // Boyun & Zelda'nın gerçek yüz sticker'ı (mutlu, huzurlu!)
+    ctx.fillStyle = '#ffe1cc';
+    ctx.beginPath();
+    ctx.roundRect(-4.5, torsoTopY - 4, 9, 6.5, 3);
+    ctx.fill();
+
+    drawCharacterHead(ctx, 'zelda', 'mutlu', 0, torsoTopY - 24, 25.5, 1, {
+      showDecor: false,
+      mirrorWithFacing: false,
+      headTilt: 0.04,
+    });
     // Kulağında minik sesli telefon
     if (holdingPhone) {
       const vibrate = this.phase === 'ringing' ? Math.sin(time * 42) * 1.5 : 0;
       ctx.save();
-      ctx.translate(18 + vibrate, torsoTopY - 9);
+      ctx.translate(22 + vibrate, torsoTopY - 10);
       ctx.rotate(-0.22);
       ctx.fillStyle = '#1e293b';
       ctx.strokeStyle = '#94a3b8';
@@ -334,17 +333,6 @@ export class PhoneFinaleController {
       ctx.restore();
     }
 
-    // Boyun & Zelda'nın gerçek yüz sticker'ı (mutlu, huzurlu!)
-    ctx.fillStyle = '#ffe1cc';
-    ctx.beginPath();
-    ctx.roundRect(-4.5, torsoTopY - 4, 9, 6.5, 3);
-    ctx.fill();
-
-    drawCharacterHead(ctx, 'zelda', 'mutlu', 0, torsoTopY - 24, 25.5, 1, {
-      showDecor: false,
-      mirrorWithFacing: false,
-      headTilt: 0.04,
-    });
 
     ctx.restore();
   }
@@ -366,9 +354,9 @@ export class PhoneFinaleController {
     ctx.save();
     const cardW = Math.min(viewW - 36, 320);
     const cardH = 88;
-    const cx = viewW * 0.6;
+    const cx = viewW * 0.30;
     const x = Math.max(18, Math.min(viewW - cardW - 18, cx - cardW / 2));
-    const y = 62;
+    const y = 32;
 
     // Yarı saydam koyu cam telefon kartı
     ctx.fillStyle = 'rgba(15, 23, 46, 0.88)';
@@ -408,7 +396,7 @@ export class PhoneFinaleController {
 
     ctx.fillStyle = 'rgba(226, 232, 240, 0.82)';
     ctx.font = '700 11px "Nunito", "Segoe UI", sans-serif';
-    ctx.fillText('Açmak için dokun veya Boşluk’a bas', x + 80, y + 66);
+    ctx.fillText('Cevapla  •  Dokun veya Boşluk', x + 80, y + 66);
 
     ctx.restore();
   }
@@ -423,8 +411,8 @@ export class PhoneFinaleController {
     // 1. Üst sade Sesli Arama Durum Çubuğu (Enes yüz ikonu + canlı sayaç + hareketli ses dalgaları!)
     const topW = Math.min(viewW - 36, 340);
     const topH = 54;
-    const topX = (viewW - topW) / 2;
-    const topY = 52;
+    const topX = Math.max(18,viewW*.30-topW/2);
+    const topY = 27;
 
     ctx.fillStyle = 'rgba(13, 22, 46, 0.86)';
     ctx.strokeStyle = isEnes ? 'rgba(125, 211, 252, 0.78)' : 'rgba(249, 168, 212, 0.78)';
@@ -517,7 +505,7 @@ export class PhoneFinaleController {
 
     // Sağ alt sıra bilgisi & Devam düğmesi görünümü
     const isLast = this.lineIndex === this.lines.length - 1;
-    const btnLabel = isLast ? 'Harika ✨' : 'Devam →';
+    const btnLabel = isLast ? '♥' : 'Devam →';
     ctx.font = '900 11.5px "Nunito", "Segoe UI", sans-serif';
     const btnW = ctx.measureText(btnLabel).width + 24;
     const btnH = 26;
