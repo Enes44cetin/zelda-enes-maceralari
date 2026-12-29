@@ -169,7 +169,7 @@ export class MackbearCutsceneController {
         player.hurtShakeTimer = 0;
         player.facing = 1;
         player.setExpression('normal', 0);
-        this.engine.camera.snapTo(player.x, this.engine.viewW, this.engine.level.width);
+        this.engine.camera.snapTo(player.x, this.engine.visibleViewW, this.engine.level.width);
         document.getElementById('touch-controls')?.classList.remove('hidden');
         sound.setBgmMode('april');
       }
@@ -416,12 +416,13 @@ export class MackbearCutsceneController {
     }
 
     // 6. Konuşma baloncukları (Enes sade beyaz, Zelda pastel pembe!)
+    const enesScale = this.engine.player?.displayScale || 1;
     if (this.enesBubble) {
       drawSpeechBubble(
         ctx,
         this.enesBubble,
         this.enesX,
-        this.groundY - 98,
+        this.groundY - 114 - 106 * (enesScale - 1),
         this.engine.camera.x,
         this.engine.viewW,
         'default'
@@ -432,7 +433,7 @@ export class MackbearCutsceneController {
         ctx,
         this.zeldaBubble,
         this.zeldaX,
-        this.groundY - 102,
+        this.groundY - 116,
         this.engine.camera.x,
         this.engine.viewW,
         'zelda'
@@ -448,17 +449,17 @@ export class MackbearCutsceneController {
     }
     ctx.save();
     const label = 'Dokunarak hızlandır  »';
-    ctx.font = '800 11px "Nunito", "Segoe UI", sans-serif';
-    const pw = ctx.measureText(label).width + 20;
-    const ph = 24;
+    ctx.font = '800 13.5px "Nunito", "Segoe UI", sans-serif';
+    const pw = ctx.measureText(label).width + 26;
+    const ph = 30;
     const px = viewW - pw - 14;
-    const py = viewH - 36;
+    const py = viewH - 42;
 
-    ctx.fillStyle = 'rgba(30, 26, 48, 0.72)';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-    ctx.lineWidth = 1.4;
+    ctx.fillStyle = 'rgba(30, 26, 48, 0.78)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.roundRect(px, py, pw, ph, 12);
+    ctx.roundRect(px, py, pw, ph, 15);
     ctx.fill();
     ctx.stroke();
 

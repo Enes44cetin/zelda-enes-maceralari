@@ -1808,27 +1808,27 @@ export function drawEnesMessageNotification(ctx, notif, viewW, time) {
   const sender = notif.sender || 'Enes • Mesaj';
   const text = notif.text || '';
 
-  ctx.font = '800 12.8px "Nunito", "Segoe UI", sans-serif';
-  const rows=messageRows(ctx,text,viewW-116);
+  ctx.font = '800 15.5px "Nunito", "Segoe UI", sans-serif';
+  const rows=messageRows(ctx,text,viewW-128);
   const textW=Math.max(0,...rows.map(row=>ctx.measureText(row).width));
-  const cardW = Math.min(viewW - 24, Math.max(250, textW + 78));
-  const cardH = 48 + Math.max(0,rows.length-1)*16;
+  const cardW = Math.min(viewW - 24, Math.max(260, textW + 86));
+  const cardH = 54 + Math.max(0,rows.length-1)*19;
   const bx = (viewW - cardW) / 2;
-  const by = 76 + slideY;
+  const by = 72 + slideY;
 
   const bg = ctx.createLinearGradient(bx, by, bx + cardW, by + cardH);
   bg.addColorStop(0, 'rgba(236, 248, 255, 0.98)');
   bg.addColorStop(1, 'rgba(226, 240, 255, 0.98)');
   ctx.fillStyle = bg;
   ctx.strokeStyle = '#38bdf8';
-  ctx.lineWidth = 2.3;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.roundRect(bx, by, cardW, cardH, 23);
+  ctx.roundRect(bx, by, cardW, cardH, 27);
   ctx.fill();
   ctx.stroke();
 
   // Enes'in gerçek yüz sticker'ı
-  drawCharacterHead(ctx, 'enes', notif.expression || 'mutlu', bx + 26, by + cardH / 2 + 1, 16, 1, {
+  drawCharacterHead(ctx, 'enes', notif.expression || 'mutlu', bx + 29, by + cardH / 2 + 1, 18, 1, {
     showDecor: false,
     mirrorWithFacing: false,
     framed: true,
@@ -1838,12 +1838,12 @@ export function drawEnesMessageNotification(ctx, notif, viewW, time) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#0369a1';
-  ctx.font = '900 10px "Nunito", "Segoe UI", sans-serif';
-  ctx.fillText(sender, bx + 52, by + 16);
+  ctx.font = '900 12px "Nunito", "Segoe UI", sans-serif';
+  ctx.fillText(sender, bx + 58, by + 18);
 
   ctx.fillStyle = '#1e293b';
-  ctx.font = '800 12.8px "Nunito", "Segoe UI", sans-serif';
-  rows.forEach((row,i)=>ctx.fillText(row,bx+52,by+33+16*i));
+  ctx.font = '800 15.5px "Nunito", "Segoe UI", sans-serif';
+  rows.forEach((row,i)=>ctx.fillText(row,bx+58,by+37+19*i));
 
   ctx.restore();
 }

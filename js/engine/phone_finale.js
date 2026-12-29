@@ -491,33 +491,33 @@ export class PhoneFinaleController {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = isEnes ? '#0369a1' : '#be185d';
-    ctx.font = '900 12.5px "Nunito", "Segoe UI", sans-serif';
-    ctx.fillText(isEnes ? 'Enes  📞' : 'Zelda  🌙', cardX + 80, cardY + 22);
+    ctx.font = '900 14px "Nunito", "Segoe UI", sans-serif';
+    ctx.fillText(isEnes ? 'Enes  📞' : 'Zelda  🌙', cardX + 80, cardY + 21);
 
     // Replik metni (otomatik satır kırma — telefon yatay ekranda taşmaz!)
     ctx.fillStyle = '#25263d';
-    ctx.font = '800 13.8px "Nunito", "Segoe UI", sans-serif';
+    ctx.font = '800 15.5px "Nunito", "Segoe UI", sans-serif';
     const maxTextW = cardW - 102;
     const wrapped = this._wrapText(ctx, line.text, maxTextW);
     wrapped.slice(0, 3).forEach((row, idx) => {
-      ctx.fillText(row, cardX + 80, cardY + 44 + idx * 18);
+      ctx.fillText(row, cardX + 80, cardY + 44 + idx * 19);
     });
 
     // Sağ alt sıra bilgisi & Devam düğmesi görünümü
     const isLast = this.lineIndex === this.lines.length - 1;
     const btnLabel = isLast ? '♥' : 'Devam →';
-    ctx.font = '900 11.5px "Nunito", "Segoe UI", sans-serif';
-    const btnW = ctx.measureText(btnLabel).width + 24;
-    const btnH = 26;
+    ctx.font = '900 13px "Nunito", "Segoe UI", sans-serif';
+    const btnW = ctx.measureText(btnLabel).width + 26;
+    const btnH = 28;
     const btnX = cardX + cardW - btnW - 14;
-    const btnY = cardY + cardH - btnH - 10;
+    const btnY = cardY + cardH - btnH - 9;
 
     const btnGrad = ctx.createLinearGradient(btnX, btnY, btnX + btnW, btnY + btnH);
     btnGrad.addColorStop(0, '#ff8e7e');
     btnGrad.addColorStop(1, '#ffb36b');
     ctx.fillStyle = btnGrad;
     ctx.beginPath();
-    ctx.roundRect(btnX, btnY, btnW, btnH, 13);
+    ctx.roundRect(btnX, btnY, btnW, btnH, 14);
     ctx.fill();
 
     ctx.fillStyle = '#ffffff';
@@ -526,7 +526,7 @@ export class PhoneFinaleController {
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#64748b';
-    ctx.font = '800 11px "Nunito", "Segoe UI", sans-serif';
+    ctx.font = '800 12.5px "Nunito", "Segoe UI", sans-serif';
     ctx.fillText(`${this.lineIndex + 1} / ${this.lines.length}`, btnX - 12, btnY + btnH / 2 + 0.5);
 
     ctx.restore();

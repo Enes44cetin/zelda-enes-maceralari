@@ -79,6 +79,7 @@ export class GameEngine {
 
     this.viewW = 820;
     this.viewH = LOGICAL_HEIGHT;
+    this.worldZoom = 1;
 
     this.lives = 3;
     this.maxLives = 3;
@@ -238,10 +239,18 @@ export class GameEngine {
     this.canvas.width = Math.round(cssW * dpr);
     this.canvas.height = Math.round(cssH * dpr);
 
-    // Görseli ayak noktasında büyüt, fizik ve kamera koordinatlarını koru.
-    if(this.player)this.player.displayScale=cssH<=450?1.3:1.23;
+    // 1-6. bölümlerde karakteri engellerle 1:1 orantılı tut (worldZoom tüm dünyayı orantılı yakınlaştırır);
+    // 7-8. bölümler (this.chapter) worldZoom kullanmadığı için kendi tasarlandığı displayScale'i korur.
+    if (this.player) {
+      this.player.displayScale = this.chapter ? (cssH <= 480 ? 1.28 : 1.22) : 1;
+    }
+    this.worldZoom = cssH <= 480 ? 1.25 : 1;
     this.viewH = LOGICAL_HEIGHT;
     this.viewW = Math.round((cssW / cssH) * LOGICAL_HEIGHT);
+  }
+
+  get visibleViewW() {
+    return this.viewW / (this.worldZoom || 1);
   }
 
   loadLevel(levelData) {
@@ -418,7 +427,8 @@ export class GameEngine {
     this.player.shoeColorOverride = levelData.defaultShoeColor || null;
     this.player.guideWave = this.player.slipping = false;
     this.resize();
-    this.camera.snapTo(this.player.x, this.viewW, levelData.width);
+    this.camera.y = 0;
+    this.camera.snapTo(this.player.x, this.visibleViewW, levelData.width);
 
     if (levelData.introSequence && levelData.introSequence.length > 0) {
       this.timedEvents = levelData.introSequence.map((ev) => ({ ...ev }));
@@ -1769,10 +1779,15 @@ export class GameEngine {
     this.camera.update(
       this.player.x + this.player.w / 2,
       this.player.facing,
-      this.viewW,
+      this.visibleViewW,
       this.level.width,
       dt
     );
+    // Yakın mobil kamerada yüksek platforma/buhara çıkınca kamerayı yumuşakça yukarı kaldır
+    const targetCamY = this.worldZoom > 1 && this.player.y < 230
+      ? Math.min(82, (230 - this.player.y) * 0.65)
+      : 0;
+    this.camera.y += (targetCamY - (this.camera.y || 0)) * Math.min(1, dt * 6);
 
     if (this.levelFinished) {
       this.finishTimer -= dt;
@@ -3306,7 +3321,8 @@ export class GameEngine {
         if (obj.type === 'bike_pickup') obj.activated = false;
       }
     }
-    this.camera.snapTo(this.player.x, this.viewW, this.level.width);
+    this.camera.y = 0;
+    this.camera.snapTo(this.player.x, this.visibleViewW, this.level.width);
 
     // Eğer doğulan checkpoint sigortadan önceyse sigortayı tekrar hazır hale getir ve ışığı aç
     for (const obj of this.interactives) {
@@ -3425,10 +3441,20 @@ export class GameEngine {
       return;
     }
     ctx.save();
+    let activeZoom = 1;
+    let camLiftY = 0;
+    const zoomPivotY = 416;
     if (cafe?.isActive) {
-      const zoom = 1 + 0.11 * Math.min(1, cafe.sceneTime / 0.85);
-      ctx.translate(this.viewW * 0.5 * (1 - zoom), 274 * (1 - zoom));
+      const baseZ = this.worldZoom > 1 ? 1.16 : 1;
+      const zoom = baseZ + 0.08 * Math.min(1, cafe.sceneTime / 0.85);
+      const cafePivotY = this.worldZoom > 1 ? 345 : 274;
+      ctx.translate(this.viewW * 0.5 * (1 - zoom), cafePivotY * (1 - zoom));
       ctx.scale(zoom, zoom);
+    } else if (this.worldZoom > 1) {
+      activeZoom = this.worldZoom;
+      camLiftY = this.camera.y || 0;
+      ctx.translate(0, zoomPivotY * (1 - activeZoom) + camLiftY * activeZoom);
+      ctx.scale(activeZoom, activeZoom);
     }
     if (this.birthday) drawMayWorld(ctx, this, atmo);
     else drawBackground(ctx, this.viewW, this.viewH, this.camera.x, this.elapsed, atmo);
@@ -3627,7 +3653,7 @@ export class GameEngine {
 
     // 4B. 5. Bölüm gece gizlilik etabında sinematik karanlık vinyet (balon ve bannerların ALTINDA!)
     if (this.stealthState.active && !this.stealthState.completed) {
-      drawStealthVignette(ctx, this.viewW, this.viewH, this.stealthState.phase, this.elapsed);
+      drawStealthVignette(ctx, this.viewW / activeZoom, this.viewH, this.stealthState.phase, this.elapsed);
     }
 
     // 5. Floating efekt yazıları (CIZZT!, Splat! +25, Boing!, TIK!) karanlığın üstünde net okunur
@@ -3645,12 +3671,16 @@ export class GameEngine {
     );
     const windBannerActive = Boolean(this.windState && this.windState.inZone && this.windState.phase !== 'calm');
     const augustTop = this.level.id===5 ? Math.max(80, Math.ceil(54*this.viewH/Math.max(1,this.canvas.clientHeight))) : 0;
-    const minBubbleTopY = this.level.id===5 && (this.zeldaDm || inKumaHud || this.stealthState.active) ? augustTop+56 :
-      this.zeldaDm || this.enesDm || inKumaHud || this.stealthState.active || windBannerActive ? 114 : 58;
+    const minBubbleTopY = this.level.id===5 && (this.zeldaDm || inKumaHud || this.stealthState.active) ? augustTop+64 :
+      this.zeldaDm || this.enesDm || inKumaHud || this.stealthState.active || windBannerActive ? 132 : 60;
+    const bubbleViewW = activeZoom > 1 ? this.viewW / activeZoom : this.viewW;
+    const bubbleMinTopY = activeZoom > 1
+      ? Math.ceil((minBubbleTopY - zoomPivotY * (1 - activeZoom)) / activeZoom - camLiftY)
+      : minBubbleTopY;
     if (this.npcBubble) {
       ctx.save();
       ctx.translate(-Math.round(this.camera.x), 0);
-      drawSpeechBubble(ctx, this.npcBubble, this.npcBubble.x, this.npcBubble.y, this.camera.x, this.viewW, 'default', minBubbleTopY);
+      drawSpeechBubble(ctx, this.npcBubble, this.npcBubble.x, this.npcBubble.y, this.camera.x, bubbleViewW, 'default', bubbleMinTopY);
       ctx.restore();
     }
     if (this.player && this.bubble && (!(this.birthday || this.june || this.phoneFinale) || this.player.y >= 125)) {
@@ -3662,17 +3692,17 @@ export class GameEngine {
         this.player.x + this.player.w / 2,
         this.player.y - 28 - 106*(this.player.displayScale-1),
         this.camera.x,
-        this.viewW,
+        bubbleViewW,
         'default',
-        minBubbleTopY
+        bubbleMinTopY
       );
       ctx.restore();
     }
-    ctx.restore(); // Mackbear yakınlaştırması HUD'a uygulanmaz.
+    ctx.restore(); // Mackbear / mobil yakınlaştırması HUD'a uygulanmaz.
     // 7. 1. Bölüm özel ekran üstü efektleri (Kamera flaşı, Zelda DM/Story kartı, Ortak Yön / 80 Bin Adım sayacı)
     if (this.cameraFlashAlpha > 0.01) {
       drawCameraFlash(ctx, this.viewW, this.viewH, this.cameraFlashAlpha,
-        this.level.id === 1 ? playerCenterX - this.camera.x : undefined);
+        this.level.id === 1 ? (playerCenterX - this.camera.x) * activeZoom : undefined);
     }
     if (this.mackbearCutscene && this.mackbearCutscene.isActive) {
       this.mackbearCutscene.renderOverlay(ctx, this.viewW, this.viewH);

@@ -2569,15 +2569,16 @@ export function drawSpeechBubble(ctx, bubble, anchorX, anchorY, camX, viewW, the
   const alpha = Math.min(1, bubble.timer * 3, (bubble.duration - bubble.timer) * 6 + 0.2);
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
 
-  ctx.font = '800 13.5px "Nunito", "Segoe UI", "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+  ctx.font = '800 15.5px "Nunito", "Segoe UI", "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
   const rawText = String(bubble.text || '');
   const hasBat = rawText.includes('🦇');
   const displayText = hasBat ? rawText.replace(/\s*🦇/g, '') : rawText;
 
-  const paddingX = 13;
-  const textW = ctx.measureText(displayText).width + (hasBat ? 24 : 0);
-  const boxW = Math.max(70, textW + paddingX * 2);
-  const boxH = 32;
+  const paddingX = 16;
+  const maxBoxW = Math.max(120, viewW - 24);
+  const textW = ctx.measureText(displayText).width + (hasBat ? 26 : 0);
+  const boxW = Math.min(maxBoxW, Math.max(82, textW + paddingX * 2));
+  const boxH = 36;
 
   let bx = anchorX - boxW / 2;
   const minBx = camX + 12;
@@ -2593,36 +2594,37 @@ export function drawSpeechBubble(ctx, bubble, anchorX, anchorY, camX, viewW, the
   ctx.strokeStyle = strokeCol;
   ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.roundRect(bx, by, boxW, boxH, 15);
+  ctx.roundRect(bx, by, boxW, boxH, 17);
   ctx.fill();
   ctx.stroke();
 
   const tailX = Math.max(bx + 14, Math.min(bx + boxW - 14, anchorX));
   ctx.fillStyle = fillCol;
   ctx.beginPath();
-  ctx.moveTo(tailX - 5.5, by + boxH - 1);
-  ctx.lineTo(tailX + 5.5, by + boxH - 1);
-  ctx.lineTo(tailX, by + boxH + 7);
+  ctx.moveTo(tailX - 6, by + boxH - 1);
+  ctx.lineTo(tailX + 6, by + boxH - 1);
+  ctx.lineTo(tailX, by + boxH + 7.5);
   ctx.closePath();
   ctx.fill();
   ctx.strokeStyle = strokeCol;
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.moveTo(tailX - 5.5, by + boxH);
-  ctx.lineTo(tailX, by + boxH + 7);
-  ctx.lineTo(tailX + 5.5, by + boxH);
+  ctx.moveTo(tailX - 6, by + boxH);
+  ctx.lineTo(tailX, by + boxH + 7.5);
+  ctx.lineTo(tailX + 6, by + boxH);
   ctx.stroke();
 
   ctx.fillStyle = isZelda ? '#4a2338' : '#2b2d47';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  const innerMaxW = boxW - paddingX * 2;
   if (hasBat) {
-    const cleanW = ctx.measureText(displayText).width;
-    const textCenterX = bx + boxW / 2 - 11;
-    ctx.fillText(displayText, textCenterX, by + boxH / 2 + 0.5);
-    drawMiniVectorBat(ctx, textCenterX + cleanW / 2 + 13, by + boxH / 2 + 0.5, 0.92);
+    const cleanW = Math.min(innerMaxW - 24, ctx.measureText(displayText).width);
+    const textCenterX = bx + boxW / 2 - 12;
+    ctx.fillText(displayText, textCenterX, by + boxH / 2 + 0.5, innerMaxW - 24);
+    drawMiniVectorBat(ctx, textCenterX + cleanW / 2 + 14, by + boxH / 2 + 0.5, 0.96);
   } else {
-    ctx.fillText(displayText, bx + boxW / 2, by + boxH / 2 + 0.5);
+    ctx.fillText(displayText, bx + boxW / 2, by + boxH / 2 + 0.5, innerMaxW);
   }
 
   ctx.restore();

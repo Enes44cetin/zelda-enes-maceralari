@@ -2369,22 +2369,22 @@ export function drawZeldaDmNotification(ctx, notif, viewW, time, top = 58) {
   const sender = notif.sender || (isStory ? 'Zelda • Hikayeni Beğendi' : 'Zelda • DM');
   const text = notif.text || '';
 
-  ctx.font = '800 13px "Nunito", "Segoe UI", sans-serif';
-  const rows=messageRows(ctx,text,viewW-116);
+  ctx.font = '800 15.5px "Nunito", "Segoe UI", sans-serif';
+  const rows=messageRows(ctx,text,viewW-128);
   const textW=Math.max(0,...rows.map(row=>ctx.measureText(row).width));
-  ctx.font = '900 10px "Nunito", "Segoe UI", sans-serif';
+  ctx.font = '900 12px "Nunito", "Segoe UI", sans-serif';
   const senderW = ctx.measureText(sender).width;
 
-  const extraRight = isStory ? 46 : 20;
-  const cardW = Math.max(180, Math.min(viewW - 36, Math.max(textW, senderW) + 56 + extraRight));
-  const cardH = (isStory ? 50 : 46) + Math.max(0,rows.length-1)*16;
+  const extraRight = isStory ? 50 : 24;
+  const cardW = Math.max(210, Math.min(viewW - 32, Math.max(textW, senderW) + 64 + extraRight));
+  const cardH = (isStory ? 58 : 54) + Math.max(0,rows.length-1)*19;
   const cx = viewW / 2;
   const bx = cx - cardW / 2;
   const by = top + slideY;
 
   ctx.fillStyle = 'rgba(30, 20, 48, 0.24)';
   ctx.beginPath();
-  ctx.roundRect(bx, by + 3, cardW, cardH, 23);
+  ctx.roundRect(bx, by + 3, cardW, cardH, 27);
   ctx.fill();
 
   const bg = ctx.createLinearGradient(bx, by, bx + cardW, by);
@@ -2392,26 +2392,26 @@ export function drawZeldaDmNotification(ctx, notif, viewW, time, top = 58) {
   bg.addColorStop(1, 'rgba(246, 238, 255, 0.98)');
   ctx.fillStyle = bg;
   ctx.strokeStyle = isStory ? '#fb7185' : '#f472b6';
-  ctx.lineWidth = 2.3;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.roundRect(bx, by, cardW, cardH, 23);
+  ctx.roundRect(bx, by, cardW, cardH, 27);
   ctx.fill();
   ctx.stroke();
 
   // Zelda'nın gerçek yüz fotoğrafı (Story modunda renkli Instagram hikaye halkası!)
   if (isStory) {
-    const ringGrad = ctx.createLinearGradient(bx + 8, by + 8, bx + 42, by + 42);
+    const ringGrad = ctx.createLinearGradient(bx + 8, by + 8, bx + 46, by + 46);
     ringGrad.addColorStop(0, '#f59e0b');
     ringGrad.addColorStop(0.5, '#ec4899');
     ringGrad.addColorStop(1, '#8b5cf6');
     ctx.strokeStyle = ringGrad;
     ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.arc(bx + 26, by + cardH / 2, 19.5, 0, Math.PI * 2);
+    ctx.arc(bx + 29, by + cardH / 2, 21.5, 0, Math.PI * 2);
     ctx.stroke();
   }
 
-  drawCharacterHead(ctx, 'zelda', notif.expression || 'mutlu', bx + 26, by + cardH / 2 + 1, 16, 1, {
+  drawCharacterHead(ctx, 'zelda', notif.expression || 'mutlu', bx + 29, by + cardH / 2 + 1, 18, 1, {
     showDecor: false,
     mirrorWithFacing: false,
     framed: !isStory,
@@ -2421,12 +2421,12 @@ export function drawZeldaDmNotification(ctx, notif, viewW, time, top = 58) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#be185d';
-  ctx.font = '900 10px "Nunito", "Segoe UI", sans-serif';
-  ctx.fillText(sender, bx + 52, by + 16);
+  ctx.font = '900 12px "Nunito", "Segoe UI", sans-serif';
+  ctx.fillText(sender, bx + 58, by + 18);
 
   ctx.fillStyle = '#2d2240';
-  ctx.font = '800 13px "Nunito", "Segoe UI", sans-serif';
-  rows.forEach((row,i)=>ctx.fillText(row,bx+52,by+33+16*i));
+  ctx.font = '800 15.5px "Nunito", "Segoe UI", sans-serif';
+  rows.forEach((row,i)=>ctx.fillText(row,bx+58,by+37+19*i));
 
   // Story modunda sağda minik hikaye kartı önizlemesi + atan ❤️
   if (isStory) {
@@ -2465,11 +2465,13 @@ export function drawLevel1CornerPill(ctx, playerX, commonFound, commonTotal, ste
     ctx.save();
     ctx.globalAlpha = Math.min(1, time * 3, (2.65 - time) * 2);
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#fff0d3';
-    ctx.font = 'bold 19px Georgia, serif';
-    ctx.fillText('21 Nisan 2026', viewW * 0.5, 146);
-    ctx.font = '600 13px "Segoe UI", sans-serif';
-    ctx.fillText('Düzce  ·  İlk mesaj', viewW * 0.5, 166);
+    ctx.shadowColor = 'rgba(18, 14, 34, 0.72)';
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = '#fff3da';
+    ctx.font = 'bold 24px Georgia, serif';
+    ctx.fillText('21 Nisan 2026', viewW * 0.5, 162);
+    ctx.font = '700 15.5px "Nunito", "Segoe UI", sans-serif';
+    ctx.fillText('Düzce  ·  İlk mesaj', viewW * 0.5, 186);
     ctx.restore();
   }
   let label = '';
@@ -2495,17 +2497,17 @@ export function drawLevel1CornerPill(ctx, playerX, commonFound, commonTotal, ste
     return;
   }
 
-  ctx.font = '800 11.5px "Nunito", "Segoe UI", sans-serif';
-  const pw = ctx.measureText(label).width + 22;
-  const ph = 24;
+  ctx.font = '800 14px "Nunito", "Segoe UI", sans-serif';
+  const pw = ctx.measureText(label).width + 26;
+  const ph = 30;
   const px = 14;
-  const py = 76 + Math.sin(time * 2.2) * 0.8;
+  const py = 72 + Math.sin(time * 2.2) * 0.8;
 
   ctx.fillStyle = bgCol;
   ctx.strokeStyle = border;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(px, py, pw, ph, 12);
+  ctx.roundRect(px, py, pw, ph, 15);
   ctx.fill();
   ctx.stroke();
 
