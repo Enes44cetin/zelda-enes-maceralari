@@ -9,7 +9,7 @@
 
 export const level5 = {
   id: 5,
-  title: 'Göynük & Kuma Savaşları',
+  title: 'Göynük',
   subtitle: 'Ağustos 2026 • Göynük Tarlası, Düğün DJ & 4. Ay Salıncağı',
   character: 'enes',
   allowCharacterSwitch: false,

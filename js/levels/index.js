@@ -57,7 +57,7 @@ export const LEVELS_META = [
   },
   {
     id: 5,
-    mapTitle: 'Göynük & Kuma Savaşları',
+    mapTitle: 'Göynük',
     period: 'Ağustos 2026',
     shortMonth: 'Ağustos',
     character: 'enes',
