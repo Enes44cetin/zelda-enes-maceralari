@@ -4,7 +4,7 @@
   "description": "21 Nisan – 21 Aralık • 8 Aylık Yolculuğumuz 2D macera oyunu",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "display_override": ["fullscreen", "standalone"],
   "orientation": "landscape",
   "background_color": "#231f47",

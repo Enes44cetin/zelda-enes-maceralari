@@ -396,7 +396,7 @@ window.addEventListener('keydown', e => {
     if(e.repeat&&['Enter','Space'].includes(e.code))e.preventDefault();
     return;
   }
-  if (preferences.open || restartCheck.open || document.getElementById("green-card-overlay").open) {
+  if (preferences.open || restartCheck.open || document.getElementById("green-card-overlay").open || document.getElementById("ios-fullscreen-guide")?.open) {
     e.stopImmediatePropagation();
     return;
   }
@@ -485,6 +485,14 @@ btnCompleteReplay.addEventListener('click', () => {
 const supportsFullscreen = Boolean(
   document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen
 );
+const iosFsGuide = document.getElementById('ios-fullscreen-guide');
+
+function isStandaloneApp() {
+  return Boolean(
+    window.navigator.standalone ||
+    window.matchMedia?.('(display-mode: standalone), (display-mode: fullscreen)').matches
+  );
+}
 
 function getFullscreenElement() {
   return document.fullscreenElement || document.webkitFullscreenElement || null;
@@ -492,8 +500,9 @@ function getFullscreenElement() {
 
 function updateFullscreenButtons() {
   const isFs = Boolean(getFullscreenElement());
+  const hideBtn = !supportsFullscreen && isStandaloneApp();
   fullscreenButtons.forEach((btn) => {
-    btn.classList.toggle('hidden', !supportsFullscreen);
+    btn.classList.toggle('hidden', hideBtn);
     btn.textContent = isFs ? '✕' : '⛶';
     btn.setAttribute('aria-pressed', String(isFs));
     btn.title = isFs ? 'Tam Ekrandan Çık' : 'Tam Ekran';
@@ -501,7 +510,19 @@ function updateFullscreenButtons() {
 }
 
 async function toggleFullscreen() {
-  if (!supportsFullscreen) return;
+  if (!supportsFullscreen) {
+    if (iosFsGuide && !iosFsGuide.open) {
+      const shouldResume = currentScreen === 'game' && !game.paused;
+      if (shouldResume) game.setPaused(true);
+      iosFsGuide.onclose = () => {
+        if (shouldResume && pauseModal.classList.contains('hidden')) {
+          game.setPaused(false);
+        }
+      };
+      iosFsGuide.showModal();
+    }
+    return;
+  }
   try {
     if (!getFullscreenElement()) {
       const el = document.documentElement;

@@ -1,5 +1,5 @@
 // Hafif PWA Service Worker (ağ öncelikli: güncel kodu her zaman alır, çevrimdışı kalınca önbellekten açar)
-const CACHE_NAME = 'zelda-enes-v2';
+const CACHE_NAME = 'zelda-enes-v3';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
