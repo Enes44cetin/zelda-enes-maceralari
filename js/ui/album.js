@@ -24,11 +24,11 @@ export function createMemoryThumbHtml(item, collected) {
 
 const photos = [
   ...snowPhotos,
-  {levelId:7, title:'1 Aralık • Kalp yastık', src:'fotolar/kalp_kafe.png'},
-  {levelId:6, title:'21 Ekim • Yarım yıl', src:'fotolar/yarim_yil.png'},
-  {levelId:2, title:'The Muze', src:'fotolar/the_muze.png'},
-  {levelId:3, title:'14 Mayıs • DÜFEST', src:'fotolar/dufest.png'},
-  {levelId:3, title:'4 Haziran • Parkta', src:'fotolar/park.png'}
+  {levelId:7, title:'1 Aralık • Kalp yastık', src:'fotolar/kalp_kafe.jpg'},
+  {levelId:6, title:'21 Ekim • Yarım yıl', src:'fotolar/yarim_yil.jpg'},
+  {levelId:2, title:'The Muze', src:'fotolar/the_muze.jpg'},
+  {levelId:3, title:'14 Mayıs • DÜFEST', src:'fotolar/dufest.jpg'},
+  {levelId:3, title:'4 Haziran • Parkta', src:'fotolar/park.jpg'}
 ];
 
 export class AlbumController {

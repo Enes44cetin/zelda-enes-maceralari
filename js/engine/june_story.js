@@ -363,7 +363,7 @@ export class JuneStory {
     this.photos={};
     for(const key of ['dufest','park']){
       const img=new Image();
-      img.src='fotolar/'+key+'.png';
+      img.src='fotolar/'+key+'.jpg';
       this.photos[key]=img;
     }
   }

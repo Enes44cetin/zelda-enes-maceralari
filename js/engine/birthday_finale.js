@@ -137,7 +137,7 @@ export class BirthdayFinale {
     this.mudTime=0;
     this.step=0;
     this.photo=new Image();
-    this.photo.src='fotolar/the_muze.png';
+    this.photo.src='fotolar/the_muze.jpg';
   }
 
   trackMud(dt,inMud) {

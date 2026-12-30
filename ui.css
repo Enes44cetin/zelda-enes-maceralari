@@ -181,7 +181,7 @@ dialog::backdrop {background:#21172ac2}
 
 .october-focus .hud {justify-content:flex-end}
 .october-focus .hud-right {margin-left:auto}
-.polaroid:first-child img[src$="yarim_yil.png"] {object-fit:contain;background:#f8ecda}
+.polaroid:first-child img[src$="yarim_yil.jpg"] {object-fit:contain;background:#f8ecda}
 @media(max-width:680px) {
  .polaroid {font-size:12px;padding:7px}
 }
@@ -199,31 +199,177 @@ dialog::backdrop {background:#21172ac2}
   padding: 6px 12px;
 }
 
-/* 30 Aralık */
+/* 30 Aralık • Tek Sayfalık Estetik Yılbaşı Mektubu */
 #new-year-letter {
-  margin:auto; width:min(700px,91vw); height:min(460px,91dvh);
-  max-width:none;max-height:none;padding:clamp(10px,4vh,26px) clamp(18px,5vw,45px);
-  border:4px solid #ffefd3; border-radius:18px;
-  box-shadow:0 20px 58px #10092077,inset 0 0 0 1px #eab68a;
-  color:#432839; background:linear-gradient(128deg,#fffdf1,#fff1df 75%,#ffe4cf);
+  margin:auto;
+  width:min(680px,93vw);
+  height:min(540px,93dvh);
+  max-width:none;max-height:none;
+  padding:0;border:0;background:transparent;overflow:visible;
   font-family:Nunito,sans-serif;
 }
-#new-year-letter[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px}
-#new-year-letter::backdrop {background:#201127b3;backdrop-filter:blur(5px)}
-#new-year-letter header {position:relative; font-size:clamp(14px,4.6vh,20px);text-align:center;font-weight:900;color:#a34053;line-height:32px}
-#new-year-letter header span {color:#da4b57;padding:0 5px}
-#new-year-letter p {
-  margin:0;white-space:pre-line;align-self:stretch;overflow:auto;touch-action:pan-y;
-  background:repeating-linear-gradient(transparent 0 calc(1.45em - 1px),#ac838329 calc(1.45em - 1px) 1.45em);
-  font-size:clamp(15px,min(5vh,3vw),23px);font-weight:700;line-height:1.45;
-  text-align:left;user-select:text;
+#new-year-letter[open]{display:flex;align-items:center;justify-content:center}
+#new-year-letter::backdrop {
+  background:radial-gradient(circle at 50% 45%,#351c43cf,#12091fe8 72%);
+  backdrop-filter:blur(7px);
 }
-#new-year-letter footer {display:flex;align-items:center;justify-content:space-between;gap:6px}
-#new-year-letter button {font:800 clamp(13px,4vh,17px) Nunito,sans-serif;min-height:40px;border:0;border-radius:24px;padding:6px 14px;background:#ffe0cc;color:#863847}
-#new-year-letter button:disabled {opacity:.35}
-#new-year-letter .letter-close {position:absolute;top:-4px;right:-9px}
+#new-year-letter .letter-paper {
+  position:relative;
+  width:100%;height:100%;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(6px,1.8dvh,12px);
+  padding:clamp(14px,3.2dvh,28px) clamp(20px,5vw,48px) clamp(12px,2.8dvh,22px);
+  border-radius:20px;
+  border:2.5px solid #f7dec0;
+  color:#3c2231;
+  background:
+    radial-gradient(circle at 12% 10%,#fff9e6b8,transparent 40%),
+    radial-gradient(circle at 88% 90%,#f8c8b64d,transparent 44%),
+    linear-gradient(155deg,#fffef8 0%,#fff6e6 54%,#fae5cc 100%);
+  box-shadow:
+    0 24px 66px #09041699,
+    0 0 0 1px #e2b47c88,
+    inset 0 0 0 8px #fff9ee99,
+    inset 0 0 0 9.5px #d79f6766;
+  overflow:hidden;
+}
+#new-year-letter[open] .letter-paper {
+  animation:letter-unfold .42s cubic-bezier(.22,.82,.32,1) both;
+}
+@keyframes letter-unfold {
+  from {opacity:0;transform:translateY(14px) scale(.96)}
+  to {opacity:1;transform:none}
+}
+.letter-corner {
+  position:absolute;width:24px;height:24px;pointer-events:none;
+  border:2px solid #cfa06599;
+}
+.letter-corner.tl {top:12px;left:12px;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
+.letter-corner.tr {top:12px;right:12px;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+.letter-corner.bl {bottom:12px;left:12px;border-right:0;border-top:0;border-radius:0 0 0 6px}
+.letter-corner.br {bottom:12px;right:12px;border-left:0;border-top:0;border-radius:0 0 6px 0}
+.letter-head {
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:2px 28px 0;
+}
+.letter-date-pill {
+  display:inline-flex;align-items:center;gap:7px;
+  padding:3px 14px;border-radius:999px;
+  background:linear-gradient(90deg,#f9e3cf,#fff2df,#f9e3cf);
+  border:1px solid #d9a46c88;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(12px,3.2dvh,16px);font-weight:700;letter-spacing:.04em;
+  color:#8f3247;
+}
+.letter-heart {color:#d43a56}
+.letter-spark {color:#c98f46;font-size:.86em}
+.letter-ornament {
+  position:relative;width:min(240px,62%);height:12px;
+  display:flex;align-items:center;justify-content:center;
+}
+.letter-ornament::before {
+  content:"";position:absolute;inset:50% 0 auto;height:1px;
+  background:linear-gradient(90deg,transparent,#cf955cb5 25%,#cf955cb5 75%,transparent);
+}
+.letter-ornament span {
+  position:relative;padding:0 8px;
+  background:#fff9ec;color:#cc8f49;font-size:11px;line-height:1;
+}
+#new-year-letter .letter-close {
+  position:absolute;top:-2px;right:-4px;
+  width:34px;height:34px;min-height:34px;padding:0;
+  border:1.5px solid #deb087;border-radius:50%;
+  background:#fff5e6;color:#8e374b;font-weight:900;font-size:15px;
+  cursor:pointer;
+}
 #new-year-letter .letter-close[hidden] {display:none}
-#new-year-letter .letter-next {color:#fff9ed;background:#a8304b}
+#new-year-letter:focus,
+#new-year-letter .letter-scroll:focus {
+  outline:none;
+}
+.letter-scroll {
+  position:relative;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+  padding:clamp(4px,1.2dvh,10px) clamp(4px,1vw,12px) 10px;
+  scrollbar-width:thin;scrollbar-color:#d49d73 transparent;
+}
+.letter-scroll.has-more {
+  -webkit-mask-image:linear-gradient(#000 0%,#000 88%,transparent 100%);
+  mask-image:linear-gradient(#000 0%,#000 88%,transparent 100%);
+}
+.letter-body {
+  display:flex;flex-direction:column;gap:clamp(10px,2.2dvh,15px);
+  max-width:56ch;margin:0 auto;
+  user-select:text;
+}
+.letter-body p {
+  margin:0;
+  font-size:clamp(14.5px,min(4.2dvh,2.3vw),17.5px);
+  font-weight:700;line-height:1.62;color:#402434;
+  text-align:left;
+}
+.letter-body p.letter-salutation {
+  font-family:Georgia,"Times New Roman",serif;
+  font-style:italic;font-weight:700;
+  font-size:clamp(18px,min(5.2dvh,3vw),23px);
+  color:#a02b47;letter-spacing:.01em;
+}
+.letter-body p.letter-closing {
+  font-weight:800;color:#8b2540;
+  padding-top:2px;
+}
+.letter-seal-row {
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  margin:clamp(12px,2.6dvh,20px) auto 4px;max-width:340px;
+}
+.letter-seal-line {
+  flex:1;height:1.5px;
+  background:linear-gradient(90deg,transparent,#c98d58a8,transparent);
+}
+.letter-wax-seal {
+  width:clamp(46px,12dvh,56px);height:clamp(46px,12dvh,56px);
+  border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 34% 28%,#e35269,#b3203d 62%,#7d1229 100%);
+  border:2.5px solid #df6779;
+  box-shadow:0 4px 12px #5c10244d,inset 0 2px 4px #ffb3bd55,inset 0 -3px 6px #580b1c88;
+  transform:rotate(-6deg);
+}
+.seal-heart {color:#ffe6b5;font-size:clamp(14px,3.6dvh,18px);line-height:1}
+.seal-monogram {
+  color:#ffdfae;font-family:Georgia,serif;font-weight:700;
+  font-size:clamp(8.5px,2dvh,10px);letter-spacing:.12em;margin-top:2px;
+}
+.letter-foot {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-top:4px;border-top:1px dashed #d9a77488;
+}
+.letter-scroll-hint {
+  font-size:clamp(11.5px,2.9dvh,13.5px);font-weight:800;color:#9d5866;
+  animation:hint-bob 1.7s ease-in-out infinite;
+  transition:opacity .25s ease;
+}
+.letter-scroll-hint.hidden-hint {opacity:0;pointer-events:none}
+@keyframes hint-bob {
+  0%,100% {transform:translateY(0)}
+  50% {transform:translateY(2.5px)}
+}
+#new-year-letter .letter-next {
+  margin-left:auto;
+  font:800 clamp(13.5px,3.6dvh,16.5px) Nunito,sans-serif;
+  min-height:40px;padding:7px 22px;border:0;border-radius:999px;
+  color:#fffaf0;
+  background:linear-gradient(135deg,#dc4562,#a52645);
+  box-shadow:0 4px #781933,0 7px 16px #52132944;
+  cursor:pointer;transition:opacity .25s ease,transform .15s ease;
+}
+#new-year-letter .letter-next:disabled {opacity:.42;cursor:default;box-shadow:0 2px #78193388}
+#new-year-letter .letter-next:not(:disabled):active {transform:translateY(2px);box-shadow:none}
+@media(max-height:360px) {
+  #new-year-letter .letter-paper {padding:10px 18px 9px;gap:4px}
+  .letter-ornament {display:none}
+  .letter-body {gap:7px}
+  .letter-body p {font-size:14px;line-height:1.5}
+  .letter-body p.letter-salutation {font-size:17px}
+}
 #new-year-letter output {font-weight:800;color:#9d5361}
 #complete-modal.new-year {background:#21163232}
 .final-menu {text-align:center;padding:12px;color:#fff5da;width:min(550px,91vw)}

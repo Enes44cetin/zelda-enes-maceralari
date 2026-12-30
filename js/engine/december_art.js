@@ -2,6 +2,7 @@ import {line,light,pill,pine,ease,person,snowfall,redBag,ink,ivory,gold} from '.
 import {evening} from './december_evening.js';
 import {box as b,oval as o,fade as f,label as l} from './may_art.js';
 import {drawCharacterSprite,drawGoldStarfishNecklace} from './player.js';
+import {drawHazards,drawFloatingTexts,drawSpeechBubble} from './renderer.js';
 import {storyCard} from './story_card.js';
 import {opening,boots,snowChats} from '../levels/level8.js';
 
@@ -129,14 +130,16 @@ function skyline(c,w,left,t,night){
     line(c,'#615775',13,u-4,v,u+63,v-24,u+137,v);
     line(c,'#f6fdff',11,u-4,v-6,u+63,v-30,u+137,v-6);
   }
-  b(c,0,320,w,140,f(c,320,140,'#d3e3f1','#7787b8'));
+  b(c,0,320,w,140,f(c,320,140,'#c6d8ea','#879bc2'));
   for(let i=0;i<38;i++){
     const u=i*128-left*.66-60;
     if(u<-95||u>w+95)continue;
     pine(c,u,334,.41+(i*7%9)*.075);
-    o(c,u,340,92,15,'#eef8ff');
+    o(c,u,340,92,15,'#ddebf7');
   }
-  c.save();c.globalAlpha=.27*night;b(c,0,0,w,460,'#323670');c.restore();
+  // Arka planı ön plandaki yürünen zeminden yumuşak atmosferik sisle ayır
+  c.save();c.globalAlpha=.22;b(c,0,0,w,355,'#d4e5f5');c.restore();
+  c.save();c.globalAlpha=.30*night;b(c,0,0,w,460,'#262b63');c.restore();
 }
 function trail(c,s,w,left,t){
   const g=s.g,p=g.player,x=p.x+p.w/2,y=p.y+p.h;
@@ -184,20 +187,45 @@ function trail(c,s,w,left,t){
     b(c,5171,304,175,26,'#944844',4);b(c,5164,328,190,9,'#fbfaff',4);
     pine(c,5415,362,1.05);
   }
-  b(c,0,421,g.level.width,42,'#4d6e91');
+  // Boşluklarda (çukurlarda) net okunan koyu buzlu dere / uçurum derinliği
+  b(c,left-4,338,w+8,132,f(c,338,132,'#213354','#0c1528'));
+  b(c,left-4,412,w+8,58,f(c,412,58,'#152d50','#091324'));
+  for(let h=Math.floor(left/46)*46;h<left+w+46;h+=46){
+    const wave=Math.sin(t*2.4+h*.04)*2;
+    o(c,h+14,422+wave,16,2.2,'#8fd8ff45');
+    o(c,h+32,438-wave,11,1.6,'#6cbce833');
+  }
   for(const a of g.platforms){
     const {x:u,y:v,w:r}=a;
     if(u>left+w||u+r<left)continue;
     if(a.oneWay){
-      for(const h of [u+14,u+r-25])b(c,h,v,12,38,'#754352',4);
-      b(c,u,v,r,20,'#603c50',6);b(c,u,v,r,13,'#ad6660',6);
-      for(let h=u+15;h<u+r;h+=29)o(c,h,v+10,2,2,'#ffe5ba');
+      // Havadaki ahşap platform: koyu gölge + sıcak ahşap + keskin kontur
+      b(c,u+3,v+6,r,20,'#121b3052',7);
+      for(const h of [u+14,u+r-25])b(c,h,v+2,12,34,'#4e2632',4);
+      b(c,u-2,v-2,r+4,24,'#2d1522',7);
+      b(c,u,v,r,20,f(c,v,20,'#b5654e','#6b3438'),6);
+      b(c,u+2,v+2,r-4,5,'#e59c72',3);
+      for(let h=u+16;h<u+r-10;h+=28)o(c,h,v+12,2.4,2.4,'#ffe7b3');
+      b(c,u-2,v-8,r+4,12,'#263754',6);
+      b(c,u,v-7,r,10,'#ffffff',5);
+      b(c,u,v,r,3,'#9bc2e0');
     }else{
-      b(c,u,v,r,480-v,f(c,v,103,'#a5c5de','#52618e'),5);
-      for(let j=0;j<3;j++)for(let h=u+7+j%2*19;h<u+r-37;h+=44)b(c,h,v+19+j*24,38,19,'#f0ffff2b',5);
+      // Yürünen ana zemin: koyu taş tuğla + keskin kenar hatları + belirgin kar şapkası
+      b(c,u-3,v-2,r+6,482-v,'#151f36',7);
+      b(c,u,v,r,480-v,f(c,v,115,'#54698f','#25314d'),5);
+      for(let j=0;j<4;j++)for(let h=u+8+j%2*20;h<u+r-38;h+=46){
+        b(c,h,v+18+j*23,40,18,'#7b95bd38',4);
+        b(c,h,v+34+j*23,40,2.5,'#151e3345',2);
+      }
+      // Boşluk kenarlarında net taş köşe vurgusu
+      b(c,u,v+10,6,460-v,'#9bc0e042');
+      b(c,u+r-6,v+10,6,460-v,'#0d142666');
+      // Kar tabakası altında koyu gölge şeridi (arka planla karışmayı önler)
+      b(c,u-1,v+7,r+2,5,'#18243d99',3);
+      b(c,u-2,v-7,r+4,16,'#6f9bc4',6);
+      b(c,u,v-8,r,12,'#ffffff',6);
+      for(let h=u+18;h<u+r-12;h+=42)o(c,h,v-5,13,3.5+2.5*Math.abs(Math.cos(h)),'#ffffff');
     }
-    b(c,u,v-4,r,12,'#bfdfed',5);b(c,u,v-7,r,11,'#fcffff',6);
-    for(let h=u+18;h<u+r-12;h+=43)o(c,h,v-5,12,3+3*Math.abs(Math.cos(h)),'#fbffff');
   }
   for(const cp of g.checkpoints){
     line(c,'#394862',4,cp.x,cp.y-6,cp.x,cp.y-78);
@@ -213,6 +241,7 @@ function trail(c,s,w,left,t){
     const sy=star.y+4*Math.sin(t*3+star.x);
     light(c,star.x,sy,25);l(c,'✦',star.x,sy,31,'#e89727');l(c,'✦',star.x,sy-2,25,'#fffabc');
   }
+  drawHazards(c,s.hazards||[],t,left,w);
   const a=s.friend;
   if(a){
     if(x>4650&&a.land){
@@ -229,7 +258,7 @@ function trail(c,s,w,left,t){
     const k=p.displayScale||1;
     c.save();c.translate(a.x,a.y);c.scale(k,k);
     drawCharacterSprite(c,{charId:'enes',footX:0,footY:0,time:t,outfit:'december',facing:a.dir,
-      isMoving:a.land&&Math.abs(p.vx)>10,onGround:a.land,walkCycle:a.cycle,expression:'mutlu'});
+      isMoving:Boolean(a.moving),onGround:a.land,vy:a.vy||0,walkCycle:a.cycle,expression:'mutlu'});
     c.restore();
   }
   p.draw(c,t,'#d9edff');
@@ -245,11 +274,20 @@ function trail(c,s,w,left,t){
     c.save();c.globalAlpha=(1-q)*.47;
     o(c,u+30+q*21,(u===x?y:a.y)-83-q*12,5+9*q,3+5*q,'white');c.restore();
   }
-  c.restore();
-  for(let i=0;i<118;i++){
-    const k=1+i%3;
-    o(c,(i*137+t*14*k+Math.sin(i+t)*12+w)%w,(i*71+t*22*k)%460,k*.85,k*.85,'#ffffffba');
+  drawFloatingTexts(c,g.floatingTexts||[]);
+  if(g.bubble){
+    drawSpeechBubble(c,g.bubble,x,p.y-28-106*((p.displayScale||1)-1),left,w,'zelda',68);
   }
+  c.restore();
+  c.fillStyle='#ffffffba';
+  c.beginPath();
+  for(let i=0;i<118;i++){
+    const k=(1+i%3)*.85;
+    const sx=(i*137+t*14*(1+i%3)+Math.sin(i+t)*12+w)%w;
+    const sy=(i*71+t*22*(1+i%3))%460;
+    c.moveTo(sx+k,sy);c.arc(sx,sy,k,0,Math.PI*2);
+  }
+  c.fill();
   if(x<490)pill(c,w/2,91,'7–8 Aralık  •  Bahçeşehir');
   if(s.scene==='vadi'){
     pill(c,w/2,81,'Vadi  •  Bahçeşehir');

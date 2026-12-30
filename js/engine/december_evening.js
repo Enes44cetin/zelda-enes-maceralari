@@ -1,5 +1,6 @@
 import {box as b,oval as o,fade as f,label as l} from './may_art.js';
 import {drawCharacterSprite} from './player.js';
+import {drawHazards,drawFloatingTexts,drawSpeechBubble} from './renderer.js';
 import {line,light,pill,pine,ease,person,snowfall,redBag,ink,ivory,gold} from './december_shared.js';
 import {drawFinale,drawPhone} from './december_finale.js';
 import {avenue,eveningChats} from '../levels/level8.js';
@@ -160,19 +161,45 @@ function street(c,s,w,t){
       light(c,x+192,151,39);l(c,'★',x+192,151,28,gold);
     }
   }
-  b(c,left,317,w,150,f(c,317,143,'#756087','#243057'));
-  for(let j=0;j<65;j++)o(c,left+(j*137+w-left%w)%w,321+j*13%127,6+j%21,1,'#ffe2aa69');
+  // Dükkan arka planını ön plandaki kaldırımdan ayır + boşluklarda koyu gece derinliği çiz
+  b(c,left-4,150,w+8,174,'#1410283d');
+  b(c,left-4,317,w+8,155,f(c,317,155,'#191b36','#080916'));
+  for(let j=0;j<42;j++){
+    const sx=left+(j*137+w-left%w)%w;
+    o(c,sx,426+j*7%30,10+j%18,1.5,'#ffcf8642');
+  }
   facade(c,end,Math.min(1,Math.max(0,(a-.86)*2))*Number(reveal),t);
   for(const platform of avenue.platforms){
     const {x,y,w:r,oneWay}=platform;
     if(x>left+w||x+r<left)continue;
-    b(c,x,y,r,oneWay?20:470-y,oneWay?'#904457':f(c,y,105,'#667096','#202844'),5);
-    b(c,x,y,r,9,oneWay?gold:'#abacc7',4);b(c,x,y-5,r,9,'#f4fcff',5);
-    if(!oneWay)for(let j=0;j<3;j++)for(let u=x+7+j%2*15;u<x+r-36;u+=43)b(c,u,y+16+j*21,39,18,'#f4ccdb22',3);
+    if(oneWay){
+      // Havadaki platformlar: bordo dükkanlarla karışmayan sıcak altın-ahşap balkon stili
+      b(c,x+3,y+6,r,21,'#09081788',7);
+      b(c,x-2,y-2,r+4,24,'#1c1124',7);
+      b(c,x,y,r,20,f(c,y,20,'#cc8247','#7b4227'),5);
+      b(c,x,y,r,6,'#ffd978',4);
+      b(c,x-1,y-6,r+2,8,'#f8fcff',5);
+      b(c,x,y+1,r,2,'#6e3b24');
+    }else{
+      // Yürünen cadde kaldırımı: koyu konturlu arnavut kaldırımı + altın bordür + parlak kar
+      b(c,x-3,y-2,r+6,474-y,'#0c0f22',7);
+      b(c,x,y,r,470-y,f(c,y,115,'#4c567d','#212742'),5);
+      for(let j=0;j<4;j++)for(let u=x+8+j%2*18;u<x+r-38;u+=44){
+        b(c,u,y+18+j*22,38,17,'#95a5d428',3);
+        b(c,u,y+33+j*22,38,2.5,'#0e122655',2);
+      }
+      b(c,x,y+10,6,460-y,'#c7d4f53b');
+      b(c,x+r-6,y+10,6,460-y,'#090c1a75');
+      b(c,x,y+6,r,6,'#e8be7d',3);
+      b(c,x-1,y+12,r+2,4,'#11152b99',2);
+      b(c,x-2,y-6,r+4,12,'#8da8d4',5);
+      b(c,x,y-7,r,10,'#ffffff',5);
+    }
   }
   for(const star of s.stars)if(!star.got){
     light(c,star.x,star.y,24);l(c,'✦',star.x,star.y,29,gold);
   }
+  if(!reveal)drawHazards(c,s.hazards||[],t,left,w);
   for(const [i,u] of avenue.lights.entries()){
     if(u<left-30||u>left+w+30)continue;
     const v=avenue.platforms.find(r=>u>=r.x&&u<r.x+r.w).y;
@@ -187,9 +214,10 @@ function street(c,s,w,t){
   const ex=reveal?follower.x*(1-q)+(end-43)*q:follower.x;
   const ey=reveal?follower.y+(370-follower.y)*ease(a/.38):follower.y;
   const moving=reveal?q<1:Math.abs(p.vx)>12;
+  const enesMoving=reveal?q<1:Boolean(follower.moving);
   const cycle=reveal?t*11:p.walkCycle;
   drawCharacterSprite(c,{charId:'enes',footX:ex,footY:ey,time:t,outfit:'december',expression:'mutlu',
-    squashX:k,squashY:k,walkCycle:reveal?cycle:follower.cycle,onGround:reveal&&a>.38||follower.land,isMoving:moving,facing:follower.dir});
+    squashX:k,squashY:k,walkCycle:reveal?cycle:follower.cycle,onGround:reveal&&a>.38||follower.land,vy:reveal?0:(follower.vy||0),isMoving:enesMoving,facing:follower.dir});
   if(reveal)drawCharacterSprite(c,{charId:'zelda',footX:zx,footY:zy,time:t,outfit:'december',expression:'mutlu',
     squashX:k,squashY:k,walkCycle:cycle,isMoving:moving,facing:q===1?-1:1});
   else p.draw(c,t,'#ffebb4');
@@ -199,6 +227,12 @@ function street(c,s,w,t){
     line(c,'#323849',11,ex+13*k,zy-39*k,mid-4,zy-27*k);
     line(c,'#503440',11,zx-13*k,zy-35*k,mid+4,zy-27*k);
     o(c,mid,zy-27*k,7,6,'#ffdab0');
+  }
+  if(!reveal){
+    drawFloatingTexts(c,s.g.floatingTexts||[]);
+    if(s.g.bubble){
+      drawSpeechBubble(c,s.g.bubble,zx,p.y-28-106*(k-1),left,w,'zelda',114);
+    }
   }
   c.restore();snowfall(c,w,t);
   if(!reveal)pill(c,w/2,90,(a<4?'Işıkları yak':'Düzce merkez')+'  •  '+s.lit.length+' / 8',251);

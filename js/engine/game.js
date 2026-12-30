@@ -63,7 +63,7 @@ const CONFETTI_COLORS = ['#ff6b8b', '#ffd55a', '#5fb4f2', '#7ae582', '#ff9f68', 
 export class GameEngine {
   constructor(canvas, input, callbacks) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.input = input;
     this.callbacks = callbacks || {};
 
@@ -234,7 +234,7 @@ export class GameEngine {
     const rect = this.canvas.getBoundingClientRect();
     const cssW = Math.max(320, rect.width || window.innerWidth);
     const cssH = Math.max(200, rect.height || window.innerHeight);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, cssH <= 480 ? 1.5 : 2);
 
     this.canvas.width = Math.round(cssW * dpr);
     this.canvas.height = Math.round(cssH * dpr);

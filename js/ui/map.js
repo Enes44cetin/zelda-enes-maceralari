@@ -14,7 +14,7 @@ import {
 export class MapController {
   constructor({ onPlayLevel }) {
     this.canvas = document.getElementById('map-canvas');
-    this.ctx = this.canvas.getContext('2d');
+    this.ctx = this.canvas.getContext('2d', { alpha: false });
     this.totalStarsEl = document.getElementById('map-total-stars');
     this.swipeHintEl = document.querySelector('.map-swipe-hint');
     this.toastEl = document.getElementById('map-toast');
@@ -379,7 +379,7 @@ export class MapController {
   }
 
   _draw() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, this.viewH <= 480 ? 1.5 : 2);
     const tw = Math.round(this.viewW * dpr);
     const th = Math.round(this.viewH * dpr);
     if (this.canvas.width !== tw || this.canvas.height !== th) {

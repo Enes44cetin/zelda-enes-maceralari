@@ -26,7 +26,7 @@ export class TitleSceneController {
       this.reply = lines[this.speaker][this.replies[this.speaker]++ % 2];
       this.replyUntil = this.elapsed + 2.2;
     });
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.rafId = null;
     this.running = false;
     this.prevTime = 0;
@@ -98,12 +98,16 @@ export class TitleSceneController {
     window.addEventListener('pointermove', this._onPointerMove, { passive: true });
   }
 
+  _getDpr() {
+    return Math.min(window.devicePixelRatio || 1, this.viewH <= 480 ? 1.5 : 2);
+  }
+
   resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = this.canvas.clientWidth || window.innerWidth;
     const h = this.canvas.clientHeight || window.innerHeight;
     this.viewW = w;
     this.viewH = h;
+    const dpr = this._getDpr();
     const targetW = Math.round(w * dpr);
     const targetH = Math.round(h * dpr);
     if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
@@ -206,7 +210,7 @@ export class TitleSceneController {
 
   _render() {
     const ctx = this.ctx;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = this._getDpr();
     const w = this.viewW;
     const h = this.viewH;
 

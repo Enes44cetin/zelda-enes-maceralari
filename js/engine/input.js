@@ -29,6 +29,7 @@ export class InputManager {
     this.dpadPointers = new Map();
     this.jumpPointers = new Set();
     this.actionPointers = new Set();
+    this._dpadBounds = null;
 
     this._jumpJustPressed = false;
     this._actionJustPressed = false;
@@ -85,25 +86,33 @@ export class InputManager {
     });
   }
 
-  _resolveDpadDirection(clientX, clientY) {
-    if (!this.leftBtn || !this.rightBtn) return null;
-    const lRect = this.leftBtn.getBoundingClientRect();
-    const rRect = this.rightBtn.getBoundingClientRect();
-
-    // Cömert dokunma toleransı: parmak hafif oynarsa kesilmez, ama alandan uzaklaşırsa güvenli bırakır!
-    const padX = 48;
-    const padY = 56;
-    const minX = Math.min(lRect.left, rRect.left) - padX;
-    const maxX = Math.max(lRect.right, rRect.right) + padX;
-    const minY = Math.min(lRect.top, rRect.top) - padY;
-    const maxY = Math.max(lRect.bottom, rRect.bottom) + padY;
-
-    if (clientX < minX || clientX > maxX || clientY < minY || clientY > maxY) {
+  _refreshDpadBounds() {
+    if (!this.leftBtn || !this.rightBtn) {
+      this._dpadBounds = null;
       return null;
     }
+    const lRect = this.leftBtn.getBoundingClientRect();
+    const rRect = this.rightBtn.getBoundingClientRect();
+    if (!lRect.width || !rRect.width) return null;
+    const padX = 48;
+    const padY = 56;
+    this._dpadBounds = {
+      minX: Math.min(lRect.left, rRect.left) - padX,
+      maxX: Math.max(lRect.right, rRect.right) + padX,
+      minY: Math.min(lRect.top, rRect.top) - padY,
+      maxY: Math.max(lRect.bottom, rRect.bottom) + padY,
+      midX: (lRect.right + rRect.left) * 0.5,
+    };
+    return this._dpadBounds;
+  }
 
-    const midX = (lRect.right + rRect.left) * 0.5;
-    return clientX < midX ? 'left' : 'right';
+  _resolveDpadDirection(clientX, clientY, refresh = false) {
+    const b = (refresh || !this._dpadBounds) ? this._refreshDpadBounds() : this._dpadBounds;
+    if (!b) return null;
+    if (clientX < b.minX || clientX > b.maxX || clientY < b.minY || clientY > b.maxY) {
+      return null;
+    }
+    return clientX < b.midX ? 'left' : 'right';
   }
 
   _syncDpadVisuals() {
@@ -129,10 +138,16 @@ export class InputManager {
       }
     };
 
+    const invalidateBounds = () => {
+      this._dpadBounds = null;
+    };
+    window.addEventListener('resize', invalidateBounds, { passive: true });
+    window.addEventListener('orientationchange', invalidateBounds, { passive: true });
+
     zone.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       if (this.onAnyInteraction) this.onAnyInteraction();
-      const dir = this._resolveDpadDirection(e.clientX, e.clientY);
+      const dir = this._resolveDpadDirection(e.clientX, e.clientY, true);
       if (!dir) return;
 
       this.dpadPointers.set(e.pointerId, dir);

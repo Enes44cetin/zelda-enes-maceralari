@@ -920,14 +920,17 @@ class SoundManager {
     const dur = 3.8;
     const sampleRate = ctx.sampleRate;
     const length = Math.floor(sampleRate * dur);
-    const buffer = ctx.createBuffer(1, length, sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < length; i++) {
-      data[i] = Math.random() * 2 - 1;
+    if (!this._oceanWaveBuffer || this._oceanWaveBuffer.sampleRate !== sampleRate || this._oceanWaveBuffer.length !== length) {
+      const buffer = ctx.createBuffer(1, length, sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      this._oceanWaveBuffer = buffer;
     }
 
     const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
+    noise.buffer = this._oceanWaveBuffer;
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';

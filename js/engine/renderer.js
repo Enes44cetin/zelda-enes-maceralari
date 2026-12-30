@@ -2341,17 +2341,17 @@ export function drawRain(ctx, viewW, viewH, time, alpha, camX, platforms, slante
   ctx.lineCap = 'round';
 
   const count = slanted ? 96 : 70;
+  ctx.beginPath();
   for (let i = 0; i < count; i++) {
     const x = (i * 73.7) % viewW;
     const speed = (slanted ? 360 : 265) + (i % 4) * 48;
     const y = ((i * 97 + time * speed) % (viewH + 36)) - 18;
     const len = (slanted ? 14 : 10) + (i % 3) * 4.5;
     const dx = slanted ? -len * 0.28 : 0;
-    ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(x + dx, y + len);
-    ctx.stroke();
   }
+  ctx.stroke();
 
   // Zemin ve platform yüzeylerinde minik yağmur sıçramaları (splash)
   if (platforms && platforms.length > 0) {
