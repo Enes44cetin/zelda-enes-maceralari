@@ -2569,7 +2569,7 @@ export function drawSpeechBubble(ctx, bubble, anchorX, anchorY, camX, viewW, the
   const alpha = Math.min(1, bubble.timer * 3, (bubble.duration - bubble.timer) * 6 + 0.2);
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
 
-  ctx.font = '800 15.5px "Nunito", "Segoe UI", "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+  ctx.font = '800 14.5px "Nunito", "Segoe UI", "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
   const rawText = String(bubble.text || '');
   const hasBat = rawText.includes('🦇');
   const displayText = hasBat ? rawText.replace(/\s*🦇/g, '') : rawText;

@@ -244,7 +244,7 @@ export class GameEngine {
     if (this.player) {
       this.player.displayScale = this.chapter ? (cssH <= 480 ? 1.28 : 1.22) : 1;
     }
-    this.worldZoom = cssH <= 480 ? 1.25 : 1;
+    this.worldZoom = cssH <= 480 ? 1.38 : 1;
     this.viewH = LOGICAL_HEIGHT;
     this.viewW = Math.round((cssW / cssH) * LOGICAL_HEIGHT);
   }
@@ -1784,8 +1784,8 @@ export class GameEngine {
       dt
     );
     // Yakın mobil kamerada yüksek platforma/buhara çıkınca kamerayı yumuşakça yukarı kaldır
-    const targetCamY = this.worldZoom > 1 && this.player.y < 230
-      ? Math.min(82, (230 - this.player.y) * 0.65)
+    const targetCamY = this.worldZoom > 1 && this.player.y < 245
+      ? Math.min(114, (245 - this.player.y) * 0.78)
       : 0;
     this.camera.y += (targetCamY - (this.camera.y || 0)) * Math.min(1, dt * 6);
 
@@ -3443,11 +3443,11 @@ export class GameEngine {
     ctx.save();
     let activeZoom = 1;
     let camLiftY = 0;
-    const zoomPivotY = 416;
+    const zoomPivotY = 420;
     if (cafe?.isActive) {
-      const baseZ = this.worldZoom > 1 ? 1.16 : 1;
+      const baseZ = this.worldZoom > 1 ? 1.24 : 1;
       const zoom = baseZ + 0.08 * Math.min(1, cafe.sceneTime / 0.85);
-      const cafePivotY = this.worldZoom > 1 ? 345 : 274;
+      const cafePivotY = this.worldZoom > 1 ? 355 : 274;
       ctx.translate(this.viewW * 0.5 * (1 - zoom), cafePivotY * (1 - zoom));
       ctx.scale(zoom, zoom);
     } else if (this.worldZoom > 1) {
